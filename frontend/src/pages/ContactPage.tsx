@@ -1,93 +1,146 @@
-import { useState } from 'react';
-import { Send, CheckCircle2 } from 'lucide-react';
+import React from 'react';
+import {
+  Mail,
+  MessageSquare,
+  Globe,
+  ShieldCheck,
+  ExternalLink,
+  Code2
+} from 'lucide-react';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
-import { Button } from '../components/ui/Button';
-import { useToast } from '../context/ToastContext';
+
+const GithubIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    width="24"
+    height="24"
+    stroke="currentColor"
+    strokeWidth="2"
+    fill="none"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+    <path d="M9 18c-4.51 2-5-2-7-2" />
+  </svg>
+);
 
 export const ContactPage: React.FC = () => {
-  const [subject, setSubject] = useState('পরামর্শ');
-  const [message, setMessage] = useState('');
-  const [isSent, setIsSent] = useState(false);
-  const { showToast } = useToast();
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!message.trim()) return;
-
-    setIsSent(true);
-    showToast('আপনার বার্তাটি সফলভাবে পাঠানো হয়েছে!', 'success');
-    setMessage('');
-  };
-
   return (
-    <div className="space-y-8 max-w-3xl mx-auto">
+    <div className="space-y-8 max-w-3xl mx-auto px-4 sm:px-6">
       {/* Header */}
       <div className="space-y-3">
-        <Badge variant="primary">যোগাযোগ</Badge>
+        <Badge variant="primary">যোগাযোগ ও উন্মুক্ত প্ল্যাটফর্ম</Badge>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-main-text">
-          আমাদের সাথে যোগাযোগ করুন
+          আমাদের সাথে যোগাযোগ
         </h1>
         <p className="text-base text-main-text/75 leading-relaxed">
-          আপনার কোনো পরামর্শ, মজার খাবারের আইডিয়া বা প্রশ্ন থাকলে নির্দ্বিধায় জানান।
+          আপনার কোনো পরামর্শ, মজার খাবারের আইডিয়া, বাগ রিপোর্ট বা ডেটা ডিলিটেশনের অনুরোধ থাকলে সরাসরি আমাদের অফিসিয়াল মাধ্যমে যোগাযোগ করুন।
         </p>
       </div>
 
-      <Card className="p-6 md:p-8 space-y-6">
-        {isSent ? (
-          <div className="p-6 text-center space-y-3 bg-green-50 border border-green-200 rounded-2xl">
-            <CheckCircle2 className="w-10 h-10 text-state-success mx-auto" />
-            <h3 className="text-xl font-bold text-green-950">ধন্যবাদ! বার্তাটি পাওয়া গেছে।</h3>
-            <p className="text-sm text-green-800">
-              আমরা আপনার মতামতকে গুরুত্ব সহকারে বিবেচনা করব।
-            </p>
-            <Button variant="outline" size="sm" onClick={() => setIsSent(false)} className="mt-2">
-              আরেকটি বার্তা পাঠান
-            </Button>
+      {/* Safety Notice: No PII Form */}
+      <div className="p-4 rounded-xl bg-brand-primary-light/40 border border-brand-primary/20 flex items-start gap-3 text-xs sm:text-sm text-main-text/80 leading-relaxed">
+        <ShieldCheck className="w-5 h-5 text-brand-primary shrink-0 mt-0.5" />
+        <div>
+          <strong>কোনো তথ্য সংগ্রহের ফর্ম নেই:</strong> আপনার ব্যক্তিগত তথ্যের সর্বোচ্চ সুরক্ষার স্বার্থে এই পেজে কোনো মেসেজ বা ইমেইল সংগ্রহের ইনপুট ফর্ম রাখা হয়নি। যোগাযোগের জন্য সরাসরি নিচের উন্মুক্ত লিংকগুলো ব্যবহার করুন।
+        </div>
+      </div>
+
+      {/* Contact Channels Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Email */}
+        <Card className="p-6 space-y-4 hover:border-brand-primary/50 transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-brand-primary/10 flex items-center justify-center text-brand-primary">
+            <Mail className="w-5 h-5" />
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-1.5">
-              <label htmlFor="subject" className="text-sm font-bold text-main-text block">
-                বার্তার বিষয়
-              </label>
-              <select
-                id="subject"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-border-muted bg-page-bg/40 focus:bg-white text-main-text text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary"
-              >
-                <option value="পরামর্শ">নতুন খাবারের আইডিয়া / পরামর্শ</option>
-                <option value="অভিযোগ">বাগ বা ত্রুটি সংক্রান্ত তথ্য</option>
-                <option value="স্পন্সর">স্পন্সরশিপ বা পার্টনারশিপ</option>
-                <option value="অন্যান্য">অন্যান্য জিজ্ঞাসা</option>
-              </select>
-            </div>
+          <div className="space-y-1">
+            <h3 className="font-bold text-base text-main-text">অফিসিয়াল ইমেইল</h3>
+            <p className="text-xs text-main-text/70 leading-relaxed">
+              সরাসরি যোগাযোগ, ডেটা মুছে ফেলার আবেদন বা পার্টনারশিপ অনুসন্ধানের জন্য।
+            </p>
+          </div>
+          <a
+            href="mailto:contact@khabar-asbe-na.local"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary hover:underline"
+          >
+            <span>contact@khabar-asbe-na.local</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </Card>
 
-            <div className="space-y-1.5">
-              <label htmlFor="message" className="text-sm font-bold text-main-text block">
-                আপনার বার্তা <span className="text-state-error">*</span>
-              </label>
-              <textarea
-                id="message"
-                required
-                rows={5}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="আপনার বক্তব্য বা আইডিয়া এখানে লিখুন..."
-                className="w-full px-4 py-2.5 rounded-xl border border-border-muted bg-page-bg/40 focus:bg-white text-main-text text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary"
-              />
-              <span className="text-[11px] text-main-text/60 block">
-                * আমরা কোনো অপ্রয়োজনীয় ব্যক্তিগত তথ্য (যেমন ঠিকানা বা পাসওয়ার্ড) সংগ্রহ করি না।
-              </span>
-            </div>
+        {/* GitHub Repository */}
+        <Card className="p-6 space-y-4 hover:border-brand-primary/50 transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-page-bg border border-border-muted flex items-center justify-center text-main-text">
+            <GithubIcon className="w-5 h-5" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="font-bold text-base text-main-text">গিটহাব রিপোজিটরি</h3>
+            <p className="text-xs text-main-text/70 leading-relaxed">
+              ওপেন সোর্স কোডবেস দেখা, স্টার দেওয়া এবং টেকনিক্যাল বিষয়ে অবদান রাখা।
+            </p>
+          </div>
+          <a
+            href="https://github.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary hover:underline"
+          >
+            <span>GitHub / khabar-asbe-na</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </Card>
 
-            <Button variant="primary" fullWidth size="lg" type="submit" className="gap-2">
-              <Send className="w-4 h-4" />
-              <span>বার্তা পাঠান</span>
-            </Button>
-          </form>
-        )}
+        {/* Issue & Feedback */}
+        <Card className="p-6 space-y-4 hover:border-brand-primary/50 transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-brand-secondary/10 flex items-center justify-center text-brand-secondary">
+            <MessageSquare className="w-5 h-5" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="font-bold text-base text-main-text">পরামর্শ ও বাগ রিপোর্ট</h3>
+            <p className="text-xs text-main-text/70 leading-relaxed">
+              নতুন কোনো খাবারের প্রস্তাব বা সাইটের কোনো ত্রুটি জানাতে ইস্যু তৈরি করুন।
+            </p>
+          </div>
+          <a
+            href="https://github.com/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-secondary hover:underline"
+          >
+            <span>ইস্যু ট্র্যাকার খুলুন</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </Card>
+
+        {/* Developer Network */}
+        <Card className="p-6 space-y-4 hover:border-brand-primary/50 transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-brand-accent/20 flex items-center justify-center text-[#8C6D1F]">
+            <Globe className="w-5 h-5" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="font-bold text-base text-main-text">ডেভেলপার নেটওয়ার্ক</h3>
+            <p className="text-xs text-main-text/70 leading-relaxed">
+              প্রজেক্টের নির্মাতা ও বাংলাদেশি ওয়েব ডেভেলপার কমিউনিটির সাথে যুক্ত হতে।
+            </p>
+          </div>
+          <span className="text-xs font-bold text-main-text/80">
+            ঢাকা, বাংলাদেশ 🇧🇩
+          </span>
+        </Card>
+      </div>
+
+      {/* Additional Note */}
+      <Card className="p-6 border-dashed border-border-muted bg-card-surface/50 text-xs sm:text-sm text-main-text/75 space-y-2">
+        <h4 className="font-bold text-main-text flex items-center gap-2">
+          <Code2 className="w-4 h-4 text-brand-primary" />
+          <span>ডেভেলপার নোট</span>
+        </h4>
+        <p>
+          ‘খাবার আসে না’ সম্পূর্ণ স্থানীয় ও স্বাধীনভাবে নির্মিত। আপনি যদি মজার কোনো রাইডার ডায়ালগ যোগ করতে চান অথবা নতুন কোনো খাঁটি বাঙালি রেসিপি যুক্ত করতে চান, গিটহাব পিআর বা ইমেইল স্বাগতম!
+        </p>
       </Card>
     </div>
   );

@@ -95,6 +95,23 @@ export interface RecipeDetail extends RecipeItem {
   updated_at: string;
 }
 
+export interface ArticleItem {
+  id: number;
+  title_bn: string;
+  slug: string;
+  summary_bn: string;
+  cover_image: string;
+  cover_alt_bn: string;
+  reading_minutes: number;
+  published_at: string;
+}
+
+export interface ArticleDetail extends ArticleItem {
+  body_bn: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface PaginatedResponse<T> {
   count: number;
   next: string | null;

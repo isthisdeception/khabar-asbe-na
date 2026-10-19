@@ -6,6 +6,8 @@ import type {
   PublicStats,
   RecipeItem,
   RecipeDetail,
+  ArticleItem,
+  ArticleDetail,
   PaginatedResponse,
   CreateOrderPayload,
   CreateOrderResponse,
@@ -158,6 +160,31 @@ export const api = {
    */
   async getRecipeDetail(slug: string): Promise<RecipeDetail> {
     return apiRequest<RecipeDetail>(`/recipes/${slug}/`);
+  },
+
+  /**
+   * Get blog articles list
+   */
+  async getArticles(params?: {
+    search?: string;
+    page?: number;
+    page_size?: number;
+  }): Promise<PaginatedResponse<ArticleItem>> {
+    const query = new URLSearchParams();
+    if (params) {
+      if (params.search) query.set('search', params.search);
+      if (params.page) query.set('page', String(params.page));
+      if (params.page_size) query.set('page_size', String(params.page_size));
+    }
+    const qs = query.toString();
+    return apiRequest<PaginatedResponse<ArticleItem>>(`/articles/${qs ? `?${qs}` : ''}`);
+  },
+
+  /**
+   * Get single blog article detail by slug
+   */
+  async getArticleDetail(slug: string): Promise<ArticleDetail> {
+    return apiRequest<ArticleDetail>(`/articles/${slug}/`);
   },
 
   /**

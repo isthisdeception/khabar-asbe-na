@@ -1,62 +1,193 @@
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Clock, Calendar } from 'lucide-react';
+import { ArrowLeft, Clock, Calendar, AlertCircle, Share2, UtensilsCrossed } from 'lucide-react';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
+import { toBengaliNumber, formatBengaliDate } from '../utils/formatters';
+import { api } from '../api/client';
+import type { ArticleDetail } from '../types/api';
+import { useToast } from '../context/ToastContext';
 
 export const BlogDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
+  const [article, setArticle] = useState<ArticleDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const { showToast } = useToast();
+
+  useEffect(() => {
+    if (!slug) return;
+    let isMounted = true;
+    setLoading(true);
+    setError(null);
+
+    api.getArticleDetail(slug)
+      .then((data) => {
+        if (isMounted) {
+          setArticle(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setError('আর্টিকেলটি লোড করা সম্ভব হয়নি বা খুঁজে পাওয়া যায়নি।');
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [slug]);
+
+  const handleShare = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href);
+      showToast('ব্লগের লিংক কপি করা হয়েছে!', 'success');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-6 max-w-3xl mx-auto px-4 sm:px-6 animate-pulse">
+        <div className="h-6 bg-page-bg rounded w-32" />
+        <div className="h-10 bg-page-bg rounded w-3/4" />
+        <div className="h-4 bg-page-bg rounded w-1/2" />
+        <div className="h-64 bg-page-bg rounded-2xl" />
+        <div className="space-y-3">
+          <div className="h-4 bg-page-bg rounded w-full" />
+          <div className="h-4 bg-page-bg rounded w-full" />
+          <div className="h-4 bg-page-bg rounded w-5/6" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !article) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 text-center">
+        <Card className="p-8 space-y-4">
+          <AlertCircle className="w-12 h-12 text-state-error mx-auto" />
+          <h2 className="text-xl font-bold text-main-text">আর্টিকেলটি পাওয়া যায়নি</h2>
+          <p className="text-sm text-main-text/70">{error || 'অনুরোধকৃত আর্টিকেলটি বিদ্যমান নেই।'}</p>
+          <div className="pt-2">
+            <Link to="/blog">
+              <Button variant="primary" size="sm" className="gap-2">
+                <ArrowLeft className="w-4 h-4" />
+                <span>সব ব্লগে ফিরে যান</span>
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const paragraphs = article.body_bn
+    .split(/\n\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
   return (
-    <article className="space-y-8 max-w-3xl mx-auto">
-      <div>
+    <article className="space-y-8 max-w-3xl mx-auto px-4 sm:px-6">
+      {/* Top Navigation */}
+      <div className="flex items-center justify-between">
         <Link
           to="/blog"
           className="inline-flex items-center gap-2 text-sm font-semibold text-main-text/70 hover:text-brand-primary transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>ব্লগে ফিরে যান</span>
+          <span>সব ব্লগে ফিরে যান</span>
         </Link>
+        <button
+          onClick={handleShare}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-main-text/60 hover:text-brand-primary transition-colors bg-card-surface border border-border-muted px-3 py-1.5 rounded-lg"
+          title="লিংক কপি করুন"
+        >
+          <Share2 className="w-3.5 h-3.5" />
+          <span>শেয়ার করুন</span>
+        </button>
       </div>
 
+      {/* Header */}
       <header className="space-y-4">
         <div className="flex items-center gap-2">
-          <Badge variant="primary">খাদ্য সংস্কৃতি</Badge>
-          {slug && <Badge variant="neutral" size="sm">{slug}</Badge>}
+          <Badge variant="primary">খাদ্য সংস্কৃতি ও গল্প</Badge>
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-main-text leading-tight">
-          “আর দুই মিনিট ভাই!” — বাংলাদেশি রাইডারদের বিখ্যাত ডায়ালগের পেছনের গল্প
+          {article.title_bn}
         </h1>
 
         <div className="flex items-center gap-4 text-xs text-main-text/60 border-y border-border-muted py-3">
-          <span className="flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5" />
-            ১৭ অক্টোবর, ২০২৬
+          <span className="flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-main-text/50" />
+            {formatBengaliDate(article.published_at)}
           </span>
-          <span className="flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5" />
-            ৫ মিনিট পাঠ
+          <span className="flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-main-text/50" />
+            {toBengaliNumber(article.reading_minutes)} মিনিট পাঠ
           </span>
         </div>
       </header>
 
+      {/* Cover Image */}
+      {article.cover_image && (
+        <div className="w-full h-64 sm:h-80 rounded-2xl overflow-hidden border border-border-muted shadow-xs bg-page-bg">
+          <img
+            src={article.cover_image}
+            alt={article.cover_alt_bn || article.title_bn}
+            className="w-full h-full object-cover"
+          />
+        </div>
+      )}
+
+      {/* Article Body */}
       <Card className="p-6 md:p-10 space-y-6 text-base text-main-text/85 leading-relaxed">
-        <p className="text-lg font-medium text-main-text leading-relaxed">
-          ঢাকায় বসবাসকারী প্রতিটি মানুষের জীবনে অন্তত একবার এমন ঘটনা ঘটেছে—পেটে ছুঁচো নাচছে, ঘড়ির কাঁটা পার হয়ে গেছে ৪৫ মিনিট, আর ফোনে রাইডার বলছেন: “ভাইয়া মোড়েই আছি, আর দুইটা মিনিট!”
-        </p>
+        {/* Highlighted Summary */}
+        <div className="p-4 sm:p-5 bg-page-bg/70 rounded-xl border-l-4 border-brand-primary text-main-text font-medium text-base sm:text-lg leading-relaxed">
+          {article.summary_bn}
+        </div>
 
-        <p>
-          আসলে আমাদের শহরের পথঘাট এতটাই বিচিত্র এবং জটিল যে জিপিএস ম্যাপ প্রায়ই গলির গোলকধাঁধায় হারিয়ে যায়। তার ওপর রয়েছে অপ্রত্যাশিত যানজট, ঝুম বৃষ্টি, আর বাড়ি নম্বর খুঁজে বের করার দুঃসহ লড়াই।
-        </p>
+        {/* Paragraphs */}
+        <div className="space-y-4 text-main-text/85 leading-relaxed pt-2">
+          {paragraphs.map((p, idx) => {
+            // Check if paragraph is a heading or quote
+            if (p.startsWith('# ') || p.startsWith('## ') || p.startsWith('### ')) {
+              const cleanHeading = p.replace(/^#+\s*/, '');
+              return (
+                <h2 key={idx} className="text-xl font-bold text-main-text pt-4 pb-1">
+                  {cleanHeading}
+                </h2>
+              );
+            }
+            if (p.startsWith('> ') || p.startsWith('“') && p.endsWith('”') && p.length < 120) {
+              const cleanQuote = p.replace(/^>\s*/, '');
+              return (
+                <div key={idx} className="p-4 bg-brand-primary-light/30 rounded-xl border border-brand-primary/20 text-sm sm:text-base text-main-text italic font-medium">
+                  {cleanQuote}
+                </div>
+              );
+            }
+            return (
+              <p key={idx} className="text-base sm:text-lg leading-relaxed">
+                {p}
+              </p>
+            );
+          })}
+        </div>
 
-        <h2 className="text-xl font-bold text-main-text pt-2">
-          খাবার না আসার মজার অভিজ্ঞতা
-        </h2>
-        <p>
-          আমাদের এই ‘খাবার আসে না’ সিমুলেটরটি তৈরিই হয়েছে সেই বাস্তব জীবনের অভিজ্ঞতাকে একটু কৌতুকের রঙে ফুটিয়ে তুলতে। খাবারের প্রতীক্ষার যে রোমাঞ্চ এবং হতাশা—তাকে একটি নির্মল আনন্দের রূপ দেওয়া।
-        </p>
-
-        <div className="p-4 bg-page-bg rounded-xl border border-border-muted text-sm text-main-text/80 italic">
-          “খাবার যদি নাও আসে, তবে ভোজনরসিকের পেট হয়তো খালি থাকে কিন্তু আড্ডার গল্প কখনো শেষ হয় না।”
+        {/* Footer suggestion */}
+        <div className="pt-6 border-t border-border-muted flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-xs text-main-text/65">
+            <UtensilsCrossed className="w-4 h-4 text-brand-primary" />
+            <span>ক্ষুধা লেগেছে? ঘরে বসেই মজার কিছু রাঁধুন!</span>
+          </div>
+          <Link to="/recipes">
+            <Button variant="secondary" size="sm">
+              রেসিপি দেখুন
+            </Button>
+          </Link>
         </div>
       </Card>
     </article>

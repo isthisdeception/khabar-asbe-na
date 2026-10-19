@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import type { CartItem } from '../types';
+export type { CartItem };
 import {
   calculateCartTotals,
   clampQuantity,

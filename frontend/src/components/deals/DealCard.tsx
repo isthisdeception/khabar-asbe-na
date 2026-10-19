@@ -7,21 +7,37 @@ import { useToast } from '../../context/ToastContext';
 
 interface DealCardProps {
   deal: DealItem;
+  onExpire?: () => void;
 }
 
-export const DealCard: React.FC<DealCardProps> = ({ deal }) => {
-  const [secondsLeft, setSecondsLeft] = useState(deal.remaining_seconds);
+export const DealCard: React.FC<DealCardProps> = ({ deal, onExpire }) => {
+  const [secondsLeft, setSecondsLeft] = useState(Math.max(0, deal.remaining_seconds || 0));
   const [justAdded, setJustAdded] = useState(false);
   const { addItem } = useCart();
   const { showToast } = useToast();
 
   useEffect(() => {
-    setSecondsLeft(deal.remaining_seconds);
+    // Prevent negative countdown on reload or clock changes
+    const safeRemaining = Math.max(0, deal.remaining_seconds || 0);
+    setSecondsLeft(safeRemaining);
+
+    if (safeRemaining <= 0) {
+      if (onExpire) onExpire();
+      return;
+    }
+
     const interval = setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          if (onExpire) onExpire();
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
     return () => clearInterval(interval);
-  }, [deal.remaining_seconds]);
+  }, [deal.remaining_seconds, onExpire]);
 
   const hours = Math.floor(secondsLeft / 3600);
   const minutes = Math.floor((secondsLeft % 3600) / 60);
@@ -62,7 +78,9 @@ export const DealCard: React.FC<DealCardProps> = ({ deal }) => {
         <div className="flex items-center gap-1 text-xs font-bold text-amber-900 bg-amber-100/90 px-2.5 py-1 rounded-xl">
           <Timer className="w-3.5 h-3.5 text-amber-700" />
           <span>
-            {toBengaliNumber(hours)}ঘ {toBengaliNumber(minutes)}মি {toBengaliNumber(seconds)}সে
+            {secondsLeft > 0
+              ? `${toBengaliNumber(hours)}ঘ ${toBengaliNumber(minutes)}মি ${toBengaliNumber(seconds)}সে`
+              : 'ডিল নবায়ন হচ্ছে...'}
           </span>
         </div>
       </div>

@@ -19,6 +19,7 @@ import { api, ApiError } from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { formatPrice, toBengaliNumber } from '../utils/formatters';
+import { recordLocalOrder } from '../utils/streakManager';
 import { formatOptionLabel } from '../utils/cartCalculations';
 import { BANGLADESH_DIVISIONS, getDistrictsByDivision } from '../utils/districts';
 import { Button } from '../components/ui/Button';
@@ -133,25 +134,28 @@ export const CheckoutPage: React.FC = () => {
 
       const res = await api.createOrder(payload);
 
-      // Save minimal reference to local history for /orders page
-      try {
-        const existingHistory = JSON.parse(
-          localStorage.getItem('khabar_order_history') || '[]'
-        );
-        const newRecord = {
+      // Save safe non-sensitive summary to local history (NO PII: NO name, NO phone, NO district)
+      // and update streak / badges
+      const itemsSummary = items
+        .map((i) => `${i.nameBn} × ${toBengaliNumber(i.quantity)}`)
+        .join(', ');
+
+      const { newlyUnlocked } = recordLocalOrder(
+        {
           orderCode: res.public_order_code,
           createdAt: res.created_at || new Date().toISOString(),
+          itemsSummary,
           itemsCount: res.item_count || totalCount,
           totalBdt: res.display_total_bdt || finalTotalBdt,
-          district,
           statusDisplayBn: res.status_display_bn || 'অর্ডার গৃহীত হয়েছে',
-        };
-        localStorage.setItem(
-          'khabar_order_history',
-          JSON.stringify([newRecord, ...existingHistory.slice(0, 49)])
-        );
-      } catch {
-        // Ignore localStorage error
+        },
+        items.map((i) => ({ nameBn: i.nameBn, slug: i.slug }))
+      );
+
+      if (newlyUnlocked.length > 0) {
+        setTimeout(() => {
+          showToast('নতুন ব্যাজ আনলক হয়েছে! “আমার অর্ডারসমূহ” পাতায় দেখুন।', 'info');
+        }, 1200);
       }
 
       // Clear cart

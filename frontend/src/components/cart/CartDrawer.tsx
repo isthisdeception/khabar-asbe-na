@@ -9,11 +9,14 @@ import {
   ArrowRight,
   ShieldAlert,
   Sparkles,
+  Share2,
 } from 'lucide-react';
 
 import { useCart } from '../../context/CartContext';
+import { useToast } from '../../context/ToastContext';
 import { formatPrice, toBengaliNumber } from '../../utils/formatters';
 import { formatOptionLabel } from '../../utils/cartCalculations';
+import { encodeSharedTray } from '../../utils/sharedTray';
 import { Button } from '../ui/Button';
 
 export const CartDrawer: React.FC = () => {
@@ -31,6 +34,7 @@ export const CartDrawer: React.FC = () => {
   } = useCart();
 
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   // Close drawer on Escape key
   useEffect(() => {
@@ -53,6 +57,17 @@ export const CartDrawer: React.FC = () => {
   const handleBrowseMenu = () => {
     closeCart();
     navigate('/food');
+  };
+
+  const handleShareTray = () => {
+    if (items.length === 0) return;
+    const trayParam = encodeSharedTray(items);
+    if (!trayParam) return;
+    const shareUrl = `${window.location.origin}/food?tray=${trayParam}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(shareUrl);
+      showToast('বন্ধুদের সাথে শেয়ার করার ট্রে লিংক কপি করা হয়েছে!', 'success');
+    }
   };
 
   return (
@@ -215,13 +230,22 @@ export const CartDrawer: React.FC = () => {
                 );
               })}
 
-              <div className="pt-2 text-right">
+              <div className="pt-2 flex items-center justify-between text-xs">
+                <button
+                  type="button"
+                  onClick={handleShareTray}
+                  className="inline-flex items-center gap-1.5 text-brand-primary hover:underline font-bold"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>বন্ধুদের ট্রে শেয়ার করুন</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={clearCart}
-                  className="text-xs text-rose-600 hover:text-rose-800 underline font-bold"
+                  className="text-rose-600 hover:text-rose-800 underline font-bold"
                 >
-                  পুরো কার্ট খালি করুন
+                  কার্ট খালি করুন
                 </button>
               </div>
             </div>

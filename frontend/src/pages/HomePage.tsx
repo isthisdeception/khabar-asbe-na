@@ -315,7 +315,13 @@ export const HomePage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {deals.map((deal) => (
-              <DealCard key={deal.id} deal={deal} />
+              <DealCard
+                key={deal.id}
+                deal={deal}
+                onExpire={() => {
+                  api.getActiveDeals().then(setDeals).catch(() => {});
+                }}
+              />
             ))}
           </div>
         </section>

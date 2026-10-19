@@ -13,6 +13,9 @@ import {
 import { api } from '../api/client';
 import type { FoodCategory, FoodItem } from '../types/api';
 import { toBengaliNumber } from '../utils/formatters';
+import { useCart } from '../context/CartContext';
+import { useToast } from '../context/ToastContext';
+import { decodeSharedTray, reconstructCartFromTray } from '../utils/sharedTray';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
@@ -56,6 +59,44 @@ export const FoodMenuPage: React.FC = () => {
       .then((cats) => setCategories(cats))
       .catch(() => {});
   }, []);
+
+  const { addItem, openCart } = useCart();
+  const { showToast } = useToast();
+  const trayParam = searchParams.get('tray');
+
+  // Handle incoming shared tray from friends
+  useEffect(() => {
+    if (!trayParam) return;
+
+    const decoded = decodeSharedTray(trayParam);
+    if (!decoded || decoded.length === 0) {
+      showToast('শেয়ার করা ট্রে-এর লিঙ্কটি সঠিক নয়।', 'error');
+      updateParams({ tray: null });
+      return;
+    }
+
+    api
+      .getFoods({ page_size: 100 })
+      .then((res) => {
+        const reconstructed = reconstructCartFromTray(decoded, res.results || []);
+        if (reconstructed.length > 0) {
+          reconstructed.forEach((item) => addItem(item));
+          showToast(
+            `বন্ধুর শেয়ার করা ট্রে থেকে ${toBengaliNumber(reconstructed.length)}টি খাবার কার্টে যোগ করা হয়েছে!`,
+            'success'
+          );
+          openCart();
+        } else {
+          showToast('শেয়ার করা ট্রে-এর খাবারগুলো খুঁজে পাওয়া যায়নি।', 'error');
+        }
+      })
+      .catch(() => {
+        showToast('ট্রে লোড করতে সমস্যা হয়েছে।', 'error');
+      })
+      .finally(() => {
+        updateParams({ tray: null });
+      });
+  }, [trayParam]);
 
   // Update query params helper
   const updateParams = useCallback(

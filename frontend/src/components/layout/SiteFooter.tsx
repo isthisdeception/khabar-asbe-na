@@ -1,0 +1,127 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { UtensilsCrossed, Heart } from 'lucide-react';
+
+export const SiteFooter: React.FC = () => {
+  return (
+    <footer className="bg-card-surface border-t border-border-muted pt-12 pb-8 mt-auto text-main-text">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-12 border-b border-border-muted">
+          {/* Brand Col */}
+          <div className="lg:col-span-2 space-y-4">
+            <Link to="/" className="inline-flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-brand-primary flex items-center justify-center text-white">
+                <UtensilsCrossed className="w-5 h-5" />
+              </div>
+              <span className="font-bold text-2xl text-main-text tracking-tight">
+                খাবার আসে না
+              </span>
+            </Link>
+            <p className="text-sm text-main-text/75 leading-relaxed max-w-sm">
+              বাংলাদেশি ভোজনরসিকদের জন্য একটি সম্পূর্ণ বিনোদনমূলক কাল্পনিক ফুড-ডেলিভারি সিমুলেটর। অর্ডার করুন, রাইডার ট্র্যাকিংয়ের নাটক দেখুন এবং বন্ধুদের সাথে শেয়ার করুন!
+            </p>
+            <div className="text-xs text-main-text/60 bg-page-bg p-3 rounded-xl border border-border-muted">
+              ⚠️ <strong>সতর্কতা:</strong> এটি সম্পূর্ণ একটি প্যারোডি/সিমুলেটর প্রজেক্ট। বাস্তবে কোনো খাবার পাঠানো হয় না এবং কোনো অর্থ লেনদেন হয় না।
+            </div>
+          </div>
+
+          {/* Menu Col */}
+          <div className="space-y-3">
+            <h3 className="font-bold text-sm uppercase tracking-wider text-main-text/90">
+              খাবার অন্বেষণ
+            </h3>
+            <ul className="space-y-2 text-sm text-main-text/70">
+              <li>
+                <Link to="/food" className="hover:text-brand-primary transition-colors">
+                  সম্পূর্ণ মেনু
+                </Link>
+              </li>
+              <li>
+                <Link to="/anything" className="hover:text-brand-primary transition-colors">
+                  কি খাব বুঝতে পারছি না
+                </Link>
+              </li>
+              <li>
+                <Link to="/recipes" className="hover:text-brand-primary transition-colors">
+                  বাঙালি রেসিপি
+                </Link>
+              </li>
+              <li>
+                <Link to="/orders" className="hover:text-brand-primary transition-colors">
+                  অর্ডার ইতিহাস
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Company / Info Col */}
+          <div className="space-y-3">
+            <h3 className="font-bold text-sm uppercase tracking-wider text-main-text/90">
+              প্রজেক্ট পরিচিতি
+            </h3>
+            <ul className="space-y-2 text-sm text-main-text/70">
+              <li>
+                <Link to="/about" className="hover:text-brand-primary transition-colors">
+                  আমাদের সম্পর্কে
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" className="hover:text-brand-primary transition-colors">
+                  সাধারণ প্রশ্নোত্তর (FAQ)
+                </Link>
+              </li>
+              <li>
+                <Link to="/blog" className="hover:text-brand-primary transition-colors">
+                  গল্প ও ব্লগ
+                </Link>
+              </li>
+              <li>
+                <Link to="/sponsor" className="hover:text-brand-primary transition-colors">
+                  স্পন্সরশিপ
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Legal / Policy Col */}
+          <div className="space-y-3">
+            <h3 className="font-bold text-sm uppercase tracking-wider text-main-text/90">
+              নীতি ও স্বচ্ছতা
+            </h3>
+            <ul className="space-y-2 text-sm text-main-text/70">
+              <li>
+                <Link to="/privacy" className="hover:text-brand-primary transition-colors">
+                  গোপনীয়তা নীতি
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms" className="hover:text-brand-primary transition-colors">
+                  ব্যবহারের শর্তাবলী
+                </Link>
+              </li>
+              <li>
+                <Link to="/photo-credits" className="hover:text-brand-primary transition-colors">
+                  ছবির কৃতজ্ঞতা
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-brand-primary transition-colors">
+                  যোগাযোগ
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-main-text/60">
+          <p>© ২০২৬ খাবার আসে না। সর্বস্বত্ব সংরক্ষিত।</p>
+          <p className="flex items-center gap-1.5">
+            <span>বাংলাদেশি ভোজনরসিকদের ভালোবাসায় তৈরি</span>
+            <Heart className="w-3.5 h-3.5 text-brand-primary fill-brand-primary" />
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+};

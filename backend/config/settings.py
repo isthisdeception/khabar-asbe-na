@@ -33,6 +33,11 @@ INSTALLED_APPS = [
     # Third party packages
     'rest_framework',
     'corsheaders',
+    # Local apps
+    'apps.catalog',
+    'apps.recipes',
+    'apps.journal',
+    'apps.orders',
 ]
 
 MIDDLEWARE = [

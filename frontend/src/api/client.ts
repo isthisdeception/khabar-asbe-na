@@ -5,6 +5,7 @@ import type {
   DealItem,
   PublicStats,
   RecipeItem,
+  RecipeDetail,
   PaginatedResponse,
   CreateOrderPayload,
   CreateOrderResponse,
@@ -150,6 +151,13 @@ export const api = {
     }
     const qs = query.toString();
     return apiRequest<PaginatedResponse<RecipeItem>>(`/recipes/${qs ? `?${qs}` : ''}`);
+  },
+
+  /**
+   * Get single recipe detail by slug
+   */
+  async getRecipeDetail(slug: string): Promise<RecipeDetail> {
+    return apiRequest<RecipeDetail>(`/recipes/${slug}/`);
   },
 
   /**

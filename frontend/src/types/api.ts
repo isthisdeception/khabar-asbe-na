@@ -88,6 +88,13 @@ export interface RecipeItem {
   is_published: boolean;
 }
 
+export interface RecipeDetail extends RecipeItem {
+  ingredients: string[];
+  steps: string[];
+  created_at: string;
+  updated_at: string;
+}
+
 export interface PaginatedResponse<T> {
   count: number;
   next: string | null;

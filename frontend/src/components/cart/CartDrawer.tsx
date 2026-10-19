@@ -1,14 +1,47 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight } from 'lucide-react';
+import {
+  X,
+  Trash2,
+  Plus,
+  Minus,
+  ShoppingBag,
+  ArrowRight,
+  ShieldAlert,
+  Sparkles,
+} from 'lucide-react';
+
 import { useCart } from '../../context/CartContext';
 import { formatPrice, toBengaliNumber } from '../../utils/formatters';
+import { formatOptionLabel } from '../../utils/cartCalculations';
 import { Button } from '../ui/Button';
 
 export const CartDrawer: React.FC = () => {
-  const { isCartOpen, closeCart, items, updateQuantity, removeItem, clearCart, subtotalBdt } =
-    useCart();
+  const {
+    isCartOpen,
+    closeCart,
+    items,
+    updateQuantity,
+    removeItem,
+    clearCart,
+    subtotalBdt,
+    deliveryFeeBdt,
+    finalTotalBdt,
+    totalCount,
+  } = useCart();
+
   const navigate = useNavigate();
+
+  // Close drawer on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isCartOpen) {
+        closeCart();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isCartOpen, closeCart]);
 
   if (!isCartOpen) return null;
 
@@ -31,25 +64,35 @@ export const CartDrawer: React.FC = () => {
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         onClick={closeCart}
         aria-hidden="true"
       />
 
       {/* Drawer Surface */}
-      <div className="relative w-full max-w-md bg-card-surface h-full shadow-2xl border-l border-border-muted flex flex-col z-10 animate-in slide-in-from-right duration-200">
+      <div className="relative w-full max-w-md bg-card-surface h-full shadow-2xl border-l border-border-muted flex flex-col z-10 animate-in slide-in-from-right duration-300">
         {/* Header */}
-        <div className="p-5 border-b border-border-muted flex items-center justify-between bg-page-bg/50">
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-brand-primary" />
-            <h2 className="font-bold text-lg text-main-text">আমার কার্ট</h2>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-brand-primary/10 text-brand-primary font-semibold">
-              {toBengaliNumber(items.length)}
-            </span>
+        <div className="p-5 border-b border-border-muted flex items-center justify-between bg-page-bg/60">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center">
+              <ShoppingBag className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="font-extrabold text-base sm:text-lg text-main-text">
+                আমার কাল্পনিক কার্ট
+              </h2>
+              <span className="text-xs text-main-text/60">
+                {totalCount > 0
+                  ? `মোট ${toBengaliNumber(totalCount)}টি আইটেম`
+                  : 'কার্ট খালি'}
+              </span>
+            </div>
           </div>
+
           <button
+            type="button"
             onClick={closeCart}
-            className="p-1.5 rounded-xl text-main-text/60 hover:text-main-text hover:bg-page-bg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+            className="p-2 rounded-xl text-main-text/60 hover:text-main-text hover:bg-page-bg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
             aria-label="কার্ট বন্ধ করুন"
           >
             <X className="w-5 h-5" />
@@ -59,110 +102,175 @@ export const CartDrawer: React.FC = () => {
         {/* Content */}
         {items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4">
-            <div className="w-16 h-16 rounded-full bg-brand-primary/10 flex items-center justify-center text-brand-primary">
-              <ShoppingBag className="w-8 h-8" />
+            <div className="w-20 h-20 rounded-3xl bg-brand-primary/10 flex items-center justify-center text-brand-primary shadow-inner">
+              <ShoppingBag className="w-10 h-10" />
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-main-text">আপনার কার্ট খালি</h3>
-              <p className="text-sm text-main-text/70 mt-1 max-w-xs">
-                মেনু থেকে সুস্বাদু বাংলাদেশি খাবার বা পানীয় বেছে নিয়ে কার্টে যোগ করুন।
+            <div className="space-y-1">
+              <h3 className="text-xl font-extrabold text-main-text">
+                আপনার কার্ট খালি!
+              </h3>
+              <p className="text-sm text-main-text/70 max-w-xs leading-relaxed">
+                মেনু থেকে সুস্বাদু বাংলাদেশি বিরিয়ানি, খিচুড়ি, কাবাব বা পানীয় বেছে নিয়ে কার্টে যোগ করুন।
               </p>
             </div>
-            <Button variant="primary" onClick={handleBrowseMenu} className="mt-2">
-              মেনু দেখুন
+            <Button
+              variant="primary"
+              size="md"
+              onClick={handleBrowseMenu}
+              className="mt-2 shadow-warm-sm"
+            >
+              খাবারের মেনু দেখুন
             </Button>
           </div>
         ) : (
           <>
             {/* Items List */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              {items.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex gap-3 p-3 rounded-xl border border-border-muted bg-page-bg/40 relative group"
-                >
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-bold text-sm text-main-text truncate">{item.nameBn}</h4>
-                    <p className="text-xs text-brand-primary font-bold mt-0.5">
-                      {formatPrice(item.priceBdt)}
-                    </p>
+            <div className="flex-1 overflow-y-auto p-5 space-y-3.5">
+              {items.map((item) => {
+                const optionsExtra = item.selectedOptions.reduce(
+                  (sum, o) => sum + o.extraPrice,
+                  0
+                );
+                const unitPrice = item.priceBdt + optionsExtra;
+                const lineTotal = unitPrice * item.quantity;
 
+                return (
+                  <div
+                    key={item.id}
+                    className="p-3.5 rounded-2xl border border-border-muted/80 bg-page-bg/40 space-y-2.5 relative group hover:border-brand-primary/30 transition-all shadow-warm-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-bold text-sm sm:text-base text-main-text leading-tight truncate">
+                          {item.nameBn}
+                        </h4>
+                        <div className="flex items-baseline gap-2 mt-0.5">
+                          <span className="text-xs font-bold text-brand-primary">
+                            একক: {formatPrice(unitPrice)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Remove item button */}
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.id)}
+                        className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors"
+                        title="মুছে ফেলুন"
+                        aria-label={`${item.nameBn} কার্ট থেকে মুছে ফেলুন`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    {/* Selected Options Pills */}
                     {item.selectedOptions && item.selectedOptions.length > 0 && (
-                      <div className="mt-1 flex flex-wrap gap-1">
+                      <div className="flex flex-wrap gap-1">
                         {item.selectedOptions.map((opt, i) => (
                           <span
                             key={i}
-                            className="text-[11px] bg-white px-1.5 py-0.5 rounded border border-border-muted text-main-text/70"
+                            className="text-[11px] font-semibold bg-card-surface px-2 py-0.5 rounded-lg border border-border-muted text-main-text/75"
                           >
-                            {opt.optionName} {opt.extraPrice > 0 ? `(+${formatPrice(opt.extraPrice)})` : ''}
+                            {formatOptionLabel(opt)}
                           </span>
                         ))}
                       </div>
                     )}
 
-                    <div className="flex items-center gap-2 mt-3">
-                      <div className="inline-flex items-center border border-border-muted rounded-lg bg-white overflow-hidden shadow-xs">
+                    {/* Quantity Stepper & Line Total */}
+                    <div className="pt-2 border-t border-border-muted/50 flex items-center justify-between">
+                      {/* Stepper */}
+                      <div className="inline-flex items-center rounded-xl border border-border-muted bg-card-surface shadow-xs overflow-hidden">
                         <button
+                          type="button"
                           onClick={() => updateQuantity(item.id, -1)}
-                          className="px-2 py-1 text-main-text hover:bg-page-bg active:bg-border-muted transition focus-visible:outline-none"
-                          aria-label="পরিমাণ কমান"
+                          disabled={item.quantity <= 1}
+                          className="w-7 h-7 flex items-center justify-center text-main-text/70 hover:text-main-text hover:bg-page-bg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                          aria-label="পরিমাণ এক কমান"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
-                        <span className="px-2.5 py-0.5 text-xs font-bold text-main-text min-w-6 text-center">
+                        <span className="min-w-6 text-center text-xs font-extrabold text-main-text">
                           {toBengaliNumber(item.quantity)}
                         </span>
                         <button
+                          type="button"
                           onClick={() => updateQuantity(item.id, 1)}
-                          className="px-2 py-1 text-main-text hover:bg-page-bg active:bg-border-muted transition focus-visible:outline-none"
-                          aria-label="পরিমাণ বাড়ান"
+                          disabled={item.quantity >= 50}
+                          className="w-7 h-7 flex items-center justify-center text-main-text/70 hover:text-main-text hover:bg-page-bg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                          aria-label="পরিমাণ এক বাড়ান"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
                       </div>
 
-                      <button
-                        onClick={() => removeItem(item.id)}
-                        className="p-1 rounded text-red-500 hover:text-red-700 hover:bg-red-50 transition"
-                        title="মুছে ফেলুন"
-                        aria-label="আইটেম মুছে ফেলুন"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      {/* Line total */}
+                      <div className="text-right">
+                        <span className="font-extrabold text-sm sm:text-base text-main-text">
+                          {formatPrice(lineTotal)}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               <div className="pt-2 text-right">
                 <button
+                  type="button"
                   onClick={clearCart}
-                  className="text-xs text-red-600 hover:text-red-800 underline font-medium"
+                  className="text-xs text-rose-600 hover:text-rose-800 underline font-bold"
                 >
-                  সব খালি করুন
+                  পুরো কার্ট খালি করুন
                 </button>
               </div>
             </div>
 
-            {/* Footer Summary */}
-            <div className="p-5 border-t border-border-muted bg-page-bg/30 space-y-3">
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-main-text/75">মোট মূল্য (কাল্পনিক):</span>
-                <span className="font-bold text-lg text-brand-primary">
-                  {formatPrice(subtotalBdt)}
+            {/* Footer Summary & Checkout */}
+            <div className="p-5 border-t border-border-muted bg-page-bg/40 space-y-3.5 shadow-warm-md">
+              <div className="space-y-1.5 text-xs sm:text-sm">
+                <div className="flex justify-between items-center text-main-text/75">
+                  <span>সাবটোটাল:</span>
+                  <span className="font-bold text-main-text">
+                    {formatPrice(subtotalBdt)}
+                  </span>
+                </div>
+
+                <div className="flex justify-between items-center text-main-text/75">
+                  <span>ডেলিভারি চার্জ:</span>
+                  <span className="font-bold text-emerald-600">
+                    {formatPrice(deliveryFeeBdt)} (ফ্রি কাল্পনিক ডেলিভারি)
+                  </span>
+                </div>
+
+                <div className="pt-2 border-t border-border-muted/60 flex justify-between items-baseline">
+                  <span className="font-bold text-main-text text-sm sm:text-base">
+                    সর্বমোট কাল্পনিক মূল্য:
+                  </span>
+                  <span className="font-black text-xl text-brand-primary">
+                    {formatPrice(finalTotalBdt)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Fictional Disclaimer */}
+              <div className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-900/80 leading-snug">
+                <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <span>
+                  <strong>সিমুলেটর নোট:</strong> এটি কাল্পনিক অর্ডার। কোনো টাকা চার্জ হবে না এবং কোনো খাবার পাঠানো হবে না।
                 </span>
               </div>
-              <p className="text-[11px] text-main-text/60 leading-tight">
-                * এটি কাল্পনিক অর্ডার। কোনো টাকা চার্জ করা হবে না।
-              </p>
+
+              {/* Checkout CTA */}
               <Button
                 variant="primary"
                 fullWidth
                 size="lg"
                 onClick={handleCheckout}
-                className="gap-2"
+                className="gap-2 py-3.5 font-extrabold text-base shadow-warm-sm"
               >
-                <span>অর্ডার সম্পন্ন করতে এগিয়ে যান</span>
+                <Sparkles className="w-4 h-4" />
+                <span>কাল্পনিক চেকআউটে যান</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </div>

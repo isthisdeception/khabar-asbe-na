@@ -4,6 +4,7 @@ import { TopNotice } from './TopNotice';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { CartDrawer } from '../cart/CartDrawer';
+import { CartBar } from '../cart/CartBar';
 
 export const RootLayout: React.FC = () => {
   return (
@@ -21,6 +22,9 @@ export const RootLayout: React.FC = () => {
 
       {/* Global Slide-in Cart Drawer */}
       <CartDrawer />
+
+      {/* Global Floating Cart Bar */}
+      <CartBar />
 
       {/* Site Footer */}
       <SiteFooter />

@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-bangla: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #FFF9F2;
+  color: #282521;
+  font-family: var(--font-bangla);
+  -webkit-font-smoothing: antialiased;
+}

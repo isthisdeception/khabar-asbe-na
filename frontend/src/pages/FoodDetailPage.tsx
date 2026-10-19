@@ -1,205 +1,469 @@
-import { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Utensils, Plus, BookOpen } from 'lucide-react';
-import { Card } from '../components/ui/Card';
-import { Badge } from '../components/ui/Badge';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Sparkles,
+  Flame,
+  ShoppingBag,
+  ChefHat,
+  ShieldAlert,
+  Check,
+  Tag,
+} from 'lucide-react';
+
+import { api, ApiError } from '../api/client';
+import type { FoodDetail, FoodOption } from '../types/api';
+import { formatPrice, toBengaliNumber } from '../utils/formatters';
 import { Button } from '../components/ui/Button';
+import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
+import { ErrorState } from '../components/ui/ErrorState';
+import { QuantityStepper } from '../components/food/QuantityStepper';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
-import { formatPrice } from '../utils/formatters';
+
+const CATEGORY_EMOJIS: Record<string, string> = {
+  'biryani-kacchi-polao': '🍛',
+  'khichuri-tehari': '🍲',
+  'bhat-vorta-bangla': '🍚',
+  'fuchka-chaat-streetfood': '🥟',
+  'shingara-somucha-nasta': '🥐',
+  'kebab-grill-roll': '🍢',
+  'burger-pizza-fastfood': '🍔',
+  'noodles-pasta-chowmein': '🍜',
+  'regional-specialties': '🥘',
+  'sweets-desserts': '🍨',
+  'tea-coffee-drinks': '☕',
+};
+
+const CATEGORY_GRADIENTS: Record<string, string> = {
+  'biryani-kacchi-polao': 'from-amber-600/20 via-orange-500/10 to-amber-700/20',
+  'khichuri-tehari': 'from-yellow-600/20 via-amber-500/10 to-yellow-700/20',
+  'bhat-vorta-bangla': 'from-emerald-600/20 via-green-500/10 to-teal-700/20',
+  'fuchka-chaat-streetfood': 'from-orange-600/20 via-red-500/10 to-amber-700/20',
+  'shingara-somucha-nasta': 'from-amber-700/20 via-orange-600/10 to-yellow-800/20',
+  'kebab-grill-roll': 'from-red-600/20 via-orange-600/10 to-red-800/20',
+  'burger-pizza-fastfood': 'from-amber-600/20 via-red-500/10 to-orange-700/20',
+  'noodles-pasta-chowmein': 'from-yellow-600/20 via-amber-600/10 to-orange-700/20',
+  'regional-specialties': 'from-rose-600/20 via-red-600/10 to-amber-800/20',
+  'sweets-desserts': 'from-pink-600/20 via-purple-500/10 to-rose-700/20',
+  'tea-coffee-drinks': 'from-teal-600/20 via-emerald-500/10 to-cyan-700/20',
+};
 
 export const FoodDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { addItem, openCart } = useCart();
+  const navigate = useNavigate();
+  const { addItem } = useCart();
   const { showToast } = useToast();
 
-  const [portion, setPortion] = useState<'ছোট' | 'মাঝারি' | 'বড়'>('মাঝারি');
-  const [spice, setSpice] = useState<'কম' | 'মাঝারি' | 'বেশি'>('মাঝারি');
-  const [extraEgg, setExtraEgg] = useState(false);
-  const [extraAloo, setExtraAloo] = useState(false);
+  const [food, setFood] = useState<FoodDetail | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [imageError, setImageError] = useState<boolean>(false);
 
-  const basePrice = 380;
-  const portionExtra = portion === 'ছোট' ? -50 : portion === 'বড়' ? 100 : 0;
-  const eggPrice = extraEgg ? 30 : 0;
-  const alooPrice = extraAloo ? 20 : 0;
-  const totalPrice = basePrice + portionExtra + eggPrice + alooPrice;
+  // Customization selections
+  const [selectedOptionIds, setSelectedOptionIds] = useState<number[]>([]);
+  const [quantity, setQuantity] = useState<number>(1);
+  const [customSpice, setCustomSpice] = useState<string>('মাঝারি');
 
-  const handleAddToCart = () => {
-    const selectedOptions = [
-      { groupName: 'পরিমাণ', optionName: portion, extraPrice: portionExtra },
-      { groupName: 'ঝাল', optionName: spice, extraPrice: 0 },
-      ...(extraEgg ? [{ groupName: 'অতিরিক্ত', optionName: 'সিদ্ধ ডিম', extraPrice: 30 }] : []),
-      ...(extraAloo ? [{ groupName: 'অতিরিক্ত', optionName: 'ভাজা আলু', extraPrice: 20 }] : []),
-    ];
+  useEffect(() => {
+    if (!slug) return;
+    setIsLoading(true);
+    setError(null);
+    api
+      .getFoodDetail(slug)
+      .then((data) => {
+        setFood(data);
+        if (data.spice_level) {
+          setCustomSpice(data.spice_level);
+        }
+      })
+      .catch((err) => {
+        setError(
+          err instanceof ApiError && err.status === 404
+            ? 'এই খাবারটি পাওয়া যায়নি।'
+            : 'খাবারের বিস্তারিত তথ্য লোড করতে সমস্যা হয়েছে।'
+        );
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  }, [slug]);
 
-    addItem({
-      foodId: 1,
-      slug: slug || 'dhaka-kacchi-biryani',
-      nameBn: 'পুরান ঢাকার ঐতিহ্যবাহী খাসির কাচ্চি',
-      priceBdt: basePrice,
-      quantity: 1,
-      selectedOptions,
+  // Group normalized options by group_name_bn
+  const optionGroups = useMemo(() => {
+    if (!food || !food.options) return {};
+    const groups: Record<string, FoodOption[]> = {};
+    food.options.forEach((opt) => {
+      const g = opt.group_name_bn || 'অন্যান্য';
+      if (!groups[g]) groups[g] = [];
+      groups[g].push(opt);
     });
+    return groups;
+  }, [food]);
 
-    showToast('খাবারটি আপনার কার্টে যোগ করা হয়েছে!', 'success');
+  // Toggle or select option
+  const toggleOption = (groupName: string, option: FoodOption) => {
+    // Determine if this group is mutually exclusive (e.g. Size / Portion)
+    const isSingleSelect =
+      groupName.includes('সাইজ') ||
+      groupName.includes('পরিমাণ') ||
+      groupName.includes('বাটি') ||
+      groupName.includes('প্লেট');
+
+    if (isSingleSelect) {
+      // Deselect other options in this group, then select this one (or toggle off)
+      const groupOptionIds = (optionGroups[groupName] || []).map((o) => o.id);
+      setSelectedOptionIds((prev) => {
+        const withoutGroup = prev.filter((id) => !groupOptionIds.includes(id));
+        return prev.includes(option.id) ? withoutGroup : [...withoutGroup, option.id];
+      });
+    } else {
+      // Multi-select toggle
+      setSelectedOptionIds((prev) =>
+        prev.includes(option.id)
+          ? prev.filter((id) => id !== option.id)
+          : [...prev, option.id]
+      );
+    }
   };
 
+  // Live Unit and Total Price calculation
+  const extraOptionsTotal = useMemo(() => {
+    if (!food || !food.options) return 0;
+    return food.options
+      .filter((opt) => selectedOptionIds.includes(opt.id))
+      .reduce((sum, opt) => sum + opt.extra_price_bdt, 0);
+  }, [food, selectedOptionIds]);
+
+  const unitPrice = (food?.price_bdt || 0) + extraOptionsTotal;
+  const totalPrice = unitPrice * quantity;
+
+  const handleAddToCart = () => {
+    if (!food) return;
+
+    const chosenOptions = (food.options || [])
+      .filter((opt) => selectedOptionIds.includes(opt.id))
+      .map((opt) => ({
+        groupName: opt.group_name_bn,
+        optionName: opt.option_name_bn,
+        extraPrice: opt.extra_price_bdt,
+      }));
+
+    // Add spice customization if custom
+    if (customSpice && customSpice !== food.spice_level) {
+      chosenOptions.push({
+        groupName: 'ঝালের মাত্রা',
+        optionName: customSpice,
+        extraPrice: 0,
+      });
+    }
+
+    addItem({
+      foodId: food.id,
+      slug: food.slug,
+      nameBn: food.name_bn,
+      priceBdt: food.price_bdt,
+      quantity,
+      selectedOptions: chosenOptions,
+      imageUrl: food.image_url || undefined,
+    });
+
+    showToast(
+      `${food.name_bn} (${toBengaliNumber(quantity)}টি) কার্টে যোগ করা হয়েছে!`,
+      'success',
+      'কার্টে যোগ হয়েছে'
+    );
+  };
+
+  if (isLoading) {
+    return (
+      <div className="max-w-5xl mx-auto py-8 space-y-6">
+        <LoadingSkeleton count={2} />
+      </div>
+    );
+  }
+
+  if (error || !food) {
+    return (
+      <div className="max-w-2xl mx-auto py-12 space-y-4">
+        <ErrorState
+          title="খাবারটি খুঁজে পাওয়া যায়নি"
+          message={error || 'প্রদত্ত লিংকের কোনো খাবার আমাদের ক্যাটালগে নেই।'}
+          onRetry={() => navigate('/food')}
+        />
+        <div className="text-center">
+          <Link to="/food">
+            <Button variant="outline">মেনুতে ফিরে যান</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const emoji = CATEGORY_EMOJIS[food.category_slug] || '🍽️';
+  const gradient = CATEGORY_GRADIENTS[food.category_slug] || 'from-brand-primary/15 to-brand-secondary/15';
+
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
-      {/* Back button */}
-      <div>
+    <div className="max-w-5xl mx-auto space-y-8 pb-16">
+      {/* 1. Breadcrumbs & Back Button */}
+      <div className="flex items-center justify-between text-xs sm:text-sm text-main-text/60">
         <Link
           to="/food"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-main-text/70 hover:text-brand-primary transition-colors"
+          className="inline-flex items-center gap-1.5 font-bold text-main-text hover:text-brand-primary transition-colors focus-visible:outline-none"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>মেনুতে ফিরে যান</span>
         </Link>
+
+        <div className="hidden sm:flex items-center gap-1.5 font-medium">
+          <Link to="/" className="hover:underline">
+            হোম
+          </Link>
+          <span>/</span>
+          <Link to="/food" className="hover:underline">
+            খাবার
+          </Link>
+          <span>/</span>
+          <span className="text-main-text font-bold truncate max-w-xs">
+            {food.name_bn}
+          </span>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-        {/* Visual column */}
-        <div className="space-y-4">
-          <div className="w-full h-72 sm:h-96 rounded-3xl bg-gradient-to-tr from-brand-primary/20 via-brand-accent/20 to-brand-secondary/20 flex flex-col items-center justify-center p-8 text-center border border-border-muted shadow-warm-sm">
-            <Utensils className="w-20 h-20 text-brand-primary mb-4 opacity-70" />
-            <Badge variant="primary" size="md">
-              খাসির কাচ্চি
-            </Badge>
-            <p className="text-xs text-main-text/60 mt-2 font-mono">
-              আইডি: {slug || 'default-dish'}
-            </p>
+      {/* 2. Main Food Showcase Card */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left Column: Visual Artwork / Photo */}
+        <div className="lg:col-span-5 space-y-4">
+          <div
+            className={`w-full h-80 sm:h-96 rounded-3xl bg-gradient-to-br ${gradient} border border-border-muted/80 flex items-center justify-center relative overflow-hidden shadow-warm-sm`}
+          >
+            {food.image_url && !imageError ? (
+              <img
+                src={food.image_url}
+                alt={food.image_alt_bn || food.name_bn}
+                onError={() => setImageError(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center p-6 text-center select-none">
+                <span className="text-7xl sm:text-8xl filter drop-shadow-md transition-transform duration-300 hover:scale-110">
+                  {emoji}
+                </span>
+                <span className="text-xs font-bold text-main-text/70 mt-4 bg-card-surface/85 backdrop-blur-xs px-3 py-1 rounded-full border border-border-muted">
+                  {food.category_name_bn}
+                </span>
+              </div>
+            )}
+
+            {/* Badges on Visual */}
+            <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
+              {food.is_featured && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500 text-white text-xs font-bold shadow-xs">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>সেরা পছন্দ</span>
+                </span>
+              )}
+              {food.is_trending && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500 text-white text-xs font-bold shadow-xs">
+                  <Flame className="w-3.5 h-3.5" />
+                  <span>জনপ্রিয়</span>
+                </span>
+              )}
+              {food.is_vegetarian && (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xs">
+                  নিরামিষ
+                </span>
+              )}
+            </div>
           </div>
 
-          <Card className="p-4 bg-brand-secondary/5 border-brand-secondary/20 flex items-center justify-between">
+          {/* Real Recipe Banner */}
+          <div className="rounded-2xl p-4 bg-brand-secondary/10 border border-brand-secondary/30 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <BookOpen className="w-5 h-5 text-brand-secondary" />
+              <ChefHat className="w-6 h-6 text-brand-secondary shrink-0" />
               <div>
                 <h4 className="text-sm font-bold text-main-text">ঘরে রাঁধতে চান?</h4>
-                <p className="text-xs text-main-text/70">এই খাবারের আসল রেসিপি দেখে নিন</p>
+                <p className="text-xs text-main-text/75">খাবার তো আসবে না, আসল রেসিপি দেখে নিন!</p>
               </div>
             </div>
-            <Link to="/recipes/kacchi-biryani">
-              <Button variant="secondary" size="sm">
+            <Link to="/recipes">
+              <Button variant="secondary" size="sm" className="whitespace-nowrap">
                 রেসিপি দেখুন
               </Button>
             </Link>
-          </Card>
+          </div>
         </div>
 
-        {/* Customization Details Column */}
-        <div className="space-y-6">
+        {/* Right Column: Food Detail & Customization Form */}
+        <div className="lg:col-span-7 space-y-6 bg-card-surface border border-border-muted p-6 sm:p-8 rounded-3xl shadow-warm-sm">
+          {/* Header & Title */}
           <div className="space-y-2">
-            <Badge variant="neutral">বিরিয়ানি ও কাচ্চি</Badge>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-main-text">
-              পুরান ঢাকার ঐতিহ্যবাহী খাসির কাচ্চি
+            <div className="flex items-center justify-between text-xs sm:text-sm text-main-text/60">
+              <span className="font-semibold text-brand-primary">{food.category_name_bn}</span>
+              {food.spice_level && (
+                <span className="font-bold text-amber-800">
+                  🌶️ মূল ঝাল: {food.spice_level}
+                </span>
+              )}
+            </div>
+
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-main-text tracking-tight">
+              {food.name_bn}
             </h1>
-            <p className="text-sm text-main-text/75 leading-relaxed">
-              ঘিয়ে ভাজা আলু, নরম সুগন্ধি খাসির মাংস এবং জাফরানি বাসমতী চালের যুগলবন্দী। সাথে থাকে স্পেশাল বোরহানি ও সালাদের কাল্পনিক স্পর্শ।
-            </p>
-          </div>
 
-          {/* Portion Selection */}
-          <div className="space-y-3 pt-2">
-            <label className="text-sm font-bold text-main-text block">
-              পরিমাণ নির্ধারণ করুন:
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              {(['ছোট', 'মাঝারি', 'বড়'] as const).map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setPortion(p)}
-                  className={`py-2 px-3 rounded-xl text-sm font-semibold border transition-all text-center ${
-                    portion === p
-                      ? 'border-brand-primary bg-brand-primary text-white shadow-sm'
-                      : 'border-border-muted bg-card-surface text-main-text hover:bg-page-bg'
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Spice Selection */}
-          <div className="space-y-3">
-            <label className="text-sm font-bold text-main-text block">ঝালের মাত্রা:</label>
-            <div className="grid grid-cols-3 gap-2">
-              {(['কম', 'মাঝারি', 'বেশি'] as const).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSpice(s)}
-                  className={`py-2 px-3 rounded-xl text-sm font-semibold border transition-all text-center ${
-                    spice === s
-                      ? 'border-brand-secondary bg-brand-secondary text-white shadow-sm'
-                      : 'border-border-muted bg-card-surface text-main-text hover:bg-page-bg'
-                  }`}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Extras */}
-          <div className="space-y-2">
-            <label className="text-sm font-bold text-main-text block">অতিরিক্ত আইটেম:</label>
-            <div className="space-y-2">
-              <label className="flex items-center justify-between p-3 rounded-xl border border-border-muted bg-card-surface cursor-pointer hover:bg-page-bg transition">
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={extraEgg}
-                    onChange={(e) => setExtraEgg(e.target.checked)}
-                    className="w-4 h-4 text-brand-primary rounded accent-brand-primary"
-                  />
-                  <span className="text-sm font-medium text-main-text">সিদ্ধ ডিম (+৳ ৩০)</span>
-                </div>
-              </label>
-
-              <label className="flex items-center justify-between p-3 rounded-xl border border-border-muted bg-card-surface cursor-pointer hover:bg-page-bg transition">
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={extraAloo}
-                    onChange={(e) => setExtraAloo(e.target.checked)}
-                    className="w-4 h-4 text-brand-primary rounded accent-brand-primary"
-                  />
-                  <span className="text-sm font-medium text-main-text">ভাজা বড় আলু (+৳ ২০)</span>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          {/* Price & Add to Cart */}
-          <div className="p-5 rounded-2xl bg-card-surface border border-border-muted shadow-warm-sm space-y-4">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-main-text/70">মোট আনুমানিক মূল্য:</span>
-              <span className="text-2xl font-bold text-brand-primary">
-                {formatPrice(totalPrice)}
+            <div className="flex items-baseline gap-2 pt-1">
+              <span className="text-xs text-main-text/50 font-bold uppercase tracking-wider">
+                কাল্পনিক মূল্য:
               </span>
+              <span className="text-2xl sm:text-3xl font-black text-brand-primary">
+                {formatPrice(unitPrice)}
+              </span>
+              {extraOptionsTotal > 0 && (
+                <span className="text-xs text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">
+                  (+ {formatPrice(extraOptionsTotal)} অপশন)
+                </span>
+              )}
             </div>
-            <div className="flex gap-3">
-              <Button
-                variant="primary"
-                fullWidth
-                size="lg"
-                onClick={handleAddToCart}
-                className="gap-2"
-              >
-                <Plus className="w-5 h-5" />
-                <span>কার্টে যোগ করুন</span>
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={openCart}
-                title="কার্ট দেখুন"
-              >
-                কার্ট
-              </Button>
+          </div>
+
+          {/* Description */}
+          <div className="space-y-2 text-sm sm:text-base text-main-text/80 leading-relaxed pt-2 border-t border-border-muted/60">
+            <p>{food.description_bn || food.short_description_bn}</p>
+          </div>
+
+          {/* Tags */}
+          {food.tags && food.tags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <Tag className="w-3.5 h-3.5 text-main-text/40" />
+              {food.tags.map((tag, idx) => (
+                <span
+                  key={idx}
+                  className="px-2.5 py-0.5 rounded-lg bg-page-bg border border-border-muted text-xs font-semibold text-main-text/75"
+                >
+                  #{tag}
+                </span>
+              ))}
             </div>
+          )}
+
+          {/* 3. Customization Options (from normalized options) */}
+          {Object.keys(optionGroups).length > 0 && (
+            <div className="space-y-5 pt-4 border-t border-border-muted/60">
+              <h3 className="font-extrabold text-base text-main-text flex items-center gap-2">
+                <span>পছন্দসই কাস্টমাইজেশন</span>
+                <span className="text-xs font-normal text-main-text/60">
+                  (অপশন বদলালে মূল্য পরিবর্তিত হবে)
+                </span>
+              </h3>
+
+              {Object.entries(optionGroups).map(([groupName, options]) => (
+                <div key={groupName} className="space-y-2.5">
+                  <h4 className="font-bold text-xs uppercase tracking-wider text-main-text/75">
+                    {groupName}
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {options.map((opt) => {
+                      const isSelected = selectedOptionIds.includes(opt.id);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => toggleOption(groupName, opt)}
+                          className={`flex items-center justify-between p-3 rounded-2xl border text-left text-xs sm:text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${
+                            isSelected
+                              ? 'bg-brand-primary/10 border-brand-primary text-brand-primary shadow-xs'
+                              : 'bg-page-bg border-border-muted text-main-text/80 hover:bg-card-surface'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <span
+                              className={`w-4 h-4 rounded-md flex items-center justify-center border text-[10px] ${
+                                isSelected
+                                  ? 'bg-brand-primary text-white border-brand-primary'
+                                  : 'border-border-muted bg-card-surface'
+                              }`}
+                            >
+                              {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                            </span>
+                            <span>{opt.option_name_bn}</span>
+                          </span>
+
+                          {opt.extra_price_bdt !== 0 && (
+                            <span className="font-extrabold text-xs text-main-text/70">
+                              {opt.extra_price_bdt > 0 ? `+${formatPrice(opt.extra_price_bdt)}` : formatPrice(opt.extra_price_bdt)}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Spice Selector */}
+          <div className="space-y-2 pt-3 border-t border-border-muted/60">
+            <h4 className="font-bold text-xs uppercase tracking-wider text-main-text/75">
+              ঝালের পছন্দ
+            </h4>
+            <div className="flex flex-wrap gap-2">
+              {['কম', 'মাঝারি', 'বেশি'].map((lvl) => (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => setCustomSpice(lvl)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    customSpice === lvl
+                      ? 'bg-amber-600 text-white shadow-xs'
+                      : 'bg-page-bg border border-border-muted text-main-text/75 hover:bg-card-surface'
+                  }`}
+                >
+                  🌶️ {lvl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 4. Quantity Stepper & Add to Cart Action */}
+          <div className="pt-6 border-t border-border-muted/60 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="text-xs sm:text-sm font-bold text-main-text/75">
+                  পরিমাণ:
+                </span>
+                <QuantityStepper
+                  quantity={quantity}
+                  onChange={(q) => setQuantity(q)}
+                  size="md"
+                />
+              </div>
+
+              <div className="flex flex-col items-end">
+                <span className="text-[11px] font-semibold text-main-text/50">সর্বমোট কাল্পনিক মূল্য</span>
+                <span className="text-2xl font-black text-brand-primary">
+                  {formatPrice(totalPrice)}
+                </span>
+              </div>
+            </div>
+
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={handleAddToCart}
+              className="w-full justify-center gap-2 py-3.5 text-base shadow-warm-sm"
+            >
+              <ShoppingBag className="w-5 h-5" />
+              <span>কার্টে যোগ করুন ({formatPrice(totalPrice)})</span>
+            </Button>
+          </div>
+
+          {/* Fictional Disclaimer */}
+          <div className="pt-2 flex items-start gap-2.5 text-xs text-amber-900/80 bg-amber-50/70 p-3 rounded-2xl border border-amber-200">
+            <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <span>
+              <strong>স্মরণ রাখবেন:</strong> এটি সম্পূর্ণ একটি কাল্পনিক ফুড ডেলিভারি সিমুলেটর। কোনো খাবার তৈরি, রান্না বা ডেলিভারি করা হবে না।
+            </span>
           </div>
         </div>
       </div>

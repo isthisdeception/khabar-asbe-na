@@ -125,3 +125,39 @@ export interface CreateOrderResponse {
   disclaimer_bn: string;
   created_at: string;
 }
+
+export interface OrderStatusTimelineStep {
+  key: string;
+  label_bn: string;
+  completed: boolean;
+  is_current: boolean;
+}
+
+export interface RiderJokeItem {
+  id: number;
+  title_bn: string;
+  dialogue_bn: string;
+  event_type: string;
+  event_type_display_bn: string;
+  delay_minutes: number;
+}
+
+export interface OrderStatusItem {
+  food_name_bn: string;
+  quantity: number;
+  unit_price_bdt: number;
+  line_total_bdt: number;
+  selected_options: Array<Record<string, unknown>>;
+}
+
+export interface OrderStatusResponse {
+  public_order_code: string;
+  status: string;
+  status_display_bn: string;
+  display_total_bdt: number;
+  created_at: string;
+  items: OrderStatusItem[];
+  timeline: OrderStatusTimelineStep[];
+  rider_jokes: RiderJokeItem[];
+  disclaimer_bn: string;
+}

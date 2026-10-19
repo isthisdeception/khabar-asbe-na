@@ -8,6 +8,7 @@ import type {
   PaginatedResponse,
   CreateOrderPayload,
   CreateOrderResponse,
+  OrderStatusResponse,
 } from '../types/api';
 
 const API_BASE_URL =
@@ -156,6 +157,23 @@ export const api = {
     return apiRequest<CreateOrderResponse>('/orders/', {
       method: 'POST',
       body: JSON.stringify(payload),
+    });
+  },
+
+  /**
+   * Get safe simulated tracking order status
+   */
+  async getOrderStatus(publicOrderCode: string): Promise<OrderStatusResponse> {
+    return apiRequest<OrderStatusResponse>(`/orders/${publicOrderCode}/status/`);
+  },
+
+  /**
+   * Optionally advance or update simulation status
+   */
+  async updateOrderStatus(publicOrderCode: string, simulationStatus: string): Promise<OrderStatusResponse> {
+    return apiRequest<OrderStatusResponse>(`/orders/${publicOrderCode}/status/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ simulation_status: simulationStatus }),
     });
   },
 };

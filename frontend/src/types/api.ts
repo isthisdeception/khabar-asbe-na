@@ -1,0 +1,93 @@
+export interface FoodCategory {
+  id: number;
+  name_bn: string;
+  slug: string;
+  description_bn: string;
+  sort_order: number;
+  is_active: boolean;
+  foods_count: number;
+}
+
+export interface FoodOption {
+  id: number;
+  group_name_bn: string;
+  option_name_bn: string;
+  extra_price_bdt: number;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface FoodItem {
+  id: number;
+  category: number;
+  category_name_bn: string;
+  category_slug: string;
+  name_bn: string;
+  slug: string;
+  short_description_bn: string;
+  price_bdt: number;
+  image_url: string;
+  image_alt_bn: string;
+  tags: string[];
+  spice_level: string;
+  is_vegetarian: boolean;
+  is_drink: boolean;
+  is_featured: boolean;
+  is_trending: boolean;
+  is_active: boolean;
+}
+
+export interface FoodDetail extends FoodItem {
+  description_bn: string;
+  customization_schema: Record<string, unknown>;
+  options: FoodOption[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DealItem {
+  id: number;
+  title_bn: string;
+  caption_bn: string;
+  food: number;
+  food_name_bn: string;
+  food_slug: string;
+  discount_percent: number;
+  original_price_bdt: number;
+  discounted_price_bdt: number;
+  starts_at: string;
+  ends_at: string;
+  remaining_seconds: number;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface PublicStats {
+  total_simulated_orders: number;
+  total_foods: number;
+  total_categories: number;
+  total_recipes: number;
+  message_bn: string;
+}
+
+export interface RecipeItem {
+  id: number;
+  title_bn: string;
+  slug: string;
+  summary_bn: string;
+  difficulty_bn: string;
+  prep_minutes: number;
+  cook_minutes: number;
+  servings: number;
+  image_url: string;
+  image_alt_bn: string;
+  tags: string[];
+  is_published: boolean;
+}
+
+export interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}

@@ -1,48 +1,465 @@
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Utensils, HelpCircle, Sparkles, ShieldAlert, ArrowRight } from 'lucide-react';
+import {
+  Utensils,
+  HelpCircle,
+  Sparkles,
+  Flame,
+  Search,
+  ArrowRight,
+  ShieldAlert,
+  Clock,
+  ChefHat,
+  ShoppingBag,
+} from 'lucide-react';
+
+import { api } from '../api/client';
+import type {
+  FoodCategory,
+  FoodItem,
+  DealItem,
+  PublicStats,
+  RecipeItem,
+} from '../types/api';
+import { formatPrice, toBengaliNumber } from '../utils/formatters';
 import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
+import { Card } from '../components/ui/Card';
+import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
+import { ErrorState } from '../components/ui/ErrorState';
+import { EmptyState } from '../components/ui/EmptyState';
+import { FoodCard } from '../components/food/FoodCard';
+import { DealCard } from '../components/deals/DealCard';
+import { CategoryStrip } from '../components/food/CategoryStrip';
+import { HomeFAQ } from '../components/home/HomeFAQ';
+import { useCart } from '../context/CartContext';
+import { useToast } from '../context/ToastContext';
 
 export const HomePage: React.FC = () => {
+  // Data states
+  const [categories, setCategories] = useState<FoodCategory[]>([]);
+  const [foods, setFoods] = useState<FoodItem[]>([]);
+  const [deals, setDeals] = useState<DealItem[]>([]);
+  const [stats, setStats] = useState<PublicStats | null>(null);
+  const [recipes, setRecipes] = useState<RecipeItem[]>([]);
+
+  // UI / filter states
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
+
+  // Status states
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const { addItem } = useCart();
+  const { showToast } = useToast();
+
+  // Debounce search query
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim());
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
+
+  // Initial data load
+  const loadInitialData = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const [catsRes, dealsRes, statsRes, recipesRes] = await Promise.all([
+        api.getCategories(),
+        api.getActiveDeals().catch(() => []),
+        api.getPublicStats().catch(() => null),
+        api.getRecipes({ page: 1 }).catch(() => ({ count: 0, next: null, previous: null, results: [] })),
+      ]);
+
+      setCategories(catsRes);
+      setDeals(dealsRes);
+      setStats(statsRes);
+      setRecipes(recipesRes.results.slice(0, 3));
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'ডাটা লোড করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadInitialData();
+  }, [loadInitialData]);
+
+  // Food list loader when category or search changes
+  const [foodsLoading, setFoodsLoading] = useState<boolean>(false);
+  const loadFoods = useCallback(async () => {
+    setFoodsLoading(true);
+    try {
+      const res = await api.getFoods({
+        category: activeCategory !== 'all' ? activeCategory : undefined,
+        search: debouncedSearch || undefined,
+        page_size: 12,
+      });
+      setFoods(res.results);
+    } catch {
+      // Keep existing foods if background refresh fails
+    } finally {
+      setFoodsLoading(false);
+    }
+  }, [activeCategory, debouncedSearch]);
+
+  useEffect(() => {
+    loadFoods();
+  }, [loadFoods]);
+
+  // Spotlight featured dish
+  const featuredSpotlight = useMemo(() => {
+    return foods.find((f) => f.is_featured) || foods[0] || null;
+  }, [foods]);
+
+  // Trending items
+  const trendingFoods = useMemo(() => {
+    return foods.filter((f) => f.is_trending).slice(0, 4);
+  }, [foods]);
+
+  // Personalized / Recommended items (deterministic)
+  const recommendedFoods = useMemo(() => {
+    return foods.filter((f) => !f.is_drink).slice(0, 4);
+  }, [foods]);
+
+  const handleSpotlightQuickAdd = () => {
+    if (!featuredSpotlight) return;
+    addItem({
+      foodId: featuredSpotlight.id,
+      slug: featuredSpotlight.slug,
+      nameBn: featuredSpotlight.name_bn,
+      priceBdt: featuredSpotlight.price_bdt,
+      quantity: 1,
+      selectedOptions: [],
+      imageUrl: featuredSpotlight.image_url || undefined,
+    });
+    showToast(
+      `${featuredSpotlight.name_bn} আপনার কাল্পনিক কার্টে যোগ হয়েছে।`,
+      'success',
+      'কার্টে যোগ করা হয়েছে!'
+    );
+  };
+
+  const scrollToMenu = () => {
+    const el = document.getElementById('menu-section');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-10 py-6">
+        <LoadingSkeleton count={3} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="py-12">
+        <ErrorState
+          title="হোমপেজের ডাটা লোড করা যায়নি"
+          message={error}
+          onRetry={loadInitialData}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-12 md:space-y-16">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-primary-light via-card-surface to-brand-accent-light border border-border-muted p-8 md:p-14 shadow-warm-sm">
-        <div className="max-w-2xl space-y-5">
-          <Badge variant="primary" size="md">
-            <Sparkles className="w-4 h-4 text-brand-primary" />
-            <span>১০০% বিনোদনমূলক বাংলাদেশি ফুড সিমুলেটর</span>
-          </Badge>
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-main-text tracking-tight leading-[1.2]">
-            খাবার আসে না, <br />
-            <span className="text-brand-primary">কিন্তু আনন্দ কখনো কমে না!</span>
-          </h1>
-          <p className="text-base sm:text-lg text-main-text/80 leading-relaxed">
-            বিরিয়ানি থেকে কালাভুনা, ফুচকা থেকে চা — আপনার পছন্দের খাবারের অর্ডার দিন, কাল্পনিক রাইডারের নাটক দেখুন এবং শেষ পর্যন্ত আবিষ্কার করুন যে খাবার আসলে কোনোদিনই আসবে না!
-          </p>
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link to="/food">
-              <Button variant="primary" size="lg" className="gap-2">
+    <div className="space-y-16 md:space-y-24 pb-12">
+      {/* 1. HERO SECTION */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-primary-light via-card-surface to-brand-accent-light border border-border-muted p-6 sm:p-10 lg:p-14 shadow-warm-sm">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left Text Column */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="primary" size="md">
+                <Sparkles className="w-4 h-4 text-brand-primary animate-pulse" />
+                <span>১০০% বিনোদনমূলক বাংলাদেশি ফুড সিমুলেটর</span>
+              </Badge>
+
+              {/* Live Public Simulator Counter */}
+              {stats && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card-surface/90 border border-border-muted text-xs font-bold text-main-text shadow-xs">
+                  <Flame className="w-3.5 h-3.5 text-rose-500" />
+                  <span>
+                    {stats.total_simulated_orders > 0
+                      ? `ইতিমধ্যে ${toBengaliNumber(stats.total_simulated_orders)}টি কাল্পনিক অর্ডার সম্পন্ন!`
+                      : 'এখনো প্রথম গণনা শুরু হয়নি — আপনিই প্রথম অর্ডার দিন!'}
+                  </span>
+                </span>
+              )}
+            </div>
+
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-main-text tracking-tight leading-[1.18]">
+              খাবার আসে না, <br />
+              <span className="text-brand-primary">কিন্তু আনন্দ কখনো কমে না!</span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-main-text/80 leading-relaxed max-w-xl">
+              বিরিয়ানি থেকে কালাভুনা, ফুচকা থেকে চা — আপনার পছন্দের খাবারের অর্ডার দিন, কাল্পনিক রাইডারের নাটক দেখুন এবং শেষ পর্যন্ত আবিষ্কার করুন যে খাবার আসলে কোনোদিনই আসবে না!
+            </p>
+
+            {/* CTAs */}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={scrollToMenu}
+                className="gap-2 shadow-warm-sm"
+              >
                 <Utensils className="w-5 h-5" />
-                <span>মেনু দেখুন</span>
+                <span>খাবার খুঁজুন</span>
               </Button>
-            </Link>
-            <Link to="/anything">
-              <Button variant="outline" size="lg" className="gap-2">
-                <HelpCircle className="w-5 h-5" />
-                <span>কি খাব বুঝতে পারছি না?</span>
-              </Button>
-            </Link>
+
+              <Link to="/anything">
+                <Button variant="outline" size="lg" className="gap-2 bg-card-surface">
+                  <HelpCircle className="w-5 h-5" />
+                  <span>কি খাব বুঝতে পারছি না?</span>
+                </Button>
+              </Link>
+
+              <Link to="/recipes">
+                <Button variant="ghost" size="lg" className="gap-2 text-main-text/80">
+                  <ChefHat className="w-5 h-5 text-brand-secondary" />
+                  <span>আসল রেসিপি দেখুন</span>
+                </Button>
+              </Link>
+            </div>
           </div>
+
+          {/* Right Column: Featured Dish Spotlight Card */}
+          {featuredSpotlight && (
+            <div className="lg:col-span-5">
+              <div className="relative rounded-3xl bg-card-surface border-2 border-brand-primary/20 p-5 sm:p-6 shadow-warm-md space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-700 text-xs font-bold">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>আজকের সেরা পছন্দ</span>
+                  </span>
+                  <span className="text-xs font-semibold text-main-text/60">
+                    {featuredSpotlight.category_name_bn}
+                  </span>
+                </div>
+
+                <div className="h-44 sm:h-52 rounded-2xl overflow-hidden bg-gradient-to-br from-amber-500/10 via-orange-500/10 to-amber-600/15 flex items-center justify-center relative">
+                  <span className="text-6xl sm:text-7xl select-none filter drop-shadow">
+                    🍛
+                  </span>
+                  <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-xl bg-card-surface/95 backdrop-blur-xs border border-border-muted text-xs font-extrabold text-main-text shadow-xs">
+                    কাল্পনিক {formatPrice(featuredSpotlight.price_bdt)}
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="font-extrabold text-lg sm:text-xl text-main-text">
+                    {featuredSpotlight.name_bn}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-main-text/75 line-clamp-2 mt-1">
+                    {featuredSpotlight.short_description_bn}
+                  </p>
+                </div>
+
+                <div className="pt-2 flex items-center justify-between gap-3 border-t border-border-muted/60">
+                  <Link
+                    to={`/food/${featuredSpotlight.slug}`}
+                    className="text-xs font-bold text-brand-primary hover:underline"
+                  >
+                    বিস্তারিত দেখুন →
+                  </Link>
+
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    onClick={handleSpotlightQuickAdd}
+                    className="gap-1.5 shadow-xs"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>এখনই অর্ডার করুন</span>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="space-y-6">
+      {/* 2. ACTIVE DEALS TICKER & CARDS */}
+      {deals.length > 0 && (
+        <section className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <Badge variant="accent" size="sm">
+                <Flame className="w-3.5 h-3.5 text-rose-500" />
+                <span>সীমিত সময়ের কাল্পনিক অফার</span>
+              </Badge>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-main-text">
+                আজকের কাল্পনিক ধামাকা ডিল!
+              </h2>
+            </div>
+            <p className="text-xs text-amber-800 font-medium bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200 inline-block">
+              ⚠️ দাম ও ছাড় শুধুই মজার জন্য — কোনো আসল অর্থ নেওয়া হয় না।
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {deals.map((deal) => (
+              <DealCard key={deal.id} deal={deal} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 3. MENU SECTION (CATEGORY FILTER + SEARCH + FOOD GRID) */}
+      <section id="menu-section" className="space-y-6 scroll-mt-24">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <Badge variant="secondary" size="sm">খাদ্য সম্ভার</Badge>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-main-text">
+              আমাদের জনপ্রিয় খাবারের তালিকা
+            </h2>
+          </div>
+
+          {/* Search Box */}
+          <div className="relative w-full md:w-80">
+            <Search className="w-4 h-4 text-main-text/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="খাবারের নাম দিয়ে খুঁজুন..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-card-surface border border-border-muted text-sm text-main-text placeholder:text-main-text/40 focus:outline-none focus:ring-2 focus:ring-brand-primary shadow-warm-xs"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-main-text/50 hover:text-main-text"
+              >
+                মুছুন
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Horizontal Category Strip */}
+        <CategoryStrip
+          categories={categories}
+          activeCategory={activeCategory}
+          onSelectCategory={(slug) => setActiveCategory(slug)}
+          totalFoodCount={stats?.total_foods}
+        />
+
+        {/* Food Items Grid */}
+        {foodsLoading ? (
+          <div className="pt-2">
+            <LoadingSkeleton count={4} />
+          </div>
+        ) : foods.length === 0 ? (
+          <div className="py-12">
+            <EmptyState
+              title="কোনো খাবার পাওয়া যায়নি"
+              description={
+                searchQuery
+                  ? `"${searchQuery}" দিয়ে কোনো খাবার পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন।`
+                  : 'এই ক্যাটাগরিতে বর্তমানে কোনো খাবার নেই।'
+              }
+              actionLabel="সব খাবার দেখুন"
+              onAction={() => {
+                setActiveCategory('all');
+                setSearchQuery('');
+              }}
+            />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+            {foods.map((food) => (
+              <FoodCard key={food.id} food={food} />
+            ))}
+          </div>
+        )}
+
+        {/* View All Food Link */}
+        <div className="text-center pt-4">
+          <Link to="/food">
+            <Button variant="outline" size="lg" className="gap-2 bg-card-surface shadow-xs">
+              <span>সব {stats ? toBengaliNumber(stats.total_foods) : '৮০+'}টি খাবার দেখুন</span>
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </Link>
+        </div>
+      </section>
+
+      {/* 4. TRENDING DISHES */}
+      {trendingFoods.length > 0 && (
+        <section className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="space-y-1">
+              <Badge variant="primary" size="sm">
+                <Flame className="w-3.5 h-3.5 text-rose-500" />
+                <span>ভোজনরসিকদের মুখে মুখে</span>
+              </Badge>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-main-text">
+                এখন জনপ্রিয় খাবার
+              </h2>
+            </div>
+            <Link
+              to="/food?ordering=popular"
+              className="text-xs sm:text-sm font-bold text-brand-primary hover:underline flex items-center gap-1"
+            >
+              <span>আরও দেখুন</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {trendingFoods.map((food) => (
+              <FoodCard key={food.id} food={food} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 5. RECOMMENDATIONS: "তোমার জন্য স্পেশাল" */}
+      {recommendedFoods.length > 0 && (
+        <section className="space-y-6">
+          <div className="space-y-1">
+            <Badge variant="secondary" size="sm">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>নির্বাচিত স্বাদ</span>
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-main-text">
+              তোমার জন্য স্পেশাল পছন্দ
+            </h2>
+            <p className="text-sm text-main-text/70">
+              বাঙালি খাবারের চিরচেনা ঘ্রাণ আর খাঁটি স্বাদের সেরা সংকলন
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {recommendedFoods.map((food) => (
+              <FoodCard key={food.id} food={food} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 6. HOW IT WORKS (কীভাবে কাজ করে) */}
+      <section className="space-y-8 rounded-3xl bg-card-surface border border-border-muted p-8 sm:p-12 shadow-warm-sm">
         <div className="text-center max-w-xl mx-auto space-y-2">
-          <Badge variant="secondary">কাজের প্রক্রিয়া</Badge>
-          <h2 className="text-2xl sm:text-3xl font-bold text-main-text">
+          <Badge variant="primary">কাজের প্রক্রিয়া</Badge>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-main-text">
             কীভাবে কাজ করে “খাবার আসে না”?
           </h2>
           <p className="text-sm sm:text-base text-main-text/70">
@@ -50,9 +467,9 @@ export const HomePage: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card hoverable className="space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center font-bold text-xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Card hoverable className="space-y-3 p-6">
+            <div className="w-12 h-12 rounded-2xl bg-brand-primary/10 text-brand-primary flex items-center justify-center font-black text-xl">
               ১
             </div>
             <h3 className="font-bold text-lg text-main-text">খাবার বাছাই করুন</h3>
@@ -61,8 +478,8 @@ export const HomePage: React.FC = () => {
             </p>
           </Card>
 
-          <Card hoverable className="space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-brand-secondary/10 text-brand-secondary flex items-center justify-center font-bold text-xl">
+          <Card hoverable className="space-y-3 p-6">
+            <div className="w-12 h-12 rounded-2xl bg-brand-secondary/10 text-brand-secondary flex items-center justify-center font-black text-xl">
               ২
             </div>
             <h3 className="font-bold text-lg text-main-text">কাল্পনিক চেকআউট</h3>
@@ -71,8 +488,8 @@ export const HomePage: React.FC = () => {
             </p>
           </Card>
 
-          <Card hoverable className="space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-brand-accent/20 text-[#8C6D1F] flex items-center justify-center font-bold text-xl">
+          <Card hoverable className="space-y-3 p-6">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-800 flex items-center justify-center font-black text-xl">
               ৩
             </div>
             <h3 className="font-bold text-lg text-main-text">রাইডার ট্র্যাকিং</h3>
@@ -81,73 +498,91 @@ export const HomePage: React.FC = () => {
             </p>
           </Card>
 
-          <Card hoverable className="space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-red-100 text-state-error flex items-center justify-center font-bold text-xl">
+          <Card hoverable className="space-y-3 p-6">
+            <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center font-black text-xl">
               ৪
             </div>
             <h3 className="font-bold text-lg text-main-text">খাবার আসে না!</h3>
             <p className="text-sm text-main-text/75 leading-relaxed">
-              শেষ পর্যন্ত রাইডার হারিয়ে যায় এবং আপনি বুঝতে পারেন খাবার আসলে আসবে না। তবে ঘরে বানানোর রেসিপি পাবেন!
+              শেষ পর্যন্ত রাইডার নিখোঁজ এবং আপনি নিশ্চিত হবেন খাবার আসবে না। তবে ঘরে বানানোর আসল রেসিপি পাবেন!
             </p>
           </Card>
         </div>
       </section>
 
-      {/* Featured Highlights */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="flex flex-col justify-between p-8 bg-gradient-to-br from-card-surface to-brand-primary/5">
-          <div className="space-y-3">
-            <Badge variant="accent">আজকের কাল্পনিক অফার</Badge>
-            <h3 className="text-2xl font-bold text-main-text">
-              বিশেষ ছাড় ও ফ্রি কাল্পনিক ডেলিভারি!
-            </h3>
-            <p className="text-sm sm:text-base text-main-text/75 leading-relaxed">
-              আজকের অর্ডারে ১০০% ছাড়! কারণ পুরো প্ল্যাটফর্মটাই শুধুই মজার জন্য তৈরি।
-            </p>
-          </div>
-          <div className="pt-6">
-            <Link to="/food">
-              <Button variant="outline" className="gap-2">
-                <span>অফারগুলো দেখুন</span>
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
-          </div>
-        </Card>
-
-        <Card className="flex flex-col justify-between p-8 bg-gradient-to-br from-card-surface to-brand-secondary/5">
-          <div className="space-y-3">
-            <Badge variant="secondary">বাস্তব রেসিপি সংগ্রহ</Badge>
-            <h3 className="text-2xl font-bold text-main-text">
-              খাবার না এলে কী করবেন? নিজে রান্না করুন!
-            </h3>
-            <p className="text-sm sm:text-base text-main-text/75 leading-relaxed">
-              কাল্পনিক খাবারের পাশাপাশি রয়েছে আসল, ঘরে তৈরি করার মতো খাঁটি বাঙালি রেসিপির ভাণ্ডার।
-            </p>
-          </div>
-          <div className="pt-6">
+      {/* 7. RECIPES SPOTLIGHT CTA */}
+      {recipes.length > 0 && (
+        <section className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <Badge variant="secondary" size="sm">বাস্তব রেসিপি সংগ্রহ</Badge>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-main-text">
+                খাবার তো এল না, এবার নিজে রেঁধে ফেলুন!
+              </h2>
+              <p className="text-sm text-main-text/70">
+                আমাদের প্রতিটি রেসিপি বাস্তব এবং ঘরে তৈরির উপযোগী ধাপে ধাপে নির্দেশনাসহ প্রস্তুত
+              </p>
+            </div>
             <Link to="/recipes">
-              <Button variant="secondary" className="gap-2">
-                <span>রেসিপি তালিকা খুলুন</span>
+              <Button variant="outline" size="sm" className="gap-2 bg-card-surface">
+                <span>সব রেসিপি দেখুন</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
           </div>
-        </Card>
-      </section>
 
-      {/* Trust & Safety Warning Card */}
-      <Card className="p-6 md:p-8 bg-amber-50/60 border-amber-200 flex items-start gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {recipes.map((recipe) => (
+              <Link
+                key={recipe.id}
+                to={`/recipes/${recipe.slug}`}
+                className="group flex flex-col justify-between p-6 rounded-3xl bg-card-surface border border-border-muted hover:border-brand-primary/40 shadow-warm-sm hover:shadow-warm-md transition-all duration-200"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-xs text-main-text/60">
+                    <span className="font-bold px-2 py-0.5 rounded-lg bg-brand-secondary/10 text-brand-secondary">
+                      {recipe.difficulty_bn}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>{toBengaliNumber(recipe.prep_minutes + recipe.cook_minutes)} মিনিট</span>
+                    </span>
+                  </div>
+
+                  <h3 className="font-extrabold text-lg text-main-text group-hover:text-brand-primary transition-colors">
+                    {recipe.title_bn}
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-main-text/75 line-clamp-2 leading-relaxed">
+                    {recipe.summary_bn}
+                  </p>
+                </div>
+
+                <div className="pt-4 mt-2 border-t border-border-muted/50 flex items-center justify-between text-xs font-bold text-brand-primary">
+                  <span>প্রণালী দেখুন</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 8. FAQ ACCORDION SECTION */}
+      <HomeFAQ />
+
+      {/* 9. SAFETY & TRANSPARENCY NOTICE */}
+      <section className="rounded-3xl bg-amber-50/70 border border-amber-200 p-6 sm:p-8 flex items-start gap-4 shadow-warm-xs">
         <ShieldAlert className="w-7 h-7 text-amber-700 shrink-0 mt-1" />
         <div className="space-y-2">
-          <h4 className="font-bold text-lg text-amber-950">
+          <h4 className="font-bold text-base sm:text-lg text-amber-950">
             পরিদর্শকদের প্রতি বিশেষ বিজ্ঞপ্তি
           </h4>
-          <p className="text-sm text-amber-900/80 leading-relaxed">
-            খাবার আসে না কোনো আসল রেস্তোরাঁ বা ডেলিভারি কোম্পানির সাথে সম্পর্কিত নয়। এটি সম্পূর্ণ একটি হাস্যকৌতুকপূর্ণ প্যারোডি ও সিমুলেশন ওয়েব অ্যাপ্লিকেশন। এখানে কোনো আসল আর্থিক লেনদেন হয় না এবং আপনার ক্রেডিট কার্ড বা পেমেন্ট সংক্রান্ত কোনো তথ্য কখনও চাওয়া হয় না।
+          <p className="text-xs sm:text-sm text-amber-900/85 leading-relaxed">
+            “খাবার আসে না” কোনো আসল রেস্তোরাঁ বা ডেলিভারি কোম্পানির সাথে সম্পর্কিত নয়। এটি সম্পূর্ণ একটি হাস্যকৌতুকপূর্ণ প্যারোডি ও সিমুলেশন ওয়েব অ্যাপ্লিকেশন। এখানে কোনো আসল আর্থিক লেনদেন হয় না এবং আপনার ক্রেডিট কার্ড বা পেমেন্ট সংক্রান্ত কোনো তথ্য কখনও চাওয়া হয় না।
           </p>
         </div>
-      </Card>
+      </section>
     </div>
   );
 };

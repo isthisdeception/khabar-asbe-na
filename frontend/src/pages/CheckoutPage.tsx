@@ -1,263 +1,604 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ShieldCheck, ShoppingBag, ArrowLeft, ArrowRight, AlertCircle } from 'lucide-react';
-import { Card } from '../components/ui/Card';
-import { Badge } from '../components/ui/Badge';
-import { Button } from '../components/ui/Button';
+import {
+  ShieldAlert,
+  ShoppingBag,
+  ArrowLeft,
+  ArrowRight,
+  Sparkles,
+  MapPin,
+  Phone,
+  User,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  Lock,
+} from 'lucide-react';
+
+import { api, ApiError } from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { formatPrice, toBengaliNumber } from '../utils/formatters';
+import { formatOptionLabel } from '../utils/cartCalculations';
+import { BANGLADESH_DIVISIONS, getDistrictsByDivision } from '../utils/districts';
+import { Button } from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
 
-const BANGLADESH_DISTRICTS = [
-  'ঢাকা', 'চট্টগ্রাম', 'সিলেট', 'রাজশাহী', 'খুলনা', 'বরিশাল', 'রংপুর', 'ময়মনসিংহ',
-  'কুমিল্লা', 'গাজীপুর', 'নারায়ণগঞ্জ', 'বগুড়া', 'কক্সবাজার', 'ফেনী', 'যশোর', 'দিনাজপুর'
-];
+function getAnonymousSessionId(): string {
+  try {
+    let sid = sessionStorage.getItem('khabar_session_id');
+    if (!sid) {
+      sid = `sid-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+      sessionStorage.setItem('khabar_session_id', sid);
+    }
+    return sid;
+  } catch {
+    return 'anonymous-session';
+  }
+}
 
 export const CheckoutPage: React.FC = () => {
-  const { items, subtotalBdt, clearCart } = useCart();
+  const { items, subtotalBdt, deliveryFeeBdt, finalTotalBdt, totalCount, clearCart } =
+    useCart();
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [district, setDistrict] = useState('ঢাকা');
-  const [area, setArea] = useState('');
-  const [consentGiven, setConsentGiven] = useState(false);
-  const [validationError, setValidationError] = useState<string | null>(null);
+  // Form states
+  const [customerName, setCustomerName] = useState<string>('');
+  const [customerPhone, setCustomerPhone] = useState<string>('');
+  const [district, setDistrict] = useState<string>('ঢাকা');
+  const [area, setArea] = useState<string>('');
+  const [consentGiven, setConsentGiven] = useState<boolean>(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setValidationError(null);
+  // Status & error states
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [serverError, setServerError] = useState<string | null>(null);
 
-    if (!customerName.trim()) {
-      setValidationError('অনুগ্রহ করে আপনার নাম লিখুন।');
-      return;
+  const districtsByDivision = getDistrictsByDivision();
+
+  // Client-side field validator
+  const validateForm = (): boolean => {
+    const errors: Record<string, string> = {};
+
+    const name = customerName.trim();
+    if (!name) {
+      errors.name = 'অনুগ্রহ করে আপনার নাম লিখুন।';
+    } else if (name.length < 2) {
+      errors.name = 'নামটি অন্তত ২ অক্ষরের হতে হবে।';
     }
 
-    const cleanPhone = customerPhone.replace(/\D/g, '');
-    if (!/^01\d{9}$/.test(cleanPhone)) {
-      setValidationError('সঠিক বাংলাদেশি মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।');
-      return;
+    const cleanPhone = customerPhone.replace(/[\s\-]/g, '');
+    if (!cleanPhone) {
+      errors.phone = 'অনুগ্রহ করে আপনার মোবাইল নম্বর লিখুন।';
+    } else if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(cleanPhone)) {
+      errors.phone = 'সঠিক বাংলাদেশি মোবাইল নম্বর দিন (যেমন: 01712345678)।';
     }
 
-    if (!area.trim()) {
-      setValidationError('অনুগ্রহ করে আপনার এলাকা বা থানার নাম লিখুন।');
-      return;
+    if (!district) {
+      errors.district = 'অনুগ্রহ করে আপনার জেলা নির্বাচন করুন।';
+    }
+
+    const areaTrimmed = area.trim();
+    if (!areaTrimmed) {
+      errors.area = 'অনুগ্রহ করে আপনার এলাকা বা থানার নাম লিখুন।';
+    } else if (areaTrimmed.length < 2) {
+      errors.area = 'এলাকা বা থানার নাম সঠিকভাবে লিখুন।';
     }
 
     if (!consentGiven) {
-      setValidationError('কাল্পনিক সিমুলেশনের শর্তাবলীর সাথে সম্মতি প্রদান করুন।');
+      errors.consent = 'অর্ডার সিমুলেশনের জন্য আপনাকে অবশ্যই সম্মতি দিতে হবে।';
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setServerError(null);
+
+    if (items.length === 0) {
+      setServerError('আপনার কার্ট খালি। অন্তত একটি খাবার বাছাই করুন।');
       return;
     }
 
-    // Generate random fictional order code
-    const randomCode = `ORD-BD-${Math.floor(10000 + Math.random() * 90000)}`;
-
-    // Save minimal reference to local history
-    try {
-      const existingHistory = JSON.parse(localStorage.getItem('khabar_order_history') || '[]');
-      const newRecord = {
-        orderCode: randomCode,
-        createdAt: new Date().toISOString(),
-        itemsCount: items.length,
-        totalBdt: subtotalBdt,
-        district,
-      };
-      localStorage.setItem('khabar_order_history', JSON.stringify([newRecord, ...existingHistory]));
-    } catch {
-      // Ignore localStorage error
+    if (!validateForm()) {
+      return;
     }
 
-    clearCart();
-    showToast('কাল্পনিক অর্ডার সফলভাবে তৈরি হয়েছে!', 'success');
-    navigate(`/track/${randomCode}`);
+    setIsSubmitting(true);
+
+    try {
+      const cleanPhone = customerPhone.replace(/[\s\-]/g, '');
+
+      // Build payload for POST /api/v1/orders/
+      const payload = {
+        customer_name: customerName.trim(),
+        customer_phone: cleanPhone,
+        district,
+        area: area.trim(),
+        consent_given: consentGiven,
+        anonymous_session_id: getAnonymousSessionId(),
+        items: items.map((item) => ({
+          food_id: item.foodId,
+          quantity: item.quantity,
+          selected_options: (item.selectedOptions || []).map((opt) => ({
+            name_bn: opt.optionName,
+            group_bn: opt.groupName,
+            extra_price_bdt: opt.extraPrice,
+          })),
+        })),
+      };
+
+      const res = await api.createOrder(payload);
+
+      // Save minimal reference to local history for /orders page
+      try {
+        const existingHistory = JSON.parse(
+          localStorage.getItem('khabar_order_history') || '[]'
+        );
+        const newRecord = {
+          orderCode: res.public_order_code,
+          createdAt: res.created_at || new Date().toISOString(),
+          itemsCount: res.item_count || totalCount,
+          totalBdt: res.display_total_bdt || finalTotalBdt,
+          district,
+          statusDisplayBn: res.status_display_bn || 'অর্ডার গৃহীত হয়েছে',
+        };
+        localStorage.setItem(
+          'khabar_order_history',
+          JSON.stringify([newRecord, ...existingHistory.slice(0, 49)])
+        );
+      } catch {
+        // Ignore localStorage error
+      }
+
+      // Clear cart
+      clearCart();
+
+      // Show success toast
+      showToast(
+        `অর্ডার কোড: ${res.public_order_code}`,
+        'success',
+        'কাল্পনিক অর্ডার সফলভাবে তৈরি হয়েছে!'
+      );
+
+      // Navigate to tracking page
+      navigate(`/track/${res.public_order_code}`);
+    } catch (err) {
+      if (err instanceof ApiError && err.data && typeof err.data === 'object') {
+        const details = (err.data as Record<string, unknown>).details;
+        if (details && typeof details === 'object') {
+          const mapped: Record<string, string> = {};
+          if ('customer_name' in details) {
+            mapped.name = Array.isArray(details.customer_name)
+              ? details.customer_name[0]
+              : String(details.customer_name);
+          }
+          if ('customer_phone' in details) {
+            mapped.phone = Array.isArray(details.customer_phone)
+              ? details.customer_phone[0]
+              : String(details.customer_phone);
+          }
+          if ('district' in details) {
+            mapped.district = Array.isArray(details.district)
+              ? details.district[0]
+              : String(details.district);
+          }
+          if ('area' in details) {
+            mapped.area = Array.isArray(details.area)
+              ? details.area[0]
+              : String(details.area);
+          }
+          if ('consent_given' in details) {
+            mapped.consent = Array.isArray(details.consent_given)
+              ? details.consent_given[0]
+              : String(details.consent_given);
+          }
+          setFieldErrors(mapped);
+        }
+        setServerError(err.message);
+      } else {
+        setServerError(
+          err instanceof Error
+            ? err.message
+            : 'অর্ডার জমা দিতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
+  // If cart is empty, show empty state with link to menu
   if (items.length === 0) {
     return (
-      <div className="max-w-md mx-auto text-center py-12 space-y-4">
-        <div className="w-16 h-16 rounded-full bg-brand-primary/10 flex items-center justify-center text-brand-primary mx-auto">
-          <ShoppingBag className="w-8 h-8" />
+      <div className="max-w-md mx-auto text-center py-16 space-y-4">
+        <div className="w-20 h-20 rounded-3xl bg-brand-primary/10 flex items-center justify-center text-brand-primary mx-auto shadow-inner">
+          <ShoppingBag className="w-10 h-10" />
         </div>
-        <h1 className="text-2xl font-bold text-main-text">আপনার কার্ট বর্তমানে খালি</h1>
-        <p className="text-sm text-main-text/70">
-          চেকআউট করতে প্রথমে মেনু থেকে যেকোনো লোভনীয় খাবার কার্টে যোগ করুন।
+        <h1 className="text-2xl font-extrabold text-main-text">
+          আপনার কার্ট বর্তমানে খালি
+        </h1>
+        <p className="text-sm text-main-text/70 leading-relaxed">
+          চেকআউট করতে প্রথমে আমাদের সুস্বাদু খাবারের মেনু থেকে যেকোনো লোভনীয় খাবার কার্টে যোগ করুন।
         </p>
-        <Link to="/food">
-          <Button variant="primary" className="mt-2">
-            মেনু ব্রাউজ করুন
-          </Button>
-        </Link>
+        <div className="pt-2">
+          <Link to="/food">
+            <Button variant="primary" size="lg" className="shadow-warm-sm">
+              খাবারের মেনু দেখুন
+            </Button>
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
-      <div>
+    <div className="space-y-8 max-w-5xl mx-auto pb-16">
+      {/* 1. Top Header & Back Button */}
+      <div className="flex items-center justify-between">
         <Link
           to="/food"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-main-text/70 hover:text-brand-primary transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-main-text/75 hover:text-brand-primary transition-colors focus-visible:outline-none"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>মেনুতে ফিরে যান</span>
         </Link>
+        <Badge variant="primary" size="md">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>কাল্পনিক চেকআউট</span>
+        </Badge>
       </div>
 
       <div className="space-y-2">
-        <Badge variant="primary">কাল্পনিক চেকআউট</Badge>
-        <h1 className="text-3xl font-extrabold text-main-text">
-          অর্ডার কনফার্মেশন
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-main-text tracking-tight">
+          কাল্পনিক অর্ডারের তথ্য
         </h1>
-        <p className="text-sm text-main-text/75">
-          মনে রাখবেন, এটি সম্পূর্ণ একটি কাল্পনিক সিমুলেটর। কোনো টাকা কাটা হবে না এবং কোনো খাবার পাঠানো হবে না।
+        <p className="text-sm sm:text-base text-main-text/75">
+          আপনার তথ্য দিন এবং রাইডারের লাইভ ট্র্যাকিংয়ের নাটক উপভোগ করার জন্য প্রস্তুত হোন!
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        {/* Form Column */}
-        <form onSubmit={handleSubmit} className="lg:col-span-2 space-y-6">
-          <Card className="p-6 space-y-5">
-            <h2 className="text-lg font-bold text-main-text border-b border-border-muted pb-3">
-              ডেলিভারি তথ্য (কাল্পনিক)
-            </h2>
-
-            {validationError && (
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-state-error font-medium">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{validationError}</span>
+      {/* 2. Grid Layout: Left Form + Right Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left Column: Checkout Form */}
+        <div className="lg:col-span-7 space-y-6">
+          {/* Important Copy Notice */}
+          <section className="rounded-3xl bg-amber-50/80 border border-amber-200/90 p-5 sm:p-6 shadow-warm-xs space-y-3">
+            <div className="flex items-start gap-3">
+              <ShieldAlert className="w-6 h-6 text-amber-700 shrink-0 mt-0.5" />
+              <div className="space-y-1.5">
+                <h3 className="font-extrabold text-sm sm:text-base text-amber-950">
+                  একটি গুরুত্বপূর্ণ কথা:
+                </h3>
+                <p className="text-xs sm:text-sm text-amber-900/90 leading-relaxed">
+                  এটি শুধুই বিনোদনের জন্য একটি কাল্পনিক food-delivery simulator। কোনো খাবার বাস্তবে পাঠানো হবে না এবং কোনো টাকা কাটা হবে না। অর্ডারের পরিসংখ্যান বোঝার জন্য আপনার দেওয়া নাম, মোবাইল নম্বর ও এলাকা সংরক্ষণ করা হবে। বিস্তারিত জানতে{' '}
+                  <Link to="/privacy" className="underline font-bold hover:text-brand-primary">
+                    গোপনীয়তা নীতি
+                  </Link>{' '}
+                  পড়ুন।
+                </p>
               </div>
-            )}
+            </div>
+          </section>
 
+          {/* Server Error Alert */}
+          {serverError && (
+            <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-sm flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-state-error shrink-0 mt-0.5" />
+              <span>{serverError}</span>
+            </div>
+          )}
+
+          {/* Form */}
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="rounded-3xl bg-card-surface border border-border-muted p-6 sm:p-8 shadow-warm-sm space-y-5"
+          >
+            {/* Field: Name */}
             <div className="space-y-1.5">
-              <label htmlFor="customerName" className="text-sm font-bold text-main-text block">
-                আপনার নাম <span className="text-state-error">*</span>
+              <label
+                htmlFor="customerName"
+                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-main-text/80"
+              >
+                <User className="w-3.5 h-3.5 text-main-text/50" />
+                <span>আপনার নাম *</span>
               </label>
               <input
                 id="customerName"
                 type="text"
-                required
                 value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="যেমন: সাকিব আল হাসান"
-                className="w-full px-4 py-2.5 rounded-xl border border-border-muted bg-page-bg/40 focus:bg-white text-main-text text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary"
+                onChange={(e) => {
+                  setCustomerName(e.target.value);
+                  if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: '' }));
+                }}
+                placeholder="যেমন: তানভীর আহমেদ"
+                disabled={isSubmitting}
+                className={`w-full px-4 py-3 rounded-2xl bg-page-bg border text-sm text-main-text placeholder:text-main-text/40 focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all ${
+                  fieldErrors.name ? 'border-red-400 bg-red-50/30' : 'border-border-muted'
+                }`}
               />
+              {fieldErrors.name && (
+                <p className="text-xs font-semibold text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  <span>{fieldErrors.name}</span>
+                </p>
+              )}
             </div>
 
+            {/* Field: Phone */}
             <div className="space-y-1.5">
-              <label htmlFor="customerPhone" className="text-sm font-bold text-main-text block">
-                মোবাইল নম্বর <span className="text-state-error">*</span>
+              <label
+                htmlFor="customerPhone"
+                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-main-text/80"
+              >
+                <Phone className="w-3.5 h-3.5 text-main-text/50" />
+                <span>মোবাইল নম্বর *</span>
               </label>
               <input
                 id="customerPhone"
                 type="tel"
-                required
                 value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="যেমন: 01712345678"
-                className="w-full px-4 py-2.5 rounded-xl border border-border-muted bg-page-bg/40 focus:bg-white text-main-text text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary font-mono"
+                onChange={(e) => {
+                  setCustomerPhone(e.target.value);
+                  if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: '' }));
+                }}
+                placeholder="01XXXXXXXXX"
+                disabled={isSubmitting}
+                className={`w-full px-4 py-3 rounded-2xl bg-page-bg border text-sm text-main-text placeholder:text-main-text/40 focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all ${
+                  fieldErrors.phone ? 'border-red-400 bg-red-50/30' : 'border-border-muted'
+                }`}
               />
-              <span className="text-[11px] text-main-text/60 block">
-                * বাংলাদেশি ১১ ডিজিটের নম্বর দিন। কোনো বাস্তব এসএমএস বা কল পাঠানো হবে না।
+              <span className="text-[11px] text-main-text/50 block">
+                * বাংলাদেশি ১১ ডিজিটের নম্বর দিন। কোনো স্প্যাম বা রিয়েল কল করা হবে না।
+              </span>
+              {fieldErrors.phone && (
+                <p className="text-xs font-semibold text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  <span>{fieldErrors.phone}</span>
+                </p>
+              )}
+            </div>
+
+            {/* Field: District (64 Districts Selector) */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="district"
+                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-main-text/80"
+              >
+                <MapPin className="w-3.5 h-3.5 text-main-text/50" />
+                <span>জেলা নির্বাচন করুন *</span>
+              </label>
+              <select
+                id="district"
+                value={district}
+                onChange={(e) => {
+                  setDistrict(e.target.value);
+                  if (fieldErrors.district) setFieldErrors((prev) => ({ ...prev, district: '' }));
+                }}
+                disabled={isSubmitting}
+                className={`w-full px-4 py-3 rounded-2xl bg-page-bg border text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary cursor-pointer transition-all ${
+                  fieldErrors.district ? 'border-red-400 bg-red-50/30' : 'border-border-muted'
+                }`}
+              >
+                {BANGLADESH_DIVISIONS.map((div) => (
+                  <optgroup key={div} label={`— ${div} বিভাগ —`}>
+                    {(districtsByDivision[div] || []).map((d) => (
+                      <option key={d.nameBn} value={d.nameBn}>
+                        {d.nameBn} ({d.nameEn})
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+              {fieldErrors.district && (
+                <p className="text-xs font-semibold text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  <span>{fieldErrors.district}</span>
+                </p>
+              )}
+            </div>
+
+            {/* Field: Area / Thana */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="area"
+                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-main-text/80"
+              >
+                <MapPin className="w-3.5 h-3.5 text-main-text/50" />
+                <span>এলাকা / থানা / উপজেলা *</span>
+              </label>
+              <input
+                id="area"
+                type="text"
+                value={area}
+                onChange={(e) => {
+                  setArea(e.target.value);
+                  if (fieldErrors.area) setFieldErrors((prev) => ({ ...prev, area: '' }));
+                }}
+                placeholder="যেমন: ধানমন্ডি ২৭, মিরপুর ১০, আগ্রাবাদ"
+                disabled={isSubmitting}
+                className={`w-full px-4 py-3 rounded-2xl bg-page-bg border text-sm text-main-text placeholder:text-main-text/40 focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all ${
+                  fieldErrors.area ? 'border-red-400 bg-red-50/30' : 'border-border-muted'
+                }`}
+              />
+              <span className="text-[11px] text-main-text/50 block">
+                * পূর্ণ ঠিকানা বা বাসার নম্বর দেওয়ার প্রয়োজন নেই; এলাকা বা থানার নামই যথেষ্ট।
+              </span>
+              {fieldErrors.area && (
+                <p className="text-xs font-semibold text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  <span>{fieldErrors.area}</span>
+                </p>
+              )}
+            </div>
+
+            {/* Playful Payment Method Stage */}
+            <div className="p-4 rounded-2xl bg-page-bg/70 border border-border-muted space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-main-text/75">
+                  পেমেন্ট পদ্ধতি
+                </span>
+                <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                  ০ ৳ কাল্পনিক ক্যাশ অন ডেলিভারি
+                </span>
+              </div>
+              <p className="text-xs text-main-text/70 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-emerald-600" />
+                <span>কোনো কার্ড, ব্যাংক বা বিকাশের তথ্য লাগবে না। সম্পূর্ণ ফ্রি বিনোদন!</span>
+              </p>
+            </div>
+
+            {/* Unselected-by-default Consent Checkbox */}
+            <div className="pt-2 border-t border-border-muted/60 space-y-2">
+              <label
+                htmlFor="consentGiven"
+                className={`flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer select-none transition-all ${
+                  consentGiven
+                    ? 'bg-brand-primary/5 border-brand-primary/40'
+                    : fieldErrors.consent
+                    ? 'border-red-400 bg-red-50/30'
+                    : 'bg-page-bg/40 border-border-muted hover:bg-page-bg'
+                }`}
+              >
+                <input
+                  id="consentGiven"
+                  type="checkbox"
+                  checked={consentGiven}
+                  onChange={(e) => {
+                    setConsentGiven(e.target.checked);
+                    if (fieldErrors.consent) setFieldErrors((prev) => ({ ...prev, consent: '' }));
+                  }}
+                  disabled={isSubmitting}
+                  className="w-4 h-4 mt-1 rounded text-brand-primary focus:ring-brand-primary accent-brand-primary cursor-pointer shrink-0"
+                />
+                <span className="text-xs sm:text-sm text-main-text/90 leading-relaxed">
+                  আমি নিশ্চিত করছি যে আমি জানি এটি একটি <strong>কাল্পনিক ফুড সিমুলেটর</strong>। বাস্তবে কোনো খাবার পাঠানো হবে না এবং আমি সিমুলেশন পরিসংখ্যানের জন্য আমার নাম ও যোগাযোগ তথ্য সংরক্ষণে <strong>সম্মতি প্রদান করছি</strong>।
+                </span>
+              </label>
+
+              {fieldErrors.consent && (
+                <p className="text-xs font-semibold text-red-600 flex items-center gap-1 px-1">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  <span>{fieldErrors.consent}</span>
+                </p>
+              )}
+            </div>
+
+            {/* Submit Action */}
+            <div className="pt-3">
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                fullWidth
+                disabled={isSubmitting}
+                className="gap-2 py-4 text-base font-extrabold shadow-warm-sm"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>কাল্পনিক অর্ডার প্রস্তুত হচ্ছে...</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span>কাল্পনিক অর্ডার নিশ্চিত করুন ({formatPrice(finalTotalBdt)})</span>
+                    <ArrowRight className="w-5 h-5" />
+                  </>
+                )}
+              </Button>
+            </div>
+          </form>
+        </div>
+
+        {/* Right Column: Order Summary */}
+        <div className="lg:col-span-5 space-y-4">
+          <div className="rounded-3xl bg-card-surface border border-border-muted p-6 shadow-warm-sm space-y-5 sticky top-24">
+            <div className="flex items-center justify-between pb-3 border-b border-border-muted/60">
+              <div className="flex items-center gap-2">
+                <ShoppingBag className="w-5 h-5 text-brand-primary" />
+                <h3 className="font-extrabold text-base sm:text-lg text-main-text">
+                  অর্ডার সারাংশ
+                </h3>
+              </div>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-primary/10 text-brand-primary">
+                {toBengaliNumber(totalCount)}টি খাবার
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label htmlFor="district" className="text-sm font-bold text-main-text block">
-                  জেলা <span className="text-state-error">*</span>
-                </label>
-                <select
-                  id="district"
-                  value={district}
-                  onChange={(e) => setDistrict(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-border-muted bg-page-bg/40 focus:bg-white text-main-text text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary"
-                >
-                  {BANGLADESH_DISTRICTS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Items List Preview */}
+            <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+              {items.map((item) => {
+                const optionsExtra = item.selectedOptions.reduce(
+                  (sum, o) => sum + o.extraPrice,
+                  0
+                );
+                const unitPrice = item.priceBdt + optionsExtra;
+                const lineTotal = unitPrice * item.quantity;
 
-              <div className="space-y-1.5">
-                <label htmlFor="area" className="text-sm font-bold text-main-text block">
-                  এলাকা / থানা <span className="text-state-error">*</span>
-                </label>
-                <input
-                  id="area"
-                  type="text"
-                  required
-                  value={area}
-                  onChange={(e) => setArea(e.target.value)}
-                  placeholder="যেমন: ধানমন্ডি / মিরপুর"
-                  className="w-full px-4 py-2.5 rounded-xl border border-border-muted bg-page-bg/40 focus:bg-white text-main-text text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary"
-                />
-              </div>
-            </div>
+                return (
+                  <div
+                    key={item.id}
+                    className="flex justify-between items-start gap-3 text-xs sm:text-sm py-2 border-b border-border-muted/40 last:border-none"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-main-text truncate">
+                        {item.nameBn}
+                      </div>
+                      <div className="text-[11px] text-main-text/60">
+                        {formatPrice(unitPrice)} × {toBengaliNumber(item.quantity)}
+                      </div>
+                      {item.selectedOptions.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          {item.selectedOptions.map((opt, i) => (
+                            <span
+                              key={i}
+                              className="text-[10px] bg-page-bg px-1.5 py-0.5 rounded border border-border-muted text-main-text/70"
+                            >
+                              {formatOptionLabel(opt)}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
 
-            {/* Consent Box */}
-            <div className="pt-2">
-              <label className="flex items-start gap-3 p-4 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={consentGiven}
-                  onChange={(e) => setConsentGiven(e.target.checked)}
-                  className="w-4 h-4 mt-1 rounded text-brand-primary accent-brand-primary"
-                />
-                <span className="text-xs text-amber-950 leading-relaxed font-medium">
-                  আমি নিশ্চিত করছি যে আমি জানি এটি একটি বিনোদনমূলক কাল্পনিক ফুড ডেলিভারি সিমুলেটর। এখানে কোনো বাস্তব খাবার আসবে না এবং কোনো অর্থ পরিশোধ করতে হবে না।
-                </span>
-              </label>
-            </div>
-
-            <Button variant="primary" fullWidth size="lg" type="submit" className="gap-2">
-              <span>কাল্পনিক অর্ডার সাবমিট করুন</span>
-              <ArrowRight className="w-5 h-5" />
-            </Button>
-          </Card>
-        </form>
-
-        {/* Order Summary Column */}
-        <div className="space-y-4">
-          <Card className="p-5 space-y-4">
-            <h3 className="font-bold text-base text-main-text border-b border-border-muted pb-3">
-              অর্ডারের সংক্ষিপ্ত বিবরণ
-            </h3>
-
-            <div className="space-y-3">
-              {items.map((item) => (
-                <div key={item.id} className="flex justify-between items-start text-xs sm:text-sm">
-                  <div>
-                    <span className="font-semibold text-main-text">{item.nameBn}</span>
-                    <span className="text-main-text/60 ml-1">× {toBengaliNumber(item.quantity)}</span>
+                    <div className="font-extrabold text-main-text shrink-0">
+                      {formatPrice(lineTotal)}
+                    </div>
                   </div>
-                  <span className="font-bold text-brand-primary">
-                    {formatPrice(item.priceBdt * item.quantity)}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
-            <div className="pt-3 border-t border-border-muted space-y-2">
-              <div className="flex justify-between text-xs text-main-text/75">
-                <span>ডেলিভারি চার্জ (কাল্পনিক)</span>
-                <span className="font-semibold text-state-success">ফ্রি</span>
+            {/* Price Calculations */}
+            <div className="pt-3 border-t border-border-muted/60 space-y-2 text-xs sm:text-sm">
+              <div className="flex justify-between text-main-text/70">
+                <span>খাবারের মোট মূল্য:</span>
+                <span className="font-bold text-main-text">{formatPrice(subtotalBdt)}</span>
               </div>
-              <div className="flex justify-between text-base font-bold text-main-text pt-1">
-                <span>সর্বমোট কাল্পনিক বিল:</span>
-                <span className="text-brand-primary text-xl font-extrabold">
-                  {formatPrice(subtotalBdt)}
+              <div className="flex justify-between text-main-text/70">
+                <span>কাল্পনিক ডেলিভারি চার্জ:</span>
+                <span className="font-bold text-emerald-600">
+                  {formatPrice(deliveryFeeBdt)} (ফ্রি)
+                </span>
+              </div>
+              <div className="pt-2 border-t border-border-muted flex justify-between items-baseline">
+                <span className="font-bold text-main-text text-base">সর্বমোট কাল্পনিক বিল:</span>
+                <span className="font-black text-2xl text-brand-primary">
+                  {formatPrice(finalTotalBdt)}
                 </span>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-green-50 border border-green-200 text-xs text-state-success flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>১০০% নিরাপদ ও কাল্পনিক — কার্ড তথ্যের প্রয়োজন নেই</span>
-            </div>
-          </Card>
+            {/* Small reassurance */}
+            <p className="text-[11px] text-center text-main-text/60 pt-1">
+              পরবর্তী ধাপে আপনি রাইডারের ট্র্যাকিং ম্যাপ ও কৌতুকপূর্ণ আপডেট দেখতে পাবেন।
+            </p>
+          </div>
         </div>
       </div>
     </div>

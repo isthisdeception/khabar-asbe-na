@@ -91,3 +91,37 @@ export interface PaginatedResponse<T> {
   previous: string | null;
   results: T[];
 }
+
+export interface OrderItemInput {
+  food_id: number;
+  quantity: number;
+  selected_options?: Array<{ id?: number } | number | Record<string, unknown>>;
+}
+
+export interface CreateOrderPayload {
+  customer_name: string;
+  customer_phone: string;
+  district: string;
+  area: string;
+  consent_given: boolean;
+  anonymous_session_id?: string;
+  items: OrderItemInput[];
+}
+
+export interface CreateOrderResponse {
+  public_order_code: string;
+  status: string;
+  status_display_bn: string;
+  display_total_bdt: number;
+  item_count: number;
+  items_summary: Array<{
+    food_name_bn: string;
+    quantity: number;
+    unit_price_bdt: number;
+    line_total_bdt: number;
+  }>;
+  track_url: string;
+  is_simulator: boolean;
+  disclaimer_bn: string;
+  created_at: string;
+}

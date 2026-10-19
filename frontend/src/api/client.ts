@@ -6,6 +6,8 @@ import type {
   PublicStats,
   RecipeItem,
   PaginatedResponse,
+  CreateOrderPayload,
+  CreateOrderResponse,
 } from '../types/api';
 
 const API_BASE_URL =
@@ -36,18 +38,23 @@ async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promi
     });
 
     if (!res.ok) {
-      let errData: unknown;
+      let errData: Record<string, unknown> | null = null;
       try {
         errData = await res.json();
       } catch {
         errData = null;
       }
-      const message =
+      let message =
         res.status === 404
           ? 'তথ্য পাওয়া যায়নি।'
           : res.status >= 500
           ? 'সার্ভারে অভ্যন্তরীণ ত্রুটি হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।'
           : 'অনুরোধটি সম্পন্ন করা সম্ভব হয়নি।';
+
+      if (errData && typeof errData === 'object' && typeof errData.error === 'string') {
+        message = errData.error;
+      }
+
       throw new ApiError(message, res.status, errData);
     }
 
@@ -140,5 +147,15 @@ export const api = {
     }
     const qs = query.toString();
     return apiRequest<PaginatedResponse<RecipeItem>>(`/recipes/${qs ? `?${qs}` : ''}`);
+  },
+
+  /**
+   * Submit simulated order and receive public tracking order code
+   */
+  async createOrder(payload: CreateOrderPayload): Promise<CreateOrderResponse> {
+    return apiRequest<CreateOrderResponse>('/orders/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
   },
 };

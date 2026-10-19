@@ -72,6 +72,9 @@ export interface PublicStats {
 
 export interface RecipeItem {
   id: number;
+  food?: number | null;
+  food_name_bn?: string;
+  food_slug?: string;
   title_bn: string;
   slug: string;
   summary_bn: string;

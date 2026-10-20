@@ -60,10 +60,10 @@ const TRACKING_STEPS = [
   },
   {
     key: 'punchline_revealed',
-    title: 'খাবার আসবে না! (কারণ এটি কাল্পনিক)',
+    title: 'খাবার আসবে না!',
     subtitle: 'রাইডার নিখোঁজ এবং আপনি নিশ্চিত হলেন বাস্তবে খাবার আসবে না!',
     delay: 'অনন্তকাল',
-    mapLocation: 'কাল্পনিক ইউনিভার্স — কোনো ডেলিভারি নেই',
+    mapLocation: 'ডেলিভারি এরিনা — কোনো খাবার আসবে না',
     progress: 100,
   },
 ];
@@ -98,7 +98,7 @@ export const TrackOrderPage: React.FC = () => {
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 404
-          ? 'এই কোডের কোনো কাল্পনিক অর্ডার পাওয়া যায়নি।'
+          ? 'এই কোডের কোনো অর্ডার পাওয়া যায়নি।'
           : 'অর্ডারের ট্র্যাকিং তথ্য লোড করতে সমস্যা হয়েছে।'
       );
     } finally {
@@ -412,7 +412,7 @@ export const TrackOrderPage: React.FC = () => {
             <Link to="/food">
               <Button variant="outline" size="lg" className="gap-2 bg-card-surface shadow-xs">
                 <Utensils className="w-5 h-5" />
-                <span>আবার কাল্পনিক অর্ডার দিন</span>
+                <span>আবার নতুন অর্ডার দিন</span>
               </Button>
             </Link>
           </div>
@@ -423,7 +423,7 @@ export const TrackOrderPage: React.FC = () => {
       <div className="rounded-3xl bg-card-surface border border-border-muted p-6 sm:p-7 shadow-warm-sm space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-border-muted/60">
           <h3 className="font-extrabold text-base text-main-text">
-            কাল্পনিক অর্ডারের সারাংশ
+            অর্ডারের সারাংশ
           </h3>
           <span className="text-xs font-mono font-bold text-brand-primary">
             {orderStatus.public_order_code}
@@ -444,7 +444,7 @@ export const TrackOrderPage: React.FC = () => {
           ))}
 
           <div className="pt-2 flex justify-between items-baseline font-extrabold text-sm sm:text-base border-t border-border-muted/60">
-            <span>সর্বমোট কাল্পনিক মূল্য:</span>
+            <span>সর্বমোট মূল্য:</span>
             <span className="text-brand-primary text-xl font-black">
               {formatPrice(orderStatus.display_total_bdt)}
             </span>
@@ -456,7 +456,7 @@ export const TrackOrderPage: React.FC = () => {
           <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <span>
             {orderStatus.disclaimer_bn ||
-              'এটি একটি বিনোদনমূলক কাল্পনিক সিমুলেটর। বাস্তবে কোনো খাবার আসবে না।'}
+              'এটি একটি বিনোদনমূলক ফুড সিমুলেটর। বাস্তবে কোনো খাবার আসবে না।'}
           </span>
         </div>
       </div>

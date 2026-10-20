@@ -59,7 +59,7 @@ class OrderStatusView(APIView):
         order = self.get_order(public_order_code)
         if not order:
             return Response(
-                {"error": "এই কোডের কোনো কাল্পনিক অর্ডার খুঁজে পাওয়া যায়নি।"},
+                {"error": "এই কোডের কোনো অর্ডার খুঁজে পাওয়া যায়নি।"},
                 status=status.HTTP_404_NOT_FOUND
             )
 
@@ -70,7 +70,7 @@ class OrderStatusView(APIView):
         order = self.get_order(public_order_code)
         if not order:
             return Response(
-                {"error": "এই কোডের কোনো কাল্পনিক অর্ডার খুঁজে পাওয়া যায়নি।"},
+                {"error": "এই কোডের কোনো অর্ডার খুঁজে পাওয়া যায়নি।"},
                 status=status.HTTP_404_NOT_FOUND
             )
 

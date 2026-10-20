@@ -165,7 +165,7 @@ export const CheckoutPage: React.FC = () => {
       showToast(
         `অর্ডার কোড: ${res.public_order_code}`,
         'success',
-        'কাল্পনিক অর্ডার সফলভাবে তৈরি হয়েছে!'
+        'অর্ডার সফলভাবে সম্পন্ন হয়েছে!'
       );
 
       // Navigate to tracking page
@@ -252,13 +252,13 @@ export const CheckoutPage: React.FC = () => {
         </Link>
         <Badge variant="primary" size="md">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>কাল্পনিক চেকআউট</span>
+          <span>চেকআউট</span>
         </Badge>
       </div>
 
       <div className="space-y-2">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-main-text tracking-tight">
-          কাল্পনিক অর্ডারের তথ্য
+          অর্ডারের তথ্য
         </h1>
         <p className="text-sm sm:text-base text-main-text/75">
           আপনার তথ্য দিন এবং রাইডারের লাইভ ট্র্যাকিংয়ের নাটক উপভোগ করার জন্য প্রস্তুত হোন!
@@ -278,7 +278,7 @@ export const CheckoutPage: React.FC = () => {
                   একটি গুরুত্বপূর্ণ কথা:
                 </h3>
                 <p className="text-xs sm:text-sm text-amber-900/90 leading-relaxed">
-                  এটি শুধুই বিনোদনের জন্য একটি কাল্পনিক food-delivery simulator। কোনো খাবার বাস্তবে পাঠানো হবে না এবং কোনো টাকা কাটা হবে না। অর্ডারের পরিসংখ্যান বোঝার জন্য আপনার দেওয়া নাম, মোবাইল নম্বর ও এলাকা সংরক্ষণ করা হবে। বিস্তারিত জানতে{' '}
+                  এটি একটি বিনোদনমূলক food-delivery simulator। এখানে খাবার অর্ডার করলে বাস্তবে খাবার কোনোদিনই আসবে না এবং কোনো টাকা কাটা হবে না। অর্ডারের পরিসংখ্যান বোঝার জন্য আপনার দেওয়া নাম, মোবাইল নম্বর ও এলাকা সংরক্ষণ করা হবে। বিস্তারিত জানতে{' '}
                   <Link to="/privacy" className="underline font-bold hover:text-brand-primary">
                     গোপনীয়তা নীতি
                   </Link>{' '}
@@ -447,7 +447,7 @@ export const CheckoutPage: React.FC = () => {
                   পেমেন্ট পদ্ধতি
                 </span>
                 <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">
-                  ০ ৳ কাল্পনিক ক্যাশ অন ডেলিভারি
+                  ০ ৳ ক্যাশ অন ডেলিভারি (ফ্রি)
                 </span>
               </div>
               <p className="text-xs text-main-text/70 flex items-center gap-1.5">
@@ -480,7 +480,7 @@ export const CheckoutPage: React.FC = () => {
                   className="w-4 h-4 mt-1 rounded text-brand-primary focus:ring-brand-primary accent-brand-primary cursor-pointer shrink-0"
                 />
                 <span className="text-xs sm:text-sm text-main-text/90 leading-relaxed">
-                  আমি নিশ্চিত করছি যে আমি জানি এটি একটি <strong>কাল্পনিক ফুড সিমুলেটর</strong>। বাস্তবে কোনো খাবার পাঠানো হবে না এবং আমি সিমুলেশন পরিসংখ্যানের জন্য আমার নাম ও যোগাযোগ তথ্য সংরক্ষণে <strong>সম্মতি প্রদান করছি</strong>।
+                  আমি নিশ্চিত করছি যে আমি জানি এটি একটি <strong>ফুড সিমুলেটর</strong>। বাস্তবে কোনো খাবার পাঠানো হবে না এবং আমি সিমুলেশন পরিসংখ্যানের জন্য আমার নাম ও যোগাযোগ তথ্য সংরক্ষণে <strong>সম্মতি প্রদান করছি</strong>।
                 </span>
               </label>
 
@@ -505,12 +505,12 @@ export const CheckoutPage: React.FC = () => {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>কাল্পনিক অর্ডার প্রস্তুত হচ্ছে...</span>
+                    <span>অর্ডার প্রস্তুত হচ্ছে...</span>
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className="w-5 h-5" />
-                    <span>কাল্পনিক অর্ডার নিশ্চিত করুন ({formatPrice(finalTotalBdt)})</span>
+                    <span>অর্ডার নিশ্চিত করুন ({formatPrice(finalTotalBdt)})</span>
                     <ArrowRight className="w-5 h-5" />
                   </>
                 )}
@@ -585,13 +585,13 @@ export const CheckoutPage: React.FC = () => {
                 <span className="font-bold text-main-text">{formatPrice(subtotalBdt)}</span>
               </div>
               <div className="flex justify-between text-main-text-muted">
-                <span>কাল্পনিক ডেলিভারি চার্জ:</span>
+                <span>ডেলিভারি চার্জ:</span>
                 <span className="font-bold text-emerald-600">
                   {formatPrice(deliveryFeeBdt)} (ফ্রি)
                 </span>
               </div>
               <div className="pt-2 border-t border-border-muted flex justify-between items-baseline">
-                <span className="font-bold text-main-text text-base sm:text-lg">সর্বমোট কাল্পনিক বিল:</span>
+                <span className="font-bold text-main-text text-base sm:text-lg">সর্বমোট বিল:</span>
                 <span className="font-black text-2xl text-brand-primary">
                   {formatPrice(finalTotalBdt)}
                 </span>

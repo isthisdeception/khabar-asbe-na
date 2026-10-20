@@ -326,7 +326,7 @@ export const FoodDetailPage: React.FC = () => {
 
             <div className="flex items-baseline gap-2 pt-1">
               <span className="text-sm text-main-text-muted font-bold">
-                কাল্পনিক মূল্য:
+                মূল্য:
               </span>
               <span className="text-2xl sm:text-3xl font-black text-brand-primary">
                 {formatPrice(unitPrice)}
@@ -453,7 +453,7 @@ export const FoodDetailPage: React.FC = () => {
               </div>
 
               <div className="flex flex-col items-end">
-                <span className="text-xs font-semibold text-main-text-muted">সর্বমোট কাল্পনিক মূল্য</span>
+                <span className="text-xs font-semibold text-main-text-muted">সর্বমোট মূল্য</span>
                 <span className="text-2xl sm:text-3xl font-black text-brand-primary">
                   {formatPrice(totalPrice)}
                 </span>
@@ -475,7 +475,7 @@ export const FoodDetailPage: React.FC = () => {
           <div className="pt-2 flex items-start gap-2.5 text-sm text-amber-950 bg-amber-50/80 p-3.5 rounded-2xl border border-amber-200">
             <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
             <span>
-              <strong>স্মরণ রাখবেন:</strong> এটি সম্পূর্ণ একটি কাল্পনিক ফুড ডেলিভারি সিমুলেটর। কোনো খাবার তৈরি, রান্না বা ডেলিভারি করা হবে না।
+              <strong>স্মরণ রাখবেন:</strong> এটি একটি বিনোদনমূলক ফুড ডেলিভারি সিমুলেটর। কোনো খাবার রান্না বা ডেলিভারি করা হবে না।
             </span>
           </div>
         </div>

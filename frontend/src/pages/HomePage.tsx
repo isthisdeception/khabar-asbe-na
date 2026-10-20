@@ -143,7 +143,7 @@ export const HomePage: React.FC = () => {
       imageUrl: featuredSpotlight.image_url || undefined,
     });
     showToast(
-      `${featuredSpotlight.name_bn} আপনার কাল্পনিক কার্টে যোগ হয়েছে।`,
+      `${featuredSpotlight.name_bn} আপনার কার্টে যোগ হয়েছে।`,
       'success',
       'কার্টে যোগ করা হয়েছে!'
     );
@@ -195,7 +195,7 @@ export const HomePage: React.FC = () => {
                   <Flame className="w-3.5 h-3.5 text-rose-500" />
                   <span>
                     {stats.total_simulated_orders > 0
-                      ? `ইতিমধ্যে ${toBengaliNumber(stats.total_simulated_orders)}টি কাল্পনিক অর্ডার সম্পন্ন!`
+                      ? `ইতিমধ্যে ${toBengaliNumber(stats.total_simulated_orders)}টি অর্ডার সম্পন্ন!`
                       : 'এখনো প্রথম গণনা শুরু হয়নি — আপনিই প্রথম অর্ডার দিন!'}
                   </span>
                 </span>
@@ -208,7 +208,7 @@ export const HomePage: React.FC = () => {
             </h1>
 
             <p className="text-base sm:text-lg text-main-text/80 leading-relaxed max-w-xl">
-              বিরিয়ানি থেকে কালাভুনা, ফুচকা থেকে চা — আপনার পছন্দের খাবারের অর্ডার দিন, কাল্পনিক রাইডারের নাটক দেখুন এবং শেষ পর্যন্ত আবিষ্কার করুন যে খাবার আসলে কোনোদিনই আসবে না!
+              বিরিয়ানি থেকে কালাভুনা, ফুচকা থেকে চা — আপনার পছন্দের খাবারের অর্ডার দিন, রাইডারের নাটক দেখুন এবং শেষ পর্যন্ত আবিষ্কার করুন যে খাবার আসলে কোনোদিনই আসবে না!
             </p>
 
             {/* CTAs */}
@@ -258,7 +258,7 @@ export const HomePage: React.FC = () => {
                     🍛
                   </span>
                   <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-xl bg-card-surface/95 backdrop-blur-xs border border-border-muted text-xs font-extrabold text-main-text shadow-xs">
-                    কাল্পনিক {formatPrice(featuredSpotlight.price_bdt)}
+                    {formatPrice(featuredSpotlight.price_bdt)}
                   </div>
                 </div>
 
@@ -302,10 +302,10 @@ export const HomePage: React.FC = () => {
             <div className="space-y-1">
               <Badge variant="accent" size="sm">
                 <Flame className="w-3.5 h-3.5 text-rose-500" />
-                <span>সীমিত সময়ের কাল্পনিক অফার</span>
+                <span>সীমিত সময়ের বিশেষ অফার</span>
               </Badge>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-main-text">
-                আজকের কাল্পনিক ধামাকা ডিল!
+                আজকের ধামাকা ডিল!
               </h2>
             </div>
             <p className="text-sm text-amber-900 font-medium bg-amber-50 px-3.5 py-1.5 rounded-xl border border-amber-200 inline-block">
@@ -469,7 +469,7 @@ export const HomePage: React.FC = () => {
             কীভাবে কাজ করে “খাবার আসবে না”?
           </h2>
           <p className="text-base text-main-text-muted">
-            খুবই সহজ ৪টি ধাপে আমাদের কাল্পনিক খাদ্য উৎসব উপভোগ করুন
+            খুবই সহজ ৪টি ধাপে আমাদের এই খাদ্য উৎসব উপভোগ করুন
           </p>
         </div>
 
@@ -488,7 +488,7 @@ export const HomePage: React.FC = () => {
             <div className="w-12 h-12 rounded-2xl bg-brand-secondary/10 text-brand-secondary flex items-center justify-center font-black text-xl">
               ২
             </div>
-            <h3 className="font-bold text-lg text-main-text">কাল্পনিক চেকআউট</h3>
+            <h3 className="font-bold text-lg text-main-text">সহজ চেকআউট</h3>
             <p className="text-sm sm:text-base text-main-text-muted leading-relaxed">
               নাম ও জেলা দিন। কোনো টাকা কাটা হবে না, কোনো পেমেন্ট মেথড চাইবে না।
             </p>

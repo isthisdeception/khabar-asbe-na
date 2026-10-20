@@ -210,11 +210,11 @@ class Command(BaseCommand):
             joke_count += 1
         self.stdout.write(self.style.SUCCESS(f'✓ রাইডার জোকস সম্পন্ন: {joke_count}টি'))
 
-        # ৭. কাল্পনিক ডিল সিডিং
+        # ৭. ডিল সিডিং
         deals_config = [
             {
-                "title_bn": "শাহী কাচ্চিতে বিশেষ কাল্পনিক ছাড়!",
-                "caption_bn": "আজকের অর্ডারে ২০% ছাড় এবং কাল্পনিক ফ্রিতে অতিরিক্ত বোরহানি!",
+                "title_bn": "শাহী কাচ্চিতে বিশেষ ধামাকা ছাড়!",
+                "caption_bn": "আজকের অর্ডারে ২০% ছাড় এবং সাথে অতিরিক্ত বোরহানি!",
                 "food_slug": "puran-dhaka-kacchi-biryani",
                 "discount_percent": 20,
             },
@@ -237,10 +237,10 @@ class Command(BaseCommand):
             f = foods_map.get(d_cfg['food_slug'])
             if f:
                 Deal.objects.update_or_create(
-                    title_bn=d_cfg['title_bn'],
+                    food=f,
                     defaults={
+                        'title_bn': d_cfg['title_bn'],
                         'caption_bn': d_cfg['caption_bn'],
-                        'food': f,
                         'discount_percent': d_cfg['discount_percent'],
                         'starts_at': now - timedelta(days=1),
                         'ends_at': now + timedelta(days=30),
@@ -249,7 +249,7 @@ class Command(BaseCommand):
                     }
                 )
                 deals_count += 1
-        self.stdout.write(self.style.SUCCESS(f'✓ কাল্পনিক ডিল সম্পন্ন: {deals_count}টি'))
+        self.stdout.write(self.style.SUCCESS(f'✓ ডিল সম্পন্ন: {deals_count}টি'))
 
         self.stdout.write(
             self.style.SUCCESS(

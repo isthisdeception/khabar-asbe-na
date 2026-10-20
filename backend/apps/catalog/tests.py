@@ -121,7 +121,7 @@ class CatalogAPITests(TestCase):
         now = timezone.now()
         self.deal = Deal.objects.create(
             title_bn="কাচ্চি মহাধামাকা অফার",
-            caption_bn="সীমিত সময়ের কাল্পনিক ছাড়",
+            caption_bn="সীমিত সময়ের বিশেষ ছাড়",
             food=self.food1,
             discount_percent=20,
             starts_at=now - timedelta(hours=1),

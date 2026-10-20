@@ -18,7 +18,7 @@ export const SiteFooter: React.FC = () => {
               </span>
             </Link>
             <p className="text-base text-main-text/85 leading-relaxed max-w-sm">
-              বাংলাদেশি ভোজনরসিকদের জন্য একটি সম্পূর্ণ বিনোদনমূলক কাল্পনিক ফুড-ডেলিভারি সিমুলেটর। অর্ডার করুন, রাইডার ট্র্যাকিংয়ের নাটক দেখুন এবং বন্ধুদের সাথে শেয়ার করুন!
+              বাংলাদেশি ভোজনরসিকদের জন্য একটি সম্পূর্ণ বিনোদনমূলক ফুড-ডেলিভারি সিমুলেটর। অর্ডার করুন, রাইডার ট্র্যাকিংয়ের নাটক দেখুন এবং বন্ধুদের সাথে শেয়ার করুন!
             </p>
             <div className="text-xs text-main-text-muted bg-page-bg p-3.5 rounded-xl border border-border-muted leading-relaxed">
               ⚠️ <strong>সতর্কতা:</strong> এটি সম্পূর্ণ একটি প্যারোডি/সিমুলেটর প্রজেক্ট। বাস্তবে কোনো খাবার পাঠানো হয় না এবং কোনো অর্থ লেনদেন হয় না।

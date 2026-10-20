@@ -464,20 +464,20 @@ export const RecipeDetailPage: React.FC = () => {
               <div className="space-y-1 text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-1.5 text-brand-primary font-bold text-xs uppercase tracking-wider">
                   <Utensils className="w-4 h-4" />
-                  <span>কাল্পনিক ডেলিভারি সিমুলেটর</span>
+                  <span>ফুড ডেলিভারি সিমুলেটর</span>
                 </div>
                 <h3 className="text-lg sm:text-xl font-extrabold text-main-text">
                   রান্না করতে অলসতা লাগছে?
                 </h3>
                 <p className="text-xs sm:text-sm text-main-text/75 max-w-md">
-                  অনলাইন মেনু থেকে “{recipe.food_name_bn || recipe.title_bn}” কাল্পনিক অর্ডার দিয়ে রফিক ভাইয়ের মজার জ্যাম যুদ্ধ দেখুন!
+                  অনলাইন মেনু থেকে “{recipe.food_name_bn || recipe.title_bn}” অর্ডার দিয়ে রফিক ভাইয়ের মজার জ্যাম যুদ্ধ দেখুন!
                 </p>
               </div>
 
               <Link to={`/food/${recipe.food_slug}`} className="shrink-0">
                 <Button variant="primary" size="md" className="gap-2 shadow-warm-xs whitespace-nowrap">
                   <Utensils className="w-4 h-4" />
-                  <span>কাল্পনিক অর্ডার দিন</span>
+                  <span>অর্ডার দিন</span>
                 </Button>
               </Link>
             </Card>

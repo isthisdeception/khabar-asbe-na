@@ -21,7 +21,7 @@ export const RiderMapIllustration: React.FC<RiderMapIllustrationProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border-muted/60 text-xs font-bold text-main-text/75">
         <div className="flex items-center gap-2">
           <Compass className="w-4 h-4 text-brand-primary animate-spin-slow motion-reduce:animate-none" />
-          <span>কাল্পনিক জিপিএস লাইভ রুট ম্যাপ</span>
+          <span>জিপিএস লাইভ রুট ম্যাপ</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping motion-reduce:animate-none" />

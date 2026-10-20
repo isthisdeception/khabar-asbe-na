@@ -82,7 +82,7 @@ export const OrdersPage: React.FC = () => {
             <span>স্থানীয় ইতিহাস ও স্ট্রিক</span>
           </Badge>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-main-text tracking-tight">
-            আমার কাল্পনিক অর্ডারসমূহ
+            আমার অর্ডারসমূহ
           </h1>
           <p className="text-xs sm:text-sm text-main-text/70 leading-relaxed">
             শুধুমাত্র আপনার এই ব্রাউজারে সংরক্ষিত অর্ডার কোড ও সারাংশ। কোনো ব্যক্তিগত তথ্য (নাম, ফোন, ঠিকানা) স্থানীয় মেমোরিতে সংরক্ষণ করা হয় না।
@@ -120,7 +120,7 @@ export const OrdersPage: React.FC = () => {
                 </span>
               </div>
               <p className="text-sm text-main-text/80 mt-0.5">
-                মোট কাল্পনিক অর্ডার সম্পন্ন: <strong>{toBengaliNumber(streakData.totalOrdersCount)}টি</strong>
+                মোট অর্ডার সম্পন্ন: <strong>{toBengaliNumber(streakData.totalOrdersCount)}টি</strong>
               </p>
             </div>
           </div>
@@ -205,7 +205,7 @@ export const OrdersPage: React.FC = () => {
           <EmptyState
             icon={<PackageOpen className="w-10 h-10 text-brand-primary/70" />}
             title="কোনো অর্ডার পাওয়া যায়নি"
-            description="আপনি এই ব্রাউজারে এখনও কোনো কাল্পনিক খাবারের অর্ডার দেননি। আমাদের সুস্বাদু মেনু ঘুরে দেখে পছন্দের খাবার বাছাই করুন!"
+            description="আপনি এই ব্রাউজারে এখনও কোনো খাবারের অর্ডার দেননি। আমাদের সুস্বাদু মেনু ঘুরে দেখে পছন্দের খাবার বাছাই করুন!"
             actionLabel="খাবার মেনু দেখুন"
             onAction={() => (window.location.href = '/food')}
           />
@@ -271,7 +271,7 @@ export const OrdersPage: React.FC = () => {
                   <div className="flex items-center justify-between sm:justify-end gap-5 pt-3 sm:pt-0 border-t sm:border-t-0 border-border-muted/60">
                     <div className="text-left sm:text-right">
                       <span className="text-xs text-main-text-muted block font-semibold">
-                        কাল্পনিক বিল
+                        মোট বিল
                       </span>
                       <span className="text-lg sm:text-xl font-black text-brand-primary">
                         {formatPrice(order.totalBdt)}

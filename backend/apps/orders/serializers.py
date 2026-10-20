@@ -267,7 +267,7 @@ class SimulatedOrderCreateResponseSerializer(serializers.ModelSerializer):
         return f"/track/{obj.public_order_code}"
 
     def get_disclaimer_bn(self, obj):
-        return "এটি একটি সম্পূর্ণ কাল্পনিক অর্ডার সিমুলেশন। কোনো আসল খাবার তৈরি বা ডেলিভারি করা হবে না।"
+        return "এটি একটি ফুড ডেলিভারি সিমুলেটর। কোনো আসল খাবার তৈরি বা ডেলিভারি করা হবে না।"
 
 
 class SimulatedOrderStatusSerializer(serializers.ModelSerializer):
@@ -344,4 +344,4 @@ class SimulatedOrderStatusSerializer(serializers.ModelSerializer):
         ]
 
     def get_disclaimer_bn(self, obj):
-        return "স্মরণ রাখবেন: এটি একটি সম্পূর্ণ কাল্পনিক সিমুলেটর। বাস্তব খাবার কখনো আসবে না!"
+        return "স্মরণ রাখবেন: এটি একটি ফুড সিমুলেটর। বাস্তব খাবার কখনো আসবে না!"

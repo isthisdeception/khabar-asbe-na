@@ -63,7 +63,7 @@ export const FoodCard: React.FC<FoodCardProps> = ({ food }) => {
 
     setJustAdded(true);
     showToast(
-      `${food.name_bn} সফলভাবে কাল্পনিক কার্টে যোগ হয়েছে।`,
+      `${food.name_bn} সফলভাবে কার্টে যোগ হয়েছে।`,
       'success',
       'কার্টে যোগ করা হয়েছে!'
     );
@@ -147,7 +147,7 @@ export const FoodCard: React.FC<FoodCardProps> = ({ food }) => {
         {/* Price & Action */}
         <div className="pt-3 border-t border-border-muted/70 flex items-center justify-between gap-2">
           <div className="flex flex-col">
-            <span className="text-xs text-main-text-muted font-medium leading-tight">কাল্পনিক মূল্য</span>
+            <span className="text-xs text-main-text-muted font-medium leading-tight">মূল্য</span>
             <span className="font-extrabold text-lg sm:text-xl text-main-text">
               {formatPrice(food.price_bdt)}
             </span>

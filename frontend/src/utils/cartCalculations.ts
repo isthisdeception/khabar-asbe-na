@@ -61,7 +61,7 @@ export function calculateCartTotals(items: CartItem[], fictionalDiscountBdt: num
   const totalCount = items.reduce((sum, item) => sum + clampQuantity(item.quantity), 0);
   const subtotalBdt = items.reduce((sum, item) => sum + calculateItemLineTotal(item), 0);
   const safeDiscount = Math.min(subtotalBdt, Math.max(0, fictionalDiscountBdt));
-  const deliveryFeeBdt = 0; // Always 0 (ফ্রি কাল্পনিক ডেলিভারি)
+  const deliveryFeeBdt = 0; // Always 0 (ফ্রি ডেলিভারি)
   const finalTotalBdt = Math.max(0, subtotalBdt - safeDiscount + deliveryFeeBdt);
 
   return {

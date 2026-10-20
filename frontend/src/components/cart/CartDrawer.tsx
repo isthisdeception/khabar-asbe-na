@@ -103,7 +103,7 @@ export const CartDrawer: React.FC = () => {
             </div>
             <div>
               <h2 className="font-extrabold text-base sm:text-lg text-main-text">
-                আমার কাল্পনিক কার্ট
+                আমার কার্ট
               </h2>
               <span className="text-xs text-main-text/60">
                 {totalCount > 0
@@ -272,13 +272,13 @@ export const CartDrawer: React.FC = () => {
                 <div className="flex justify-between items-center text-main-text/75">
                   <span>ডেলিভারি চার্জ:</span>
                   <span className="font-bold text-emerald-600">
-                    {formatPrice(deliveryFeeBdt)} (ফ্রি কাল্পনিক ডেলিভারি)
+                    {formatPrice(deliveryFeeBdt)} (ফ্রি ডেলিভারি)
                   </span>
                 </div>
 
                 <div className="pt-2 border-t border-border-muted/60 flex justify-between items-baseline">
                   <span className="font-bold text-main-text text-sm sm:text-base">
-                    সর্বমোট কাল্পনিক মূল্য:
+                    সর্বমোট মূল্য:
                   </span>
                   <span className="font-black text-xl text-brand-primary">
                     {formatPrice(finalTotalBdt)}
@@ -290,7 +290,7 @@ export const CartDrawer: React.FC = () => {
               <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-xs text-amber-950 leading-relaxed">
                 <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                 <span>
-                  <strong>সিমুলেটর নোট:</strong> এটি কাল্পনিক অর্ডার। কোনো টাকা চার্জ হবে না এবং কোনো খাবার পাঠানো হবে না।
+                  <strong>সিমুলেটর নোট:</strong> এটি বিনোদনমূলক প্রজেক্ট। কোনো টাকা চার্জ হবে না এবং খাবার কোনোদিনই আসবে না!
                 </span>
               </div>
 
@@ -303,7 +303,7 @@ export const CartDrawer: React.FC = () => {
                 className="gap-2 py-3.5 font-extrabold text-base shadow-warm-sm"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>কাল্পনিক চেকআউটে যান</span>
+                <span>চেকআউটে যান</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </div>

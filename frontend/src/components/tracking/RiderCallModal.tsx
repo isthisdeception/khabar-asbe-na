@@ -109,7 +109,7 @@ export const RiderCallModal: React.FC<RiderCallModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="কাল্পনিক রাইডারের কল"
+      aria-label="রাইডারের কল"
       className="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
     >
       <div className="relative w-full max-w-sm rounded-3xl bg-card-surface border-2 border-brand-primary/30 p-6 sm:p-8 shadow-2xl space-y-6 text-center animate-in zoom-in-95 duration-200">
@@ -128,11 +128,11 @@ export const RiderCallModal: React.FC<RiderCallModalProps> = ({
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-primary/10 text-brand-primary text-xs font-bold animate-pulse motion-reduce:animate-none">
             <Sparkles className="w-3.5 h-3.5" />
             <span>
-              {isAnswered ? 'কল চলছে (কাল্পনিক সংলাপ)' : 'ইনকামিং কল...'}
+              {isAnswered ? 'কল চলছে...' : 'ইনকামিং কল...'}
             </span>
           </span>
           <p className="text-xs text-main-text/60 font-mono">
-            কাল্পনিক কল • 01700-জ্যাম-আটকা
+            ইনকামিং কল • 01700-জ্যাম-আটকা
           </p>
         </div>
 

@@ -558,5 +558,5 @@ export function generateChefReason(food: FoodItem, answers: QuizAnswers): string
   }
 
   const prefix = reasons.length > 0 ? reasons.join(', ') : 'আপনার রুচি ও পছন্দের মেলবন্ধনে';
-  return `${prefix}—আমাদের কাল্পনিক প্রধান শেফ আপনার জন্য বিশেষ রেটিংপ্রাপ্ত “${food.name_bn}” নির্বাচন করেছেন!`;
+  return `${prefix}—আমাদের প্রধান শেফ আপনার জন্য বিশেষ রেটিংপ্রাপ্ত “${food.name_bn}” নির্বাচন করেছেন!`;
 }

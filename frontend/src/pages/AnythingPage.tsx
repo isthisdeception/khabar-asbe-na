@@ -195,7 +195,7 @@ export const AnythingPage: React.FC = () => {
         <div className="text-center space-y-3">
           <Badge variant="accent" size="md">
             <Sparkles className="w-4 h-4 mr-1 text-brand-primary" />
-            <span>কাল্পনিক শেফের বিশেষ সুপারিশ</span>
+            <span>প্রধান শেফের বিশেষ সুপারিশ</span>
           </Badge>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-main-text tracking-tight">
             পেয়ে গেছি আপনার মনের মতো খাবার!
@@ -250,7 +250,7 @@ export const AnythingPage: React.FC = () => {
                 {currentRecommendation.short_description_bn}
               </p>
               <div className="text-right">
-                <span className="text-sm text-main-text-muted block font-semibold">কাল্পনিক মূল্য</span>
+                <span className="text-sm text-main-text-muted block font-semibold">মূল্য</span>
                 <span className="text-2xl sm:text-3xl font-black text-brand-primary">
                   {formatPrice(currentRecommendation.price_bdt)}
                 </span>
@@ -261,7 +261,7 @@ export const AnythingPage: React.FC = () => {
             <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/80 border border-amber-200 text-main-text space-y-1.5 shadow-xs">
               <div className="flex items-center gap-2 text-amber-900 font-extrabold text-base">
                 <span>👨‍🍳</span>
-                <span>কাল্পনিক প্রধান শেফের মন্তব্য:</span>
+                <span>প্রধান শেফের মন্তব্য:</span>
               </div>
               <p className="text-sm sm:text-base text-amber-950 leading-relaxed italic">
                 “{chefReason}”
@@ -344,7 +344,7 @@ export const AnythingPage: React.FC = () => {
         {/* Small Notice */}
         <div className="text-center text-xs text-main-text/60 flex items-center justify-center gap-1.5">
           <ShieldAlert className="w-4 h-4 text-amber-700" />
-          <span>এটি একটি কাল্পনিক সুপারিশ উইজার্ড। আপনার উত্তর সার্ভারে সেভ করা হয় না।</span>
+          <span>এটি একটি মজার সুপারিশ উইজার্ড। আপনার উত্তর কোথাও সংরক্ষণ করা হয় না।</span>
         </div>
       </div>
     );
@@ -365,7 +365,7 @@ export const AnythingPage: React.FC = () => {
           কী খাব বুঝতে পারছি না?
         </h1>
         <p className="text-sm sm:text-base text-main-text/75 leading-relaxed">
-          সিদ্ধান্তহীনতায় ভুগছেন? ৫টি সহজ প্রশ্নের উত্তর দিন, আমাদের কাল্পনিক শেফ আপনার রুচি অনুযায়ী খাবার ঠিক করে দেবে!
+          সিদ্ধান্তহীনতায় ভুগছেন? ৫টি সহজ প্রশ্নের উত্তর দিন, আমাদের শেফ আপনার রুচি অনুযায়ী খাবার ঠিক করে দেবে!
         </p>
       </div>
 

@@ -25,8 +25,8 @@ export interface LocalStreakData {
 export const AVAILABLE_BADGES: Omit<CravingBadge, 'unlockedAt'>[] = [
   {
     id: 'first_hunger',
-    titleBn: 'প্রথম কাল্পনিক ক্ষুধা',
-    descriptionBn: 'প্রথমবারের মতো সফলভাবে কাল্পনিক খাবারের অর্ডার দিয়েছেন!',
+    titleBn: 'প্রথম ক্ষুধা',
+    descriptionBn: 'প্রথমবারের মতো সফলভাবে খাবারের অর্ডার দিয়েছেন!',
     icon: '🍛',
   },
   {

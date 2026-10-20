@@ -55,7 +55,7 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onExpire }) => {
 
     setJustAdded(true);
     showToast(
-      `${deal.title_bn} কাল্পনিক কার্টে যোগ করা হয়েছে।`,
+      `${deal.title_bn} কার্টে যোগ করা হয়েছে।`,
       'success',
       'ডিল কার্টে যোগ হয়েছে!'
     );
@@ -71,7 +71,7 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onExpire }) => {
       <div className="flex items-center justify-between gap-2 pb-3">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500 text-white font-extrabold text-xs shadow-xs animate-pulse">
           <Tag className="w-3.5 h-3.5" />
-          <span>{toBengaliNumber(deal.discount_percent)}% কাল্পনিক ছাড়</span>
+          <span>{toBengaliNumber(deal.discount_percent)}% ছাড়</span>
         </span>
 
         {/* Live Countdown Clock */}
@@ -91,7 +91,7 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onExpire }) => {
           {deal.title_bn}
         </h3>
         <p className="text-sm sm:text-base text-main-text/85 line-clamp-2 leading-relaxed">
-          {deal.caption_bn || `${deal.food_name_bn}-এর ওপর সীমিত সময়ের কাল্পনিক মহা ধামাকা ডিল!`}
+          {deal.caption_bn || `${deal.food_name_bn}-এর ওপর সীমিত সময়ের মহা ধামাকা ডিল!`}
         </p>
       </div>
 

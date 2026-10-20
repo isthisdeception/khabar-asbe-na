@@ -14,7 +14,7 @@ export const SiteFooter: React.FC = () => {
                 <UtensilsCrossed className="w-5 h-5" />
               </div>
               <span className="font-bold text-2xl text-main-text tracking-tight">
-                খাবার আসে না
+                খাবার আসবে না
               </span>
             </Link>
             <p className="text-base text-main-text/85 leading-relaxed max-w-sm">
@@ -115,7 +115,7 @@ export const SiteFooter: React.FC = () => {
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-main-text-muted">
-          <p>© ২০২৬ খাবার আসে না। সর্বস্বত্ব সংরক্ষিত।</p>
+          <p>© ২০২৬ খাবার আসবে না। সর্বস্বত্ব সংরক্ষিত।</p>
           <p className="flex items-center gap-1.5">
             <span>বাংলাদেশি ভোজনরসিকদের ভালোবাসায় তৈরি</span>
             <Heart className="w-4 h-4 text-brand-primary fill-brand-primary" />

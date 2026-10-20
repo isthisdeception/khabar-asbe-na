@@ -314,7 +314,7 @@ class SimulatedOrderStatusSerializer(serializers.ModelSerializer):
             ('kitchen_preparing', 'রান্নাঘর প্রস্তুত করছে'),
             ('rider_assigned', 'রাইডার রওয়ানা দিয়েছে'),
             ('rider_stuck', 'রাইডার জ্যামে আটকে আছে'),
-            ('punchline_revealed', 'খাবার আসে না (সিমুলেশন সম্পন্ন)'),
+            ('punchline_revealed', 'খাবার আসবে না (সিমুলেশন সম্পন্ন)'),
         ]
         status_keys = [s[0] for s in steps]
         current_idx = status_keys.index(obj.simulation_status) if obj.simulation_status in status_keys else 0

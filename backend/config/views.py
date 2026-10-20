@@ -30,7 +30,7 @@ class HealthCheckView(APIView):
 
         data = {
             "status": "healthy" if db_connected else "degraded",
-            "message_bn": "খাবার আসে না ব্যাকএন্ড সার্ভার সক্রিয় আছে।",
+            "message_bn": "খাবার আসবে না ব্যাকএন্ড সার্ভার সক্রিয় আছে।",
             "database": {
                 "status": "connected" if db_connected else "waiting_for_connection",
                 "engine": "PostgreSQL",

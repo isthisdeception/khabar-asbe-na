@@ -153,7 +153,7 @@ class PublicStatsView(APIView):
                 "total_foods": total_foods,
                 "total_categories": total_categories,
                 "total_recipes": total_recipes,
-                "message_bn": "খাবার আসে না — সর্বজনীন কাল্পনিক পরিসংখ্যান।",
+                "message_bn": "খাবার আসবে না — সর্বজনীন কাল্পনিক পরিসংখ্যান।",
             },
             status=status.HTTP_200_OK
         )

@@ -203,7 +203,7 @@ export const HomePage: React.FC = () => {
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-main-text tracking-tight leading-[1.18]">
-              খাবার আসে না, <br />
+              খাবার আসবে না, <br />
               <span className="text-brand-primary">কিন্তু আনন্দ কখনো কমে না!</span>
             </h1>
 
@@ -466,7 +466,7 @@ export const HomePage: React.FC = () => {
         <div className="text-center max-w-xl mx-auto space-y-2">
           <Badge variant="primary">কাজের প্রক্রিয়া</Badge>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-main-text">
-            কীভাবে কাজ করে “খাবার আসে না”?
+            কীভাবে কাজ করে “খাবার আসবে না”?
           </h2>
           <p className="text-base text-main-text-muted">
             খুবই সহজ ৪টি ধাপে আমাদের কাল্পনিক খাদ্য উৎসব উপভোগ করুন
@@ -508,7 +508,7 @@ export const HomePage: React.FC = () => {
             <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center font-black text-xl">
               ৪
             </div>
-            <h3 className="font-bold text-lg text-main-text">খাবার আসে না!</h3>
+            <h3 className="font-bold text-lg text-main-text">খাবার আসবে না!</h3>
             <p className="text-sm sm:text-base text-main-text-muted leading-relaxed">
               শেষ পর্যন্ত রাইডার নিখোঁজ এবং আপনি নিশ্চিত হবেন খাবার আসবে না। তবে ঘরে বানানোর আসল রেসিপি পাবেন!
             </p>
@@ -585,7 +585,7 @@ export const HomePage: React.FC = () => {
             পরিদর্শকদের প্রতি বিশেষ বিজ্ঞপ্তি
           </h4>
           <p className="text-sm sm:text-base text-amber-950/90 leading-relaxed font-medium">
-            “খাবার আসে না” কোনো আসল রেস্তোরাঁ বা ডেলিভারি কোম্পানির সাথে সম্পর্কিত নয়। এটি সম্পূর্ণ একটি হাস্যকৌতুকপূর্ণ প্যারোডি ও সিমুলেশন ওয়েব অ্যাপ্লিকেশন। এখানে কোনো আসল আর্থিক লেনদেন হয় না এবং আপনার ক্রেডিট কার্ড বা পেমেন্ট সংক্রান্ত কোনো তথ্য কখনও চাওয়া হয় না।
+            “খাবার আসবে না” কোনো আসল রেস্তোরাঁ বা ডেলিভারি কোম্পানির সাথে সম্পর্কিত নয়। এটি সম্পূর্ণ একটি হাস্যকৌতুকপূর্ণ প্যারোডি ও সিমুলেশন ওয়েব অ্যাপ্লিকেশন। এখানে কোনো আসল আর্থিক লেনদেন হয় না এবং আপনার ক্রেডিট কার্ড বা পেমেন্ট সংক্রান্ত কোনো তথ্য কখনও চাওয়া হয় না।
           </p>
         </div>
       </section>

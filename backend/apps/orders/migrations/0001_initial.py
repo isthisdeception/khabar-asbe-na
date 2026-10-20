@@ -142,7 +142,7 @@ class Migration(migrations.Migration):
                             ("kitchen_preparing", "রান্নাঘর প্রস্তুত করছে"),
                             ("rider_assigned", "রাইডার রওয়ানা দিয়েছে"),
                             ("rider_stuck", "রাইডার জ্যামে আটকে আছে"),
-                            ("punchline_revealed", "খাবার আসে না (সিমুলেশন সম্পন্ন)"),
+                            ("punchline_revealed", "খাবার আসবে না (সিমুলেশন সম্পন্ন)"),
                         ],
                         default="created",
                         max_length=50,

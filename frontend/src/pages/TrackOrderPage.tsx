@@ -60,7 +60,7 @@ const TRACKING_STEPS = [
   },
   {
     key: 'punchline_revealed',
-    title: 'খাবার আসে না! (কারণ এটি কাল্পনিক)',
+    title: 'খাবার আসবে না! (কারণ এটি কাল্পনিক)',
     subtitle: 'রাইডার নিখোঁজ এবং আপনি নিশ্চিত হলেন বাস্তবে খাবার আসবে না!',
     delay: 'অনন্তকাল',
     mapLocation: 'কাল্পনিক ইউনিভার্স — কোনো ডেলিভারি নেই',
@@ -394,7 +394,7 @@ export const TrackOrderPage: React.FC = () => {
 
           <div className="space-y-2">
             <h3 className="text-2xl sm:text-3xl font-black text-amber-950 tracking-tight">
-              খাবার আসে না! কিন্তু আসল ক্ষুধা তো মেটেনি?
+              খাবার আসবে না! কিন্তু আসল ক্ষুধা তো মেটেনি?
             </h3>
             <p className="text-sm sm:text-base text-amber-900/85 max-w-lg mx-auto leading-relaxed">
               যেমনটা আমরা শুরু থেকেই বলেছিলাম—এটি একটি সম্পূর্ণ বিনোদনমূলক প্যারোডি সিমুলেটর! আপনি কোনো টাকা দেননি, তাই বাস্তবে খাবারও আসেনি। তবে খাঁটি স্বাদের খাবারের ক্ষুধা মেটাতে আমাদের রেসিপি দেখে নিজেই রান্না করে ফেলুন!
@@ -456,7 +456,7 @@ export const TrackOrderPage: React.FC = () => {
           <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <span>
             {orderStatus.disclaimer_bn ||
-              'এটি একটি বিনোদনমূলক কাল্পনিক সিমুলেটর। বাস্তবে কোনো খাবার আসে না।'}
+              'এটি একটি বিনোদনমূলক কাল্পনিক সিমুলেটর। বাস্তবে কোনো খাবার আসবে না।'}
           </span>
         </div>
       </div>

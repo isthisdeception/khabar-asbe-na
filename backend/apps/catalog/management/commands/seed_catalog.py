@@ -27,7 +27,7 @@ class Command(BaseCommand):
             except Exception:
                 pass
 
-        self.stdout.write(self.style.NOTICE('খাবার আসে না — ডেটাবেজ সিডিং শুরু হচ্ছে...'))
+        self.stdout.write(self.style.NOTICE('খাবার আসবে না — ডেটাবেজ সিডিং শুরু হচ্ছে...'))
 
         # ১. ক্যাটাগরি সিডিং
         categories_map = {}

@@ -60,6 +60,26 @@ export const FoodMenuPage: React.FC = () => {
       .catch(() => {});
   }, []);
 
+  // Update query params helper
+  const updateParams = useCallback(
+    (newParams: Record<string, string | null>) => {
+      const next = new URLSearchParams(searchParams);
+      Object.entries(newParams).forEach(([key, val]) => {
+        if (val === null || val === '' || val === 'all') {
+          next.delete(key);
+        } else {
+          next.set(key, val);
+        }
+      });
+      // Always reset page to 1 if filter changed (unless page itself is changing)
+      if (!('page' in newParams)) {
+        next.delete('page');
+      }
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams]
+  );
+
   const { addItem, openCart } = useCart();
   const { showToast } = useToast();
   const trayParam = searchParams.get('tray');
@@ -96,27 +116,7 @@ export const FoodMenuPage: React.FC = () => {
       .finally(() => {
         updateParams({ tray: null });
       });
-  }, [trayParam]);
-
-  // Update query params helper
-  const updateParams = useCallback(
-    (newParams: Record<string, string | null>) => {
-      const next = new URLSearchParams(searchParams);
-      Object.entries(newParams).forEach(([key, val]) => {
-        if (val === null || val === '' || val === 'all') {
-          next.delete(key);
-        } else {
-          next.set(key, val);
-        }
-      });
-      // Always reset page to 1 if filter changed (unless page itself is changing)
-      if (!('page' in newParams)) {
-        next.delete('page');
-      }
-      setSearchParams(next, { replace: true });
-    },
-    [searchParams, setSearchParams]
-  );
+  }, [trayParam, addItem, openCart, showToast, updateParams]);
 
   // Debounce search input to URL query
   useEffect(() => {

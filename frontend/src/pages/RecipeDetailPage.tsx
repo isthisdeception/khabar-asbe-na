@@ -192,6 +192,8 @@ export const RecipeDetailPage: React.FC = () => {
           <img
             src={recipeImage}
             alt={recipe.title_bn}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
             onError={(e) => {
               (e.target as HTMLImageElement).src =
@@ -513,6 +515,8 @@ export const RecipeDetailPage: React.FC = () => {
                     <img
                       src={relImage}
                       alt={rel.title_bn}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>

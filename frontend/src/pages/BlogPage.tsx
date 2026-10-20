@@ -137,6 +137,8 @@ export const BlogPage: React.FC = () => {
                     <img
                       src={article.cover_image}
                       alt={article.cover_alt_bn || article.title_bn}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>

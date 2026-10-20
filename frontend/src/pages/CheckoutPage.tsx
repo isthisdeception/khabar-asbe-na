@@ -69,7 +69,7 @@ export const CheckoutPage: React.FC = () => {
       errors.name = 'নামটি অন্তত ২ অক্ষরের হতে হবে।';
     }
 
-    const cleanPhone = customerPhone.replace(/[\s\-]/g, '');
+    const cleanPhone = customerPhone.replace(/[\s-]/g, '');
     if (!cleanPhone) {
       errors.phone = 'অনুগ্রহ করে আপনার মোবাইল নম্বর লিখুন।';
     } else if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(cleanPhone)) {
@@ -111,7 +111,7 @@ export const CheckoutPage: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      const cleanPhone = customerPhone.replace(/[\s\-]/g, '');
+      const cleanPhone = customerPhone.replace(/[\s-]/g, '');
 
       // Build payload for POST /api/v1/orders/
       const payload = {

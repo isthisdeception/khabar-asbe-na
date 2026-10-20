@@ -211,6 +211,8 @@ export const AnythingPage: React.FC = () => {
             <img
               src={currentRecommendation.image_url}
               alt={currentRecommendation.name_bn}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover transition-transform duration-500 hover:scale-105 motion-reduce:transition-none"
               onError={(e) => {
                 // Fallback image if remote url fails

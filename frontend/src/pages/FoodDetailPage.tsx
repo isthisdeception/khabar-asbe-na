@@ -252,6 +252,8 @@ export const FoodDetailPage: React.FC = () => {
               <img
                 src={food.image_url}
                 alt={food.image_alt_bn || food.name_bn}
+                loading="lazy"
+                decoding="async"
                 onError={() => setImageError(true)}
                 className="w-full h-full object-cover"
               />

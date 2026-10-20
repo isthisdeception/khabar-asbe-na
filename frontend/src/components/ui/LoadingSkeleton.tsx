@@ -5,11 +5,16 @@ export const LoadingSkeleton: React.FC<{ count?: number; className?: string }> =
   className = '',
 }) => {
   return (
-    <div className={`grid grid-cols-1 md:grid-cols-3 gap-6 ${className}`}>
+    <div
+      role="status"
+      aria-label="ডাটা লোড হচ্ছে..."
+      className={`grid grid-cols-1 md:grid-cols-3 gap-6 ${className}`}
+    >
+      <span className="sr-only">ডাটা লোড হচ্ছে...</span>
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="bg-card-surface border border-border-muted rounded-2xl p-4 shadow-warm-sm animate-pulse space-y-4"
+          className="bg-card-surface border border-border-muted rounded-2xl p-4 shadow-warm-sm animate-pulse motion-reduce:animate-none space-y-4"
         >
           <div className="w-full h-44 bg-border-muted/60 rounded-xl" />
           <div className="space-y-2">

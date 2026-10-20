@@ -36,15 +36,24 @@ export const CartDrawer: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  // Close drawer on Escape key
+  // Close drawer on Escape key and lock body scroll
   useEffect(() => {
+    if (!isCartOpen) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isCartOpen) {
+      if (e.key === 'Escape') {
         closeCart();
       }
     };
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isCartOpen, closeCart]);
 
   if (!isCartOpen) return null;

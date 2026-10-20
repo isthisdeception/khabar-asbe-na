@@ -328,6 +328,8 @@ export const RecipesPage: React.FC = () => {
                   <img
                     src={recipeImage}
                     alt={recipe.title_bn}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src =

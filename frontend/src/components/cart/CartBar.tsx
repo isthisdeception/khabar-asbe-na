@@ -1,13 +1,19 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { ShoppingBag, ArrowRight } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { formatPrice, toBengaliNumber } from '../../utils/formatters';
 
 export const CartBar: React.FC = () => {
   const { totalCount, finalTotalBdt, openCart, isCartOpen } = useCart();
+  const location = useLocation();
 
-  // Hide if cart is empty or drawer is already open
-  if (totalCount === 0 || isCartOpen) {
+  // Hide if cart is empty, drawer is open, or on checkout/tracking routes
+  const isExcludedRoute =
+    location.pathname.startsWith('/checkout') ||
+    location.pathname.startsWith('/track');
+
+  if (totalCount === 0 || isCartOpen || isExcludedRoute) {
     return null;
   }
 

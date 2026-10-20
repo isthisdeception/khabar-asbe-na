@@ -96,6 +96,8 @@ export const PhotoCreditsPage: React.FC = () => {
                 <img
                   src={item.imageUrl}
                   alt={item.recipeTitleBn}
+                  loading="lazy"
+                  decoding="async"
                   className="w-14 h-14 rounded-lg object-cover shrink-0 bg-page-bg border border-border-muted"
                 />
                 <div className="space-y-1 min-w-0 flex-1">

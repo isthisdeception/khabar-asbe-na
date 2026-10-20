@@ -25,7 +25,7 @@ export const RiderCallModal: React.FC<RiderCallModalProps> = ({
   const [isAnswered, setIsAnswered] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(false);
 
-  // Reset answered state when modal opens/closes
+  // Reset answered state, lock body scroll, and listen for Escape key
   useEffect(() => {
     if (!isOpen) {
       setIsAnswered(false);
@@ -36,8 +36,31 @@ export const RiderCallModal: React.FC<RiderCallModalProps> = ({
       } catch {
         // Ignore speech synthesis errors
       }
+      return;
     }
-  }, [isOpen]);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+        } catch {
+          // Ignore
+        }
+        onClose();
+      }
+    };
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 

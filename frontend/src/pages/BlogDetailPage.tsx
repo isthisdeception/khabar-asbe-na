@@ -137,6 +137,8 @@ export const BlogDetailPage: React.FC = () => {
           <img
             src={article.cover_image}
             alt={article.cover_alt_bn || article.title_bn}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
           />
         </div>

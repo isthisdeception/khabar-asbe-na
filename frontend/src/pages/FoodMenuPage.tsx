@@ -294,10 +294,10 @@ export const FoodMenuPage: React.FC = () => {
             <button
               type="button"
               onClick={() => updateParams({ veg: isVegetarian ? null : 'true' })}
-              className={`px-3 py-1.5 rounded-xl border font-bold transition-all ${
+              className={`px-3.5 py-1.5 rounded-xl border font-bold transition-all ${
                 isVegetarian
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                  : 'bg-page-bg border-border-muted text-main-text/75 hover:bg-card-surface'
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs hover:bg-emerald-700 hover:border-emerald-700'
+                  : 'bg-page-bg border-border-muted text-main-text hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-800'
               }`}
             >
               🌱 নিরামিষ

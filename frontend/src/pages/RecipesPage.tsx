@@ -211,8 +211,8 @@ export const RecipesPage: React.FC = () => {
                   onClick={() => updateFilter('difficulty', opt.id)}
                   className={`px-3.5 py-2 rounded-xl text-sm font-bold transition-all border ${
                     selectedDifficulty === opt.id
-                      ? 'border-brand-secondary bg-brand-secondary text-white shadow-xs'
-                      : 'border-border-muted bg-card-surface text-main-text hover:bg-page-bg'
+                      ? 'border-brand-secondary bg-brand-secondary text-white shadow-xs hover:bg-brand-secondary-hover'
+                      : 'border-border-muted bg-card-surface text-main-text hover:border-brand-secondary/40 hover:bg-brand-secondary/10 hover:text-brand-secondary'
                   }`}
                 >
                   {opt.labelBn}
@@ -234,8 +234,8 @@ export const RecipesPage: React.FC = () => {
                   onClick={() => updateFilter('time', opt.id)}
                   className={`px-3.5 py-2 rounded-xl text-sm font-bold transition-all border ${
                     selectedTime === opt.id
-                      ? 'border-amber-700 bg-amber-700 text-white shadow-xs'
-                      : 'border-border-muted bg-card-surface text-main-text hover:bg-page-bg'
+                      ? 'border-amber-700 bg-amber-700 text-white shadow-xs hover:bg-amber-800'
+                      : 'border-border-muted bg-card-surface text-main-text hover:border-amber-700/40 hover:bg-amber-700/10 hover:text-amber-800'
                   }`}
                 >
                   {opt.labelBn}
@@ -258,10 +258,10 @@ export const RecipesPage: React.FC = () => {
                 key={tag}
                 type="button"
                 onClick={() => updateFilter('tag', isTagActive ? 'all' : tag)}
-                className={`px-3 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
+                className={`px-3 py-1.5 rounded-xl text-sm font-semibold transition-all border ${
                   isTagActive
-                    ? 'bg-brand-primary text-white'
-                    : 'bg-page-bg text-main-text hover:bg-card-surface border border-border-muted'
+                    ? 'bg-brand-primary text-white border-brand-primary shadow-2xs hover:bg-brand-primary-hover'
+                    : 'bg-page-bg text-main-text hover:bg-brand-primary/10 hover:text-brand-primary border-border-muted hover:border-brand-primary/30'
                 }`}
               >
                 #{tag}

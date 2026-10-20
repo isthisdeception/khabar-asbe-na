@@ -204,7 +204,7 @@ export const HomePage: React.FC = () => {
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-main-text tracking-tight leading-[1.18]">
               খাবার আসবে না, <br />
-              <span className="text-brand-primary">কিন্তু আনন্দ কখনো কমে না!</span>
+              <span className="text-brand-primary">কিন্তু আনন্দ কখনো কমবে না!</span>
             </h1>
 
             <p className="text-base sm:text-lg text-main-text/80 leading-relaxed max-w-xl">

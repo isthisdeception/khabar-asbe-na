@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router-dom';
 import { Utensils, HelpCircle, BookOpen, Newspaper, Info, Clock, X, ShoppingBag } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -43,37 +44,37 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
     { to: '/about', label: 'আমাদের সম্পর্কে', icon: Info },
   ];
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="মোবাইল নেভিগেশন মেনু"
       className="fixed inset-0 z-50 lg:hidden flex flex-col justify-end"
     >
-      {/* Backdrop */}
+      {/* Fullscreen Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Drawer */}
-      <div className="relative bg-card-surface w-full max-h-[85vh] rounded-t-3xl shadow-warm-lg border-t border-border-muted flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200">
-        <div className="flex items-center justify-between p-5 border-b border-border-muted">
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-brand-primary animate-ping" />
+      <div className="relative bg-card-surface w-full max-h-[85vh] rounded-t-3xl shadow-2xl border-t border-border-muted flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-250 z-10">
+        <div className="flex items-center justify-between p-5 border-b border-border-muted bg-page-bg/50">
+          <div className="flex items-center gap-2.5">
+            <span className="w-3 h-3 rounded-full bg-brand-primary animate-pulse" />
             <h2 className="text-lg font-bold text-main-text">মেনু নেভিগেশন</h2>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-main-text/70 hover:text-main-text hover:bg-page-bg focus-visible:outline-none"
+            className="p-2.5 rounded-xl text-main-text/70 hover:text-main-text hover:bg-card-surface border border-border-muted/60 focus-visible:outline-none"
             aria-label="মেনু বন্ধ করুন"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <nav className="p-4 overflow-y-auto space-y-1">
+        <nav className="p-4 sm:p-5 overflow-y-auto space-y-1.5 max-h-[calc(85vh-80px)]">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -82,7 +83,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
                 to={item.to}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center gap-3.5 px-4.5 py-3.5 rounded-2xl font-bold text-lg transition-colors ${
+                  `flex items-center gap-3.5 px-4.5 py-3 rounded-2xl font-bold text-base sm:text-lg transition-colors ${
                     isActive
                       ? 'bg-brand-primary text-white shadow-warm-xs'
                       : 'text-main-text hover:bg-page-bg active:bg-page-bg'
@@ -95,7 +96,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
             );
           })}
 
-          <div className="pt-4 mt-4 border-t border-border-muted">
+          <div className="pt-3 mt-3 border-t border-border-muted">
             <button
               onClick={() => {
                 onClose();
@@ -114,6 +115,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
           </div>
         </nav>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

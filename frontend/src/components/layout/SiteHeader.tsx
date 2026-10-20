@@ -19,7 +19,8 @@ export const SiteHeader: React.FC = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-card-surface/90 backdrop-blur-md border-b border-border-muted transition-shadow">
+    <>
+      <header className="sticky top-0 z-40 bg-card-surface/90 backdrop-blur-md border-b border-border-muted transition-shadow">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Brand Mark */}
@@ -89,12 +90,13 @@ export const SiteHeader: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Mobile Drawer */}
-      <MobileNavigation
-        isOpen={mobileMenuOpen}
-        onClose={() => setMobileMenuOpen(false)}
-      />
     </header>
+
+    {/* Mobile Drawer */}
+    <MobileNavigation
+      isOpen={mobileMenuOpen}
+      onClose={() => setMobileMenuOpen(false)}
+    />
+  </>
   );
 };

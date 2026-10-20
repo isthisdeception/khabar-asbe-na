@@ -236,8 +236,8 @@ export const RiderCallModal: React.FC<RiderCallModalProps> = ({
         )}
 
         {/* Notice Disclaimer */}
-        <div className="pt-2 text-[11px] text-amber-900/80 bg-amber-50/60 p-2.5 rounded-xl border border-amber-200/80 flex items-start gap-2">
-          <ShieldAlert className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+        <div className="pt-2 text-xs text-amber-950 bg-amber-50/80 p-3 rounded-xl border border-amber-200 flex items-start gap-2">
+          <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <span className="text-left">
             এটি ওয়েবসাইট-ভিত্তিক সিমুলেশন। কোনো আসল ফোন কল বা খরচ নেই।
           </span>

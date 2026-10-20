@@ -249,11 +249,11 @@ export const TrackOrderPage: React.FC = () => {
                 <h3 className="font-extrabold text-base sm:text-lg text-main-text">
                   রফিক ভাই
                 </h3>
-                <span className="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">
+                <span className="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold border border-amber-200">
                   ★ ৪.৯
                 </span>
               </div>
-              <p className="text-xs text-main-text/70 mt-0.5">
+              <p className="text-xs sm:text-sm text-main-text-muted mt-0.5 font-medium">
                 যানবাহন: লাল ডিসকভার বাইক • অজুহাতে সেরা জ্যাম যোদ্ধা
               </p>
             </div>

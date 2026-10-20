@@ -54,7 +54,7 @@ export const RiderMapIllustration: React.FC<RiderMapIllustrationProps> = ({
             <div className="w-8 h-8 rounded-full bg-brand-primary text-white flex items-center justify-center shadow-warm-xs">
               🍛
             </div>
-            <span className="font-bold text-[11px] text-main-text">রান্নাঘর</span>
+            <span className="font-bold text-xs text-main-text">রান্নাঘর</span>
           </div>
 
           {/* Landmark: Signal Jam */}
@@ -62,7 +62,7 @@ export const RiderMapIllustration: React.FC<RiderMapIllustrationProps> = ({
             <div className="w-7 h-7 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center border border-rose-300">
               <AlertTriangle className="w-3.5 h-3.5" />
             </div>
-            <span className="font-semibold text-[10px] text-main-text/70">বিজয় সরণি জ্যাম</span>
+            <span className="font-semibold text-xs text-main-text-muted">বিজয় সরণি জ্যাম</span>
           </div>
 
           {/* Landmark: Tea Stall */}
@@ -70,7 +70,7 @@ export const RiderMapIllustration: React.FC<RiderMapIllustrationProps> = ({
             <div className="w-7 h-7 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center border border-amber-300">
               <Coffee className="w-3.5 h-3.5" />
             </div>
-            <span className="font-semibold text-[10px] text-main-text/70">চায়ের টং</span>
+            <span className="font-semibold text-xs text-main-text-muted">চায়ের টং</span>
           </div>
 
           {/* Destination */}
@@ -78,7 +78,7 @@ export const RiderMapIllustration: React.FC<RiderMapIllustrationProps> = ({
             <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-warm-xs">
               <Home className="w-4 h-4" />
             </div>
-            <span className="font-bold text-[11px] text-main-text">আপনার বাসা</span>
+            <span className="font-bold text-xs text-main-text">আপনার বাসা</span>
           </div>
         </div>
 
@@ -89,7 +89,7 @@ export const RiderMapIllustration: React.FC<RiderMapIllustrationProps> = ({
         >
           <div className="flex flex-col items-center">
             {/* Rider Tooltip / Dialogue */}
-            <div className="px-2.5 py-1 rounded-xl bg-card-surface border border-border-muted text-[11px] font-bold text-main-text shadow-warm-md whitespace-nowrap mb-1 animate-bounce motion-reduce:animate-none">
+            <div className="px-3 py-1 rounded-xl bg-card-surface border border-border-muted text-xs font-bold text-main-text shadow-warm-md whitespace-nowrap mb-1 animate-bounce motion-reduce:animate-none">
               {isPunchline ? '❌ আর আসবেন না!' : '🛵 রফিক ভাই (কাছেই আছি!)'}
             </div>
 

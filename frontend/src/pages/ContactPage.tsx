@@ -42,7 +42,7 @@ export const ContactPage: React.FC = () => {
       </div>
 
       {/* Safety Notice: No PII Form */}
-      <div className="p-4 rounded-xl bg-brand-primary-light/40 border border-brand-primary/20 flex items-start gap-3 text-xs sm:text-sm text-main-text/80 leading-relaxed">
+      <div className="p-4 sm:p-5 rounded-2xl bg-brand-primary-light/40 border border-brand-primary/20 flex items-start gap-3.5 text-sm sm:text-base text-main-text/85 leading-relaxed">
         <ShieldCheck className="w-5 h-5 text-brand-primary shrink-0 mt-0.5" />
         <div>
           <strong>কোনো তথ্য সংগ্রহের ফর্ম নেই:</strong> আপনার ব্যক্তিগত তথ্যের সর্বোচ্চ সুরক্ষার স্বার্থে এই পেজে কোনো মেসেজ বা ইমেইল সংগ্রহের ইনপুট ফর্ম রাখা হয়নি। যোগাযোগের জন্য সরাসরি নিচের উন্মুক্ত লিংকগুলো ব্যবহার করুন।
@@ -53,32 +53,32 @@ export const ContactPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Email */}
         <Card className="p-6 space-y-4 hover:border-brand-primary/50 transition-colors">
-          <div className="w-10 h-10 rounded-xl bg-brand-primary/10 flex items-center justify-center text-brand-primary">
-            <Mail className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-brand-primary/10 flex items-center justify-center text-brand-primary">
+            <Mail className="w-6 h-6" />
           </div>
-          <div className="space-y-1">
-            <h3 className="font-bold text-base text-main-text">অফিসিয়াল ইমেইল</h3>
-            <p className="text-xs text-main-text/70 leading-relaxed">
+          <div className="space-y-1.5">
+            <h3 className="font-bold text-base sm:text-lg text-main-text">অফিসিয়াল ইমেইল</h3>
+            <p className="text-sm text-main-text-muted leading-relaxed">
               সরাসরি যোগাযোগ, ডেটা মুছে ফেলার আবেদন বা পার্টনারশিপ অনুসন্ধানের জন্য।
             </p>
           </div>
           <a
             href="mailto:contact@khabar-asbe-na.local"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm sm:text-base font-bold text-brand-primary hover:underline break-all"
           >
             <span>contact@khabar-asbe-na.local</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-4 h-4 shrink-0" />
           </a>
         </Card>
 
         {/* GitHub Repository */}
         <Card className="p-6 space-y-4 hover:border-brand-primary/50 transition-colors">
-          <div className="w-10 h-10 rounded-xl bg-page-bg border border-border-muted flex items-center justify-center text-main-text">
-            <GithubIcon className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-page-bg border border-border-muted flex items-center justify-center text-main-text">
+            <GithubIcon className="w-6 h-6" />
           </div>
-          <div className="space-y-1">
-            <h3 className="font-bold text-base text-main-text">গিটহাব রিপোজিটরি</h3>
-            <p className="text-xs text-main-text/70 leading-relaxed">
+          <div className="space-y-1.5">
+            <h3 className="font-bold text-base sm:text-lg text-main-text">গিটহাব রিপোজিটরি</h3>
+            <p className="text-sm text-main-text-muted leading-relaxed">
               ওপেন সোর্স কোডবেস দেখা, স্টার দেওয়া এবং টেকনিক্যাল বিষয়ে অবদান রাখা।
             </p>
           </div>
@@ -86,21 +86,21 @@ export const ContactPage: React.FC = () => {
             href="https://github.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm sm:text-base font-bold text-brand-primary hover:underline"
           >
             <span>GitHub / khabar-asbe-na</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-4 h-4 shrink-0" />
           </a>
         </Card>
 
         {/* Issue & Feedback */}
         <Card className="p-6 space-y-4 hover:border-brand-primary/50 transition-colors">
-          <div className="w-10 h-10 rounded-xl bg-brand-secondary/10 flex items-center justify-center text-brand-secondary">
-            <MessageSquare className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-brand-secondary/10 flex items-center justify-center text-brand-secondary">
+            <MessageSquare className="w-6 h-6" />
           </div>
-          <div className="space-y-1">
-            <h3 className="font-bold text-base text-main-text">পরামর্শ ও বাগ রিপোর্ট</h3>
-            <p className="text-xs text-main-text/70 leading-relaxed">
+          <div className="space-y-1.5">
+            <h3 className="font-bold text-base sm:text-lg text-main-text">পরামর্শ ও বাগ রিপোর্ট</h3>
+            <p className="text-sm text-main-text-muted leading-relaxed">
               নতুন কোনো খাবারের প্রস্তাব বা সাইটের কোনো ত্রুটি জানাতে ইস্যু তৈরি করুন।
             </p>
           </div>
@@ -108,34 +108,34 @@ export const ContactPage: React.FC = () => {
             href="https://github.com/issues"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-secondary hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm sm:text-base font-bold text-brand-secondary hover:underline"
           >
             <span>ইস্যু ট্র্যাকার খুলুন</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-4 h-4 shrink-0" />
           </a>
         </Card>
 
         {/* Developer Network */}
         <Card className="p-6 space-y-4 hover:border-brand-primary/50 transition-colors">
-          <div className="w-10 h-10 rounded-xl bg-brand-accent/20 flex items-center justify-center text-[#8C6D1F]">
-            <Globe className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-brand-accent/20 flex items-center justify-center text-[#8C6D1F]">
+            <Globe className="w-6 h-6" />
           </div>
-          <div className="space-y-1">
-            <h3 className="font-bold text-base text-main-text">ডেভেলপার নেটওয়ার্ক</h3>
-            <p className="text-xs text-main-text/70 leading-relaxed">
+          <div className="space-y-1.5">
+            <h3 className="font-bold text-base sm:text-lg text-main-text">ডেভেলপার নেটওয়ার্ক</h3>
+            <p className="text-sm text-main-text-muted leading-relaxed">
               প্রজেক্টের নির্মাতা ও বাংলাদেশি ওয়েব ডেভেলপার কমিউনিটির সাথে যুক্ত হতে।
             </p>
           </div>
-          <span className="text-xs font-bold text-main-text/80">
+          <span className="text-sm sm:text-base font-bold text-main-text/90">
             ঢাকা, বাংলাদেশ 🇧🇩
           </span>
         </Card>
       </div>
 
       {/* Additional Note */}
-      <Card className="p-6 border-dashed border-border-muted bg-card-surface/50 text-xs sm:text-sm text-main-text/75 space-y-2">
-        <h4 className="font-bold text-main-text flex items-center gap-2">
-          <Code2 className="w-4 h-4 text-brand-primary" />
+      <Card className="p-6 border-dashed border-border-muted bg-card-surface/50 text-sm sm:text-base text-main-text/85 space-y-2 leading-relaxed">
+        <h4 className="font-bold text-main-text text-base sm:text-lg flex items-center gap-2">
+          <Code2 className="w-5 h-5 text-brand-primary" />
           <span>ডেভেলপার নোট</span>
         </h4>
         <p>

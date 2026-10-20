@@ -100,19 +100,19 @@ export const FoodCard: React.FC<FoodCardProps> = ({ food }) => {
           {/* Badges on Top */}
           <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 z-10">
             {food.is_featured && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[11px] font-bold shadow-xs">
-                <Sparkles className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-500 text-white text-xs font-bold shadow-xs">
+                <Sparkles className="w-3.5 h-3.5" />
                 <span>সেরা</span>
               </span>
             )}
             {food.is_trending && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-500 text-white text-[11px] font-bold shadow-xs">
-                <Flame className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-rose-500 text-white text-xs font-bold shadow-xs">
+                <Flame className="w-3.5 h-3.5" />
                 <span>জনপ্রিয়</span>
               </span>
             )}
             {food.is_vegetarian && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shadow-xs">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-bold shadow-xs">
                 নিরামিষ
               </span>
             )}
@@ -123,10 +123,10 @@ export const FoodCard: React.FC<FoodCardProps> = ({ food }) => {
       {/* Card Content */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs text-main-text/60">
-            <span className="font-medium truncate">{food.category_name_bn}</span>
+          <div className="flex items-center justify-between text-sm text-main-text-muted">
+            <span className="font-semibold truncate">{food.category_name_bn}</span>
             {food.spice_level && food.spice_level !== 'কোনো ঝাল নেই' && (
-              <span className="text-amber-800 font-medium shrink-0">
+              <span className="text-amber-800 font-medium shrink-0 text-xs">
                 🌶️ {food.spice_level}
               </span>
             )}
@@ -134,21 +134,21 @@ export const FoodCard: React.FC<FoodCardProps> = ({ food }) => {
 
           <Link
             to={`/food/${food.slug}`}
-            className="block font-bold text-base sm:text-lg text-main-text group-hover:text-brand-primary transition-colors line-clamp-1"
+            className="block font-bold text-lg sm:text-xl text-main-text group-hover:text-brand-primary transition-colors line-clamp-1"
           >
             {food.name_bn}
           </Link>
 
-          <p className="text-xs sm:text-sm text-main-text/70 line-clamp-2 leading-relaxed">
+          <p className="text-sm sm:text-base text-main-text/85 line-clamp-2 leading-relaxed">
             {food.short_description_bn || 'খাঁটি দেশি স্বাদের আকর্ষণীয় খাবার।'}
           </p>
         </div>
 
         {/* Price & Action */}
-        <div className="pt-2 border-t border-border-muted/50 flex items-center justify-between gap-2">
+        <div className="pt-3 border-t border-border-muted/70 flex items-center justify-between gap-2">
           <div className="flex flex-col">
-            <span className="text-[11px] text-main-text/50 font-medium leading-none">কাল্পনিক মূল্য</span>
-            <span className="font-extrabold text-base sm:text-lg text-main-text">
+            <span className="text-xs text-main-text-muted font-medium leading-tight">কাল্পনিক মূল্য</span>
+            <span className="font-extrabold text-lg sm:text-xl text-main-text">
               {formatPrice(food.price_bdt)}
             </span>
           </div>
@@ -156,7 +156,7 @@ export const FoodCard: React.FC<FoodCardProps> = ({ food }) => {
           <button
             type="button"
             onClick={handleQuickAdd}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-150 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-sm transition-all duration-150 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${
               justAdded
                 ? 'bg-emerald-600 text-white'
                 : 'bg-brand-primary/10 text-brand-primary hover:bg-brand-primary hover:text-white'

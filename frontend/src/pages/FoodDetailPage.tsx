@@ -325,14 +325,14 @@ export const FoodDetailPage: React.FC = () => {
             </h1>
 
             <div className="flex items-baseline gap-2 pt-1">
-              <span className="text-xs text-main-text/50 font-bold uppercase tracking-wider">
+              <span className="text-sm text-main-text-muted font-bold">
                 কাল্পনিক মূল্য:
               </span>
               <span className="text-2xl sm:text-3xl font-black text-brand-primary">
                 {formatPrice(unitPrice)}
               </span>
               {extraOptionsTotal > 0 && (
-                <span className="text-xs text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">
+                <span className="text-sm text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
                   (+ {formatPrice(extraOptionsTotal)} অপশন)
                 </span>
               )}
@@ -340,18 +340,18 @@ export const FoodDetailPage: React.FC = () => {
           </div>
 
           {/* Description */}
-          <div className="space-y-2 text-sm sm:text-base text-main-text/80 leading-relaxed pt-2 border-t border-border-muted/60">
+          <div className="space-y-2 text-base sm:text-lg text-main-text/90 leading-relaxed pt-2 border-t border-border-muted/60">
             <p>{food.description_bn || food.short_description_bn}</p>
           </div>
 
           {/* Tags */}
           {food.tags && food.tags.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <Tag className="w-3.5 h-3.5 text-main-text/40" />
+              <Tag className="w-4 h-4 text-main-text-muted" />
               {food.tags.map((tag, idx) => (
                 <span
                   key={idx}
-                  className="px-2.5 py-0.5 rounded-lg bg-page-bg border border-border-muted text-xs font-semibold text-main-text/75"
+                  className="px-3 py-1 rounded-lg bg-page-bg border border-border-muted text-sm font-semibold text-main-text-muted"
                 >
                   #{tag}
                 </span>
@@ -362,9 +362,9 @@ export const FoodDetailPage: React.FC = () => {
           {/* 3. Customization Options (from normalized options) */}
           {Object.keys(optionGroups).length > 0 && (
             <div className="space-y-5 pt-4 border-t border-border-muted/60">
-              <h3 className="font-extrabold text-base text-main-text flex items-center gap-2">
+              <h3 className="font-extrabold text-lg text-main-text flex items-center gap-2">
                 <span>পছন্দসই কাস্টমাইজেশন</span>
-                <span className="text-xs font-normal text-main-text/60">
+                <span className="text-sm font-normal text-main-text-muted">
                   (অপশন বদলালে মূল্য পরিবর্তিত হবে)
                 </span>
               </h3>
@@ -388,21 +388,21 @@ export const FoodDetailPage: React.FC = () => {
                               : 'bg-page-bg border-border-muted text-main-text/80 hover:bg-card-surface'
                           }`}
                         >
-                          <span className="flex items-center gap-2">
+                          <span className="flex items-center gap-2.5">
                             <span
-                              className={`w-4 h-4 rounded-md flex items-center justify-center border text-[10px] ${
+                              className={`w-5 h-5 rounded-md flex items-center justify-center border ${
                                 isSelected
                                   ? 'bg-brand-primary text-white border-brand-primary'
                                   : 'border-border-muted bg-card-surface'
                               }`}
                             >
-                              {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                              {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                             </span>
-                            <span>{opt.option_name_bn}</span>
+                            <span className="text-sm sm:text-base">{opt.option_name_bn}</span>
                           </span>
 
                           {opt.extra_price_bdt !== 0 && (
-                            <span className="font-extrabold text-xs text-main-text/70">
+                            <span className="font-extrabold text-xs sm:text-sm text-main-text-muted">
                               {opt.extra_price_bdt > 0 ? `+${formatPrice(opt.extra_price_bdt)}` : formatPrice(opt.extra_price_bdt)}
                             </span>
                           )}
@@ -453,8 +453,8 @@ export const FoodDetailPage: React.FC = () => {
               </div>
 
               <div className="flex flex-col items-end">
-                <span className="text-[11px] font-semibold text-main-text/50">সর্বমোট কাল্পনিক মূল্য</span>
-                <span className="text-2xl font-black text-brand-primary">
+                <span className="text-xs font-semibold text-main-text-muted">সর্বমোট কাল্পনিক মূল্য</span>
+                <span className="text-2xl sm:text-3xl font-black text-brand-primary">
                   {formatPrice(totalPrice)}
                 </span>
               </div>
@@ -464,7 +464,7 @@ export const FoodDetailPage: React.FC = () => {
               variant="primary"
               size="lg"
               onClick={handleAddToCart}
-              className="w-full justify-center gap-2 py-3.5 text-base shadow-warm-sm"
+              className="w-full justify-center gap-2 py-3.5 text-base sm:text-lg shadow-warm-sm"
             >
               <ShoppingBag className="w-5 h-5" />
               <span>কার্টে যোগ করুন ({formatPrice(totalPrice)})</span>
@@ -472,7 +472,7 @@ export const FoodDetailPage: React.FC = () => {
           </div>
 
           {/* Fictional Disclaimer */}
-          <div className="pt-2 flex items-start gap-2.5 text-xs text-amber-900/80 bg-amber-50/70 p-3 rounded-2xl border border-amber-200">
+          <div className="pt-2 flex items-start gap-2.5 text-sm text-amber-950 bg-amber-50/80 p-3.5 rounded-2xl border border-amber-200">
             <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
             <span>
               <strong>স্মরণ রাখবেন:</strong> এটি সম্পূর্ণ একটি কাল্পনিক ফুড ডেলিভারি সিমুলেটর। কোনো খাবার তৈরি, রান্না বা ডেলিভারি করা হবে না।

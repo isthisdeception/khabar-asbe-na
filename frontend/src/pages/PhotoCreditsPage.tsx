@@ -108,21 +108,21 @@ export const PhotoCreditsPage: React.FC = () => {
                   >
                     {item.recipeTitleBn}
                   </Link>
-                  <p className="text-main-text/60 text-[11px]">
-                    ফটোগ্রাফার: <span className="font-semibold text-main-text/80">{item.photographer}</span>
+                  <p className="text-main-text-muted text-xs">
+                    ফটোগ্রাফার: <span className="font-semibold text-main-text">{item.photographer}</span>
                   </p>
-                  <div className="flex items-center justify-between pt-0.5">
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold text-[10px]">
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold text-xs">
                       {item.license}
                     </span>
                     <a
                       href={item.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-brand-primary hover:underline text-[10px] font-bold"
+                      className="inline-flex items-center gap-1 text-brand-primary hover:underline text-xs font-bold"
                     >
                       <span>মূল উৎস</span>
-                      <ExternalLink className="w-2.5 h-2.5" />
+                      <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
                 </div>

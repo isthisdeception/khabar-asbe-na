@@ -274,7 +274,7 @@ export const HomePage: React.FC = () => {
                 <div className="pt-2 flex items-center justify-between gap-3 border-t border-border-muted/60">
                   <Link
                     to={`/food/${featuredSpotlight.slug}`}
-                    className="text-xs font-bold text-brand-primary hover:underline"
+                    className="text-sm font-bold text-brand-primary hover:underline"
                   >
                     বিস্তারিত দেখুন →
                   </Link>
@@ -308,7 +308,7 @@ export const HomePage: React.FC = () => {
                 আজকের কাল্পনিক ধামাকা ডিল!
               </h2>
             </div>
-            <p className="text-xs text-amber-800 font-medium bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200 inline-block">
+            <p className="text-sm text-amber-900 font-medium bg-amber-50 px-3.5 py-1.5 rounded-xl border border-amber-200 inline-block">
               ⚠️ দাম ও ছাড় শুধুই মজার জন্য — কোনো আসল অর্থ নেওয়া হয় না।
             </p>
           </div>
@@ -468,7 +468,7 @@ export const HomePage: React.FC = () => {
           <h2 className="text-2xl sm:text-3xl font-extrabold text-main-text">
             কীভাবে কাজ করে “খাবার আসে না”?
           </h2>
-          <p className="text-sm sm:text-base text-main-text/70">
+          <p className="text-base text-main-text-muted">
             খুবই সহজ ৪টি ধাপে আমাদের কাল্পনিক খাদ্য উৎসব উপভোগ করুন
           </p>
         </div>
@@ -479,7 +479,7 @@ export const HomePage: React.FC = () => {
               ১
             </div>
             <h3 className="font-bold text-lg text-main-text">খাবার বাছাই করুন</h3>
-            <p className="text-sm text-main-text/75 leading-relaxed">
+            <p className="text-sm sm:text-base text-main-text-muted leading-relaxed">
               কাচ্চি, ফুচকা, বার্গার কিংবা মসলা চা — তালিকা থেকে আপনার পছন্দের খাবার কার্টে যোগ করুন।
             </p>
           </Card>
@@ -489,7 +489,7 @@ export const HomePage: React.FC = () => {
               ২
             </div>
             <h3 className="font-bold text-lg text-main-text">কাল্পনিক চেকআউট</h3>
-            <p className="text-sm text-main-text/75 leading-relaxed">
+            <p className="text-sm sm:text-base text-main-text-muted leading-relaxed">
               নাম ও জেলা দিন। কোনো টাকা কাটা হবে না, কোনো পেমেন্ট মেথড চাইবে না।
             </p>
           </Card>
@@ -499,7 +499,7 @@ export const HomePage: React.FC = () => {
               ৩
             </div>
             <h3 className="font-bold text-lg text-main-text">রাইডার ট্র্যাকিং</h3>
-            <p className="text-sm text-main-text/75 leading-relaxed">
+            <p className="text-sm sm:text-base text-main-text-muted leading-relaxed">
               ম্যাপে রাইডারের ট্রাফিক জ্যাম, ভুল মোড় এবং নানান হাস্যকর অজুহাতের লাইভ আপডেট উপভোগ করুন।
             </p>
           </Card>
@@ -509,7 +509,7 @@ export const HomePage: React.FC = () => {
               ৪
             </div>
             <h3 className="font-bold text-lg text-main-text">খাবার আসে না!</h3>
-            <p className="text-sm text-main-text/75 leading-relaxed">
+            <p className="text-sm sm:text-base text-main-text-muted leading-relaxed">
               শেষ পর্যন্ত রাইডার নিখোঁজ এবং আপনি নিশ্চিত হবেন খাবার আসবে না। তবে ঘরে বানানোর আসল রেসিপি পাবেন!
             </p>
           </Card>
@@ -525,7 +525,7 @@ export const HomePage: React.FC = () => {
               <h2 className="text-2xl sm:text-3xl font-extrabold text-main-text">
                 খাবার তো এল না, এবার নিজে রেঁধে ফেলুন!
               </h2>
-              <p className="text-sm text-main-text/70">
+              <p className="text-base text-main-text-muted">
                 আমাদের প্রতিটি রেসিপি বাস্তব এবং ঘরে তৈরির উপযোগী ধাপে ধাপে নির্দেশনাসহ প্রস্তুত
               </p>
             </div>
@@ -545,26 +545,26 @@ export const HomePage: React.FC = () => {
                 className="group flex flex-col justify-between p-6 rounded-3xl bg-card-surface border border-border-muted hover:border-brand-primary/40 shadow-warm-sm hover:shadow-warm-md transition-all duration-200"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs text-main-text/60">
-                    <span className="font-bold px-2 py-0.5 rounded-lg bg-brand-secondary/10 text-brand-secondary">
+                  <div className="flex items-center justify-between text-xs sm:text-sm text-main-text-muted font-medium">
+                    <span className="font-bold px-2.5 py-0.5 rounded-lg bg-brand-secondary/10 text-brand-secondary">
                       {recipe.difficulty_bn}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" />
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="w-4 h-4 text-main-text-muted" />
                       <span>{toBengaliNumber(recipe.prep_minutes + recipe.cook_minutes)} মিনিট</span>
                     </span>
                   </div>
 
-                  <h3 className="font-extrabold text-lg text-main-text group-hover:text-brand-primary transition-colors">
+                  <h3 className="font-extrabold text-lg sm:text-xl text-main-text group-hover:text-brand-primary transition-colors">
                     {recipe.title_bn}
                   </h3>
 
-                  <p className="text-xs sm:text-sm text-main-text/75 line-clamp-2 leading-relaxed">
+                  <p className="text-sm sm:text-base text-main-text/85 line-clamp-2 leading-relaxed">
                     {recipe.summary_bn}
                   </p>
                 </div>
 
-                <div className="pt-4 mt-2 border-t border-border-muted/50 flex items-center justify-between text-xs font-bold text-brand-primary">
+                <div className="pt-4 mt-3 border-t border-border-muted/50 flex items-center justify-between text-sm font-bold text-brand-primary">
                   <span>প্রণালী দেখুন</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -584,7 +584,7 @@ export const HomePage: React.FC = () => {
           <h4 className="font-bold text-base sm:text-lg text-amber-950">
             পরিদর্শকদের প্রতি বিশেষ বিজ্ঞপ্তি
           </h4>
-          <p className="text-xs sm:text-sm text-amber-900/85 leading-relaxed">
+          <p className="text-sm sm:text-base text-amber-950/90 leading-relaxed font-medium">
             “খাবার আসে না” কোনো আসল রেস্তোরাঁ বা ডেলিভারি কোম্পানির সাথে সম্পর্কিত নয়। এটি সম্পূর্ণ একটি হাস্যকৌতুকপূর্ণ প্যারোডি ও সিমুলেশন ওয়েব অ্যাপ্লিকেশন। এখানে কোনো আসল আর্থিক লেনদেন হয় না এবং আপনার ক্রেডিট কার্ড বা পেমেন্ট সংক্রান্ত কোনো তথ্য কখনও চাওয়া হয় না।
           </p>
         </div>

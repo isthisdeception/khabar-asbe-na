@@ -199,8 +199,8 @@ export const RecipesPage: React.FC = () => {
         {/* Filters Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-1">
           {/* Difficulty Dropdown / Buttons */}
-          <div className="space-y-1">
-            <label className="text-xs font-bold text-main-text/70 block">
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-main-text-muted block">
               কঠিনতার মাত্রা:
             </label>
             <div className="flex gap-1.5 flex-wrap">
@@ -209,10 +209,10 @@ export const RecipesPage: React.FC = () => {
                   key={opt.id}
                   type="button"
                   onClick={() => updateFilter('difficulty', opt.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                  className={`px-3.5 py-2 rounded-xl text-sm font-bold transition-all border ${
                     selectedDifficulty === opt.id
                       ? 'border-brand-secondary bg-brand-secondary text-white shadow-xs'
-                      : 'border-border-muted bg-card-surface text-main-text/80 hover:bg-page-bg'
+                      : 'border-border-muted bg-card-surface text-main-text hover:bg-page-bg'
                   }`}
                 >
                   {opt.labelBn}
@@ -222,8 +222,8 @@ export const RecipesPage: React.FC = () => {
           </div>
 
           {/* Cooking Time Filter */}
-          <div className="space-y-1 sm:col-span-2 md:col-span-2">
-            <label className="text-xs font-bold text-main-text/70 block">
+          <div className="space-y-1.5 sm:col-span-2 md:col-span-2">
+            <label className="text-sm font-bold text-main-text-muted block">
               রান্নার সময়:
             </label>
             <div className="flex gap-1.5 flex-wrap">
@@ -232,10 +232,10 @@ export const RecipesPage: React.FC = () => {
                   key={opt.id}
                   type="button"
                   onClick={() => updateFilter('time', opt.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                  className={`px-3.5 py-2 rounded-xl text-sm font-bold transition-all border ${
                     selectedTime === opt.id
                       ? 'border-amber-700 bg-amber-700 text-white shadow-xs'
-                      : 'border-border-muted bg-card-surface text-main-text/80 hover:bg-page-bg'
+                      : 'border-border-muted bg-card-surface text-main-text hover:bg-page-bg'
                   }`}
                 >
                   {opt.labelBn}
@@ -246,9 +246,9 @@ export const RecipesPage: React.FC = () => {
         </div>
 
         {/* Popular Tags Pills */}
-        <div className="pt-2 border-t border-border-muted/60 flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-bold text-main-text/60 mr-1 flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-brand-secondary" />
+        <div className="pt-2 border-t border-border-muted/60 flex flex-wrap items-center gap-2">
+          <span className="text-sm font-bold text-main-text-muted mr-1 flex items-center gap-1.5">
+            <Sparkles className="w-4 h-4 text-brand-secondary" />
             <span>জনপ্রিয় বিষয়:</span>
           </span>
           {POPULAR_TAGS.map((tag) => {
@@ -258,10 +258,10 @@ export const RecipesPage: React.FC = () => {
                 key={tag}
                 type="button"
                 onClick={() => updateFilter('tag', isTagActive ? 'all' : tag)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-3 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
                   isTagActive
                     ? 'bg-brand-primary text-white'
-                    : 'bg-page-bg text-main-text/75 hover:bg-card-surface border border-border-muted/70'
+                    : 'bg-page-bg text-main-text hover:bg-card-surface border border-border-muted'
                 }`}
               >
                 #{tag}
@@ -354,8 +354,8 @@ export const RecipesPage: React.FC = () => {
                   </div>
 
                   {/* Servings */}
-                  <div className="absolute bottom-3 left-3 flex items-center gap-1 text-white text-xs font-semibold drop-shadow">
-                    <Users className="w-3.5 h-3.5" />
+                  <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-white text-sm font-bold drop-shadow">
+                    <Users className="w-4 h-4" />
                     <span>{toBengaliNumber(recipe.servings)} জনের খাবার</span>
                   </div>
                 </div>
@@ -364,28 +364,28 @@ export const RecipesPage: React.FC = () => {
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                   <div className="space-y-2">
                     <Link to={`/recipes/${recipe.slug}`}>
-                      <h3 className="font-extrabold text-base sm:text-lg text-main-text group-hover:text-brand-secondary transition-colors line-clamp-1">
+                      <h3 className="font-extrabold text-lg sm:text-xl text-main-text group-hover:text-brand-secondary transition-colors line-clamp-1">
                         {recipe.title_bn}
                       </h3>
                     </Link>
 
-                    <p className="text-xs text-main-text/75 line-clamp-2 leading-relaxed">
+                    <p className="text-sm sm:text-base text-main-text/85 line-clamp-2 leading-relaxed">
                       {recipe.summary_bn}
                     </p>
                   </div>
 
                   {/* Meta details & Action */}
-                  <div className="pt-3 border-t border-border-muted/60 flex items-center justify-between text-xs text-main-text/65">
+                  <div className="pt-3 border-t border-border-muted/60 flex items-center justify-between text-sm text-main-text-muted">
                     <div className="flex items-center gap-2">
-                      <span className="flex items-center gap-1 font-semibold">
-                        <Timer className="w-3.5 h-3.5 text-brand-secondary" />
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        <Timer className="w-4 h-4 text-brand-secondary" />
                         <span>রান্না: {toBengaliNumber(recipe.cook_minutes)} মিনিট</span>
                       </span>
                     </div>
 
                     <Link
                       to={`/recipes/${recipe.slug}`}
-                      className="inline-flex items-center gap-1 font-bold text-brand-secondary hover:underline group-hover:translate-x-0.5 transition-transform"
+                      className="inline-flex items-center gap-1 font-bold text-brand-secondary hover:underline group-hover:translate-x-0.5 transition-transform text-sm"
                     >
                       <span>প্রণালী দেখুন</span>
                       <ArrowRight className="w-3.5 h-3.5" />

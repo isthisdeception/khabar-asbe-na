@@ -94,14 +94,14 @@ export const TermsPage: React.FC = () => {
             <ShieldAlert className="w-5 h-5 text-main-text/70" />
             <span>৬. দায়বদ্ধতার সীমাবদ্ধতা (Limitation of Liability)</span>
           </h2>
-          <p className="text-sm text-main-text/80 leading-relaxed">
+          <p className="text-base sm:text-lg text-main-text/85 leading-relaxed">
             এটি একটি উন্মুক্ত বিনোদনমূলক সিমুলেটর হওয়ায় সাইটের কৌতুক, রাইডারের কাল্পনিক সংলাপ বা ডেলিভারি বিলম্বের মজার কারণে সৃষ্ট কোনো মানসিক বিভ্রান্তির জন্য সাইট কর্তৃপক্ষ দায়ী থাকবে না। সাইটটি সুস্থ বিনোদন ও ইতিবাচক আড্ডার উদ্দেশ্যে ব্যবহার করার জন্য অনুরোধ করা হচ্ছে।
           </p>
         </div>
 
         {/* Bottom Actions */}
         <div className="pt-6 border-t border-border-muted flex flex-col sm:flex-row items-center justify-between gap-4">
-          <Link to="/privacy" className="text-xs font-bold text-brand-primary hover:underline">
+          <Link to="/privacy" className="text-sm sm:text-base font-bold text-brand-primary hover:underline">
             গোপনীয়তা নীতি পড়ুন →
           </Link>
           <Link to="/photo-credits">

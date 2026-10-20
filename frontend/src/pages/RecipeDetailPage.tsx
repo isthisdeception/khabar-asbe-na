@@ -236,11 +236,11 @@ export const RecipeDetailPage: React.FC = () => {
 
         {/* Photo Credit attribution footer mapped to PhotoCreditsPage */}
         {photoCredit && (
-          <div className="bg-card-surface/95 px-5 py-2.5 border-t border-border-muted/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-main-text/60">
+          <div className="bg-card-surface/95 px-5 py-2.5 border-t border-border-muted/60 flex flex-wrap items-center justify-between gap-2 text-xs text-main-text-muted">
             <div className="flex items-center gap-1.5">
-              <Camera className="w-3.5 h-3.5 text-main-text/40" />
+              <Camera className="w-4 h-4 text-main-text-muted" />
               <span>
-                ছবির স্বীকৃতি: <strong className="text-main-text/80">{photoCredit.photographer}</strong>
+                ছবির স্বীকৃতি: <strong className="text-main-text">{photoCredit.photographer}</strong>
               </span>
               <span>•</span>
               <span className="text-emerald-700 font-semibold">{photoCredit.license}</span>
@@ -342,7 +342,7 @@ export const RecipeDetailPage: React.FC = () => {
 
               {/* Scaler Reset Notice */}
               {isServingsModified && (
-                <div className="flex items-center justify-between text-[11px] text-amber-800 bg-amber-50 p-2 rounded-xl border border-amber-200">
+                <div className="flex items-center justify-between text-xs text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-200 font-medium">
                   <span>
                     মূল রেসিপি {toBengaliNumber(recipe.servings)} জনের থেকে পরিবর্তিত
                   </span>
@@ -351,7 +351,7 @@ export const RecipeDetailPage: React.FC = () => {
                     onClick={() => setServingsCount(recipe.servings)}
                     className="inline-flex items-center gap-1 font-bold hover:underline ml-1"
                   >
-                    <RotateCcw className="w-3 h-3" />
+                    <RotateCcw className="w-3.5 h-3.5" />
                     <span>রিসেট</span>
                   </button>
                 </div>
@@ -359,7 +359,7 @@ export const RecipeDetailPage: React.FC = () => {
             </div>
 
             {/* Checkable Scaled Ingredients List */}
-            <ul className="space-y-2.5 text-xs sm:text-sm">
+            <ul className="space-y-3 text-sm sm:text-base">
               {scaledIngredients.map((item, idx) => {
                 const isChecked = !!checkedIngredients[idx];
 
@@ -367,10 +367,10 @@ export const RecipeDetailPage: React.FC = () => {
                   <li
                     key={idx}
                     onClick={() => toggleIngredientCheck(idx)}
-                    className={`flex items-start gap-2.5 p-2 rounded-xl cursor-pointer transition-colors ${
+                    className={`flex items-start gap-3 p-2 rounded-xl cursor-pointer transition-colors ${
                       isChecked
                         ? 'bg-emerald-50/60 text-main-text/40 line-through'
-                        : 'hover:bg-page-bg/80 text-main-text/90'
+                        : 'hover:bg-page-bg/80 text-main-text/95'
                     }`}
                   >
                     <button
@@ -379,9 +379,9 @@ export const RecipeDetailPage: React.FC = () => {
                       aria-label="উপাদান নির্বাচন"
                     >
                       {isChecked ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                        <CheckCircle2 className="w-4.5 h-4.5 text-emerald-600" />
                       ) : (
-                        <Circle className="w-4 h-4 text-border-muted hover:text-brand-secondary" />
+                        <Circle className="w-4.5 h-4.5 text-border-muted hover:text-brand-secondary" />
                       )}
                     </button>
                     <span className="leading-snug">{item}</span>
@@ -390,7 +390,7 @@ export const RecipeDetailPage: React.FC = () => {
               })}
             </ul>
 
-            <div className="pt-2 text-[11px] text-main-text/50 text-center italic border-t border-border-muted/50">
+            <div className="pt-2 text-xs text-main-text-muted text-center italic border-t border-border-muted/50">
               💡 কোনো উপাদানে ক্লিক করে কিচেনে রান্নার সময় টিক দিয়ে রাখতে পারেন।
             </div>
           </Card>
@@ -524,7 +524,7 @@ export const RecipeDetailPage: React.FC = () => {
                     <h4 className="font-extrabold text-sm text-main-text line-clamp-1 group-hover:text-brand-secondary transition-colors">
                       {rel.title_bn}
                     </h4>
-                    <div className="flex items-center justify-between text-[11px] text-main-text/60">
+                    <div className="flex items-center justify-between text-xs text-main-text-muted">
                       <span>{rel.difficulty_bn}</span>
                       <span>{toBengaliNumber(rel.cook_minutes)} মিনিট</span>
                     </div>

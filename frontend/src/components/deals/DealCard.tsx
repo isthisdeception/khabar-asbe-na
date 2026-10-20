@@ -90,7 +90,7 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onExpire }) => {
         <h3 className="font-extrabold text-lg sm:text-xl text-main-text leading-snug">
           {deal.title_bn}
         </h3>
-        <p className="text-xs sm:text-sm text-main-text/75 line-clamp-2">
+        <p className="text-sm sm:text-base text-main-text/85 line-clamp-2 leading-relaxed">
           {deal.caption_bn || `${deal.food_name_bn}-এর ওপর সীমিত সময়ের কাল্পনিক মহা ধামাকা ডিল!`}
         </p>
       </div>
@@ -102,7 +102,7 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onExpire }) => {
             <span className="text-xl sm:text-2xl font-black text-brand-primary">
               {formatPrice(deal.discounted_price_bdt)}
             </span>
-            <span className="text-xs sm:text-sm line-through text-main-text/50 font-medium">
+            <span className="text-sm sm:text-base line-through text-main-text-muted font-medium">
               {formatPrice(deal.original_price_bdt)}
             </span>
           </div>
@@ -110,7 +110,7 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onExpire }) => {
           <button
             type="button"
             onClick={handleQuickAdd}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm shadow-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-sm shadow-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${
               justAdded
                 ? 'bg-emerald-600 text-white'
                 : 'bg-brand-primary text-white hover:bg-brand-primary-hover active:bg-brand-primary-hover'
@@ -130,7 +130,7 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onExpire }) => {
           </button>
         </div>
 
-        <p className="text-[11px] text-amber-800/80 font-medium italic">
+        <p className="text-xs text-amber-900 font-medium italic">
           * দাম ও ছাড় শুধুই মজার জন্য, কোনো আসল পেমেন্ট নেই।
         </p>
       </div>

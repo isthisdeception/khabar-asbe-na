@@ -356,7 +356,7 @@ export const CheckoutPage: React.FC = () => {
                   fieldErrors.phone ? 'border-red-400 bg-red-50/30' : 'border-border-muted'
                 }`}
               />
-              <span className="text-[11px] text-main-text/50 block">
+              <span className="text-xs text-main-text-muted block">
                 * বাংলাদেশি ১১ ডিজিটের নম্বর দিন। কোনো স্প্যাম বা রিয়েল কল করা হবে না।
               </span>
               {fieldErrors.phone && (
@@ -429,7 +429,7 @@ export const CheckoutPage: React.FC = () => {
                   fieldErrors.area ? 'border-red-400 bg-red-50/30' : 'border-border-muted'
                 }`}
               />
-              <span className="text-[11px] text-main-text/50 block">
+              <span className="text-xs text-main-text-muted block">
                 * পূর্ণ ঠিকানা বা বাসার নম্বর দেওয়ার প্রয়োজন নেই; এলাকা বা থানার নামই যথেষ্ট।
               </span>
               {fieldErrors.area && (
@@ -550,10 +550,10 @@ export const CheckoutPage: React.FC = () => {
                     className="flex justify-between items-start gap-3 text-xs sm:text-sm py-2 border-b border-border-muted/40 last:border-none"
                   >
                     <div className="flex-1 min-w-0">
-                      <div className="font-bold text-main-text truncate">
+                      <div className="font-bold text-main-text truncate text-sm sm:text-base">
                         {item.nameBn}
                       </div>
-                      <div className="text-[11px] text-main-text/60">
+                      <div className="text-xs text-main-text-muted font-medium">
                         {formatPrice(unitPrice)} × {toBengaliNumber(item.quantity)}
                       </div>
                       {item.selectedOptions.length > 0 && (
@@ -561,7 +561,7 @@ export const CheckoutPage: React.FC = () => {
                           {item.selectedOptions.map((opt, i) => (
                             <span
                               key={i}
-                              className="text-[10px] bg-page-bg px-1.5 py-0.5 rounded border border-border-muted text-main-text/70"
+                              className="text-xs bg-page-bg px-2 py-0.5 rounded border border-border-muted text-main-text-muted"
                             >
                               {formatOptionLabel(opt)}
                             </span>
@@ -570,7 +570,7 @@ export const CheckoutPage: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="font-extrabold text-main-text shrink-0">
+                    <div className="font-extrabold text-main-text shrink-0 text-sm sm:text-base">
                       {formatPrice(lineTotal)}
                     </div>
                   </div>
@@ -579,19 +579,19 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {/* Price Calculations */}
-            <div className="pt-3 border-t border-border-muted/60 space-y-2 text-xs sm:text-sm">
-              <div className="flex justify-between text-main-text/70">
+            <div className="pt-3 border-t border-border-muted/60 space-y-2 text-sm sm:text-base">
+              <div className="flex justify-between text-main-text-muted">
                 <span>খাবারের মোট মূল্য:</span>
                 <span className="font-bold text-main-text">{formatPrice(subtotalBdt)}</span>
               </div>
-              <div className="flex justify-between text-main-text/70">
+              <div className="flex justify-between text-main-text-muted">
                 <span>কাল্পনিক ডেলিভারি চার্জ:</span>
                 <span className="font-bold text-emerald-600">
                   {formatPrice(deliveryFeeBdt)} (ফ্রি)
                 </span>
               </div>
               <div className="pt-2 border-t border-border-muted flex justify-between items-baseline">
-                <span className="font-bold text-main-text text-base">সর্বমোট কাল্পনিক বিল:</span>
+                <span className="font-bold text-main-text text-base sm:text-lg">সর্বমোট কাল্পনিক বিল:</span>
                 <span className="font-black text-2xl text-brand-primary">
                   {formatPrice(finalTotalBdt)}
                 </span>
@@ -599,7 +599,7 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {/* Small reassurance */}
-            <p className="text-[11px] text-center text-main-text/60 pt-1">
+            <p className="text-xs text-center text-main-text-muted pt-1">
               পরবর্তী ধাপে আপনি রাইডারের ট্র্যাকিং ম্যাপ ও কৌতুকপূর্ণ আপডেট দেখতে পাবেন।
             </p>
           </div>

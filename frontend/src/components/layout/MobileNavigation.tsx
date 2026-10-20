@@ -82,9 +82,9 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
                 to={item.to}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-base transition-colors ${
+                  `flex items-center gap-3.5 px-4.5 py-3.5 rounded-2xl font-bold text-lg transition-colors ${
                     isActive
-                      ? 'bg-brand-primary text-white font-semibold'
+                      ? 'bg-brand-primary text-white shadow-warm-xs'
                       : 'text-main-text hover:bg-page-bg active:bg-page-bg'
                   }`
                 }
@@ -101,13 +101,13 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
                 onClose();
                 openCart();
               }}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-brand-primary/10 text-brand-primary hover:bg-brand-primary/20 font-bold transition-colors"
+              className="w-full flex items-center justify-between px-4.5 py-3.5 rounded-2xl bg-brand-primary/10 text-brand-primary hover:bg-brand-primary/20 font-bold text-base transition-colors"
             >
               <div className="flex items-center gap-3">
                 <ShoppingBag className="w-5 h-5" />
                 <span>আমার কার্ট দেখুন</span>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-brand-primary text-white text-xs">
+              <span className="px-2.5 py-0.5 rounded-full bg-brand-primary text-white text-xs font-bold">
                 {toBengaliNumber(totalCount)}টি খাবার
               </span>
             </button>

@@ -115,19 +115,19 @@ export const OrdersPage: React.FC = () => {
                 <h3 className="font-extrabold text-base sm:text-lg text-main-text">
                   খাদ্যরসিক স্ট্রিক: {toBengaliNumber(streakData.currentStreak)} দিন
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
                   সক্রিয়
                 </span>
               </div>
-              <p className="text-xs text-main-text/70 mt-0.5">
+              <p className="text-sm text-main-text/80 mt-0.5">
                 মোট কাল্পনিক অর্ডার সম্পন্ন: <strong>{toBengaliNumber(streakData.totalOrdersCount)}টি</strong>
               </p>
             </div>
           </div>
 
           <div className="text-right">
-            <span className="text-xs text-main-text/60 block font-semibold">আনলককৃত ব্যাজ</span>
-            <span className="text-lg font-black text-brand-primary">
+            <span className="text-xs text-main-text-muted block font-semibold">আনলককৃত ব্যাজ</span>
+            <span className="text-xl font-black text-brand-primary">
               {toBengaliNumber(unlockedCount)} / {toBengaliNumber(badges.length)}
             </span>
           </div>
@@ -136,11 +136,11 @@ export const OrdersPage: React.FC = () => {
         {/* Badges Showcase Grid */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-main-text/80 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-xs font-bold text-main-text-muted uppercase tracking-wider flex items-center gap-1.5">
               <Award className="w-4 h-4 text-brand-secondary" />
               <span>অর্জন ও পদকসমূহ (Badges)</span>
             </span>
-            <span className="text-[11px] text-main-text/60 italic">
+            <span className="text-xs text-main-text-muted italic">
               ব্রাউজার মেমোরিতে স্বয়ংক্রিয়ভাবে সংরক্ষিত
             </span>
           </div>
@@ -170,16 +170,16 @@ export const OrdersPage: React.FC = () => {
 
                   <div className="flex-1 min-w-0 space-y-0.5">
                     <div className="flex items-center justify-between gap-1">
-                      <h4 className="font-extrabold text-xs text-main-text truncate">
+                      <h4 className="font-extrabold text-sm text-main-text truncate">
                         {badge.titleBn}
                       </h4>
                       {isUnlocked ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                       ) : (
-                        <Lock className="w-3 h-3 text-main-text/40 shrink-0" />
+                        <Lock className="w-3.5 h-3.5 text-main-text-muted shrink-0" />
                       )}
                     </div>
-                    <p className="text-[11px] text-main-text/65 leading-tight line-clamp-2">
+                    <p className="text-xs text-main-text-muted leading-relaxed line-clamp-2">
                       {badge.descriptionBn}
                     </p>
                   </div>
@@ -248,20 +248,20 @@ export const OrdersPage: React.FC = () => {
                       <Badge variant="neutral" size="sm">
                         {toBengaliNumber(order.itemsCount)}টি পদ
                       </Badge>
-                      <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold">
+                      <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
                         {order.statusDisplayBn || 'অর্ডার নিশ্চিত'}
                       </span>
                     </div>
 
                     {/* Non-sensitive Items Summary */}
                     {order.itemsSummary && (
-                      <p className="text-xs sm:text-sm text-main-text/80 font-medium leading-snug">
+                      <p className="text-sm sm:text-base text-main-text/85 font-medium leading-relaxed">
                         {order.itemsSummary}
                       </p>
                     )}
 
                     {/* Order Date */}
-                    <div className="flex items-center gap-2 text-xs text-main-text/60">
+                    <div className="flex items-center gap-2 text-xs sm:text-sm text-main-text-muted">
                       <Clock className="w-3.5 h-3.5 text-main-text/40" />
                       <span>{dateStr}</span>
                     </div>
@@ -270,7 +270,7 @@ export const OrdersPage: React.FC = () => {
                   {/* Pricing & Tracker Link */}
                   <div className="flex items-center justify-between sm:justify-end gap-5 pt-3 sm:pt-0 border-t sm:border-t-0 border-border-muted/60">
                     <div className="text-left sm:text-right">
-                      <span className="text-[11px] text-main-text/50 block font-semibold">
+                      <span className="text-xs text-main-text-muted block font-semibold">
                         কাল্পনিক বিল
                       </span>
                       <span className="text-lg sm:text-xl font-black text-brand-primary">

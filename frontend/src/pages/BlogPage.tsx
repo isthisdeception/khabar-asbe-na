@@ -148,32 +148,32 @@ export const BlogPage: React.FC = () => {
                   </div>
                 )}
 
-                <div className="flex items-center justify-between text-xs text-main-text/60 pt-1">
+                <div className="flex items-center justify-between text-sm text-main-text-muted pt-1">
                   <span>{formatBengaliDate(article.published_at)}</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <Clock className="w-3.5 h-3.5" />
                     {toBengaliNumber(article.reading_minutes)} মিনিট পাঠ
                   </span>
                 </div>
 
                 <Link to={`/blog/${article.slug}`}>
-                  <h3 className="font-bold text-lg text-main-text hover:text-brand-primary transition-colors leading-snug">
+                  <h3 className="font-extrabold text-xl text-main-text hover:text-brand-primary transition-colors leading-snug">
                     {article.title_bn}
                   </h3>
                 </Link>
 
-                <p className="text-xs text-main-text/70 line-clamp-3 leading-relaxed">
+                <p className="text-sm sm:text-base text-main-text/85 line-clamp-3 leading-relaxed">
                   {article.summary_bn}
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-border-muted">
+              <div className="pt-3 border-t border-border-muted/70">
                 <Link
                   to={`/blog/${article.slug}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary hover:text-brand-primary-hover transition-colors"
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-primary hover:text-brand-primary-hover transition-colors"
                 >
                   <span>পুরো লেখা পড়ুন</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </Card>

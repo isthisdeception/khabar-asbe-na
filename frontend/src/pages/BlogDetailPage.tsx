@@ -102,10 +102,10 @@ export const BlogDetailPage: React.FC = () => {
         </Link>
         <button
           onClick={handleShare}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-main-text/60 hover:text-brand-primary transition-colors bg-card-surface border border-border-muted px-3 py-1.5 rounded-lg"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-main-text/80 hover:text-brand-primary transition-colors bg-card-surface border border-border-muted px-3.5 py-1.5 rounded-xl shadow-2xs"
           title="লিংক কপি করুন"
         >
-          <Share2 className="w-3.5 h-3.5" />
+          <Share2 className="w-4 h-4" />
           <span>শেয়ার করুন</span>
         </button>
       </div>
@@ -115,17 +115,17 @@ export const BlogDetailPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <Badge variant="primary">খাদ্য সংস্কৃতি ও গল্প</Badge>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-main-text leading-tight">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-main-text leading-tight">
           {article.title_bn}
         </h1>
 
-        <div className="flex items-center gap-4 text-xs text-main-text/60 border-y border-border-muted py-3">
+        <div className="flex items-center gap-4 text-sm sm:text-base text-main-text-muted font-medium border-y border-border-muted py-3.5">
           <span className="flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-main-text/50" />
+            <Calendar className="w-4 h-4 text-main-text-muted" />
             {formatBengaliDate(article.published_at)}
           </span>
           <span className="flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-main-text/50" />
+            <Clock className="w-4 h-4 text-main-text-muted" />
             {toBengaliNumber(article.reading_minutes)} মিনিট পাঠ
           </span>
         </div>
@@ -133,7 +133,7 @@ export const BlogDetailPage: React.FC = () => {
 
       {/* Cover Image */}
       {article.cover_image && (
-        <div className="w-full h-64 sm:h-80 rounded-2xl overflow-hidden border border-border-muted shadow-xs bg-page-bg">
+        <div className="w-full h-64 sm:h-80 md:h-96 rounded-3xl overflow-hidden border border-border-muted shadow-warm-xs bg-page-bg">
           <img
             src={article.cover_image}
             alt={article.cover_alt_bn || article.title_bn}
@@ -145,20 +145,20 @@ export const BlogDetailPage: React.FC = () => {
       )}
 
       {/* Article Body */}
-      <Card className="p-6 md:p-10 space-y-6 text-base text-main-text/85 leading-relaxed">
+      <Card className="p-6 md:p-10 space-y-6 text-base sm:text-lg text-main-text/85 leading-relaxed">
         {/* Highlighted Summary */}
-        <div className="p-4 sm:p-5 bg-page-bg/70 rounded-xl border-l-4 border-brand-primary text-main-text font-medium text-base sm:text-lg leading-relaxed">
+        <div className="p-5 sm:p-6 bg-page-bg/70 rounded-2xl border-l-4 border-brand-primary text-main-text font-medium text-lg sm:text-xl leading-relaxed">
           {article.summary_bn}
         </div>
 
         {/* Paragraphs */}
-        <div className="space-y-4 text-main-text/85 leading-relaxed pt-2">
+        <div className="space-y-5 text-main-text/85 leading-relaxed pt-2">
           {paragraphs.map((p, idx) => {
             // Check if paragraph is a heading or quote
             if (p.startsWith('# ') || p.startsWith('## ') || p.startsWith('### ')) {
               const cleanHeading = p.replace(/^#+\s*/, '');
               return (
-                <h2 key={idx} className="text-xl font-bold text-main-text pt-4 pb-1">
+                <h2 key={idx} className="text-2xl sm:text-3xl font-bold text-main-text pt-4 pb-1">
                   {cleanHeading}
                 </h2>
               );
@@ -166,7 +166,7 @@ export const BlogDetailPage: React.FC = () => {
             if (p.startsWith('> ') || p.startsWith('“') && p.endsWith('”') && p.length < 120) {
               const cleanQuote = p.replace(/^>\s*/, '');
               return (
-                <div key={idx} className="p-4 bg-brand-primary-light/30 rounded-xl border border-brand-primary/20 text-sm sm:text-base text-main-text italic font-medium">
+                <div key={idx} className="p-5 bg-brand-primary-light/30 rounded-2xl border border-brand-primary/20 text-base sm:text-lg text-main-text italic font-medium leading-relaxed">
                   {cleanQuote}
                 </div>
               );
@@ -181,12 +181,12 @@ export const BlogDetailPage: React.FC = () => {
 
         {/* Footer suggestion */}
         <div className="pt-6 border-t border-border-muted flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs text-main-text/65">
-            <UtensilsCrossed className="w-4 h-4 text-brand-primary" />
+          <div className="flex items-center gap-2 text-sm sm:text-base text-main-text-muted font-medium">
+            <UtensilsCrossed className="w-5 h-5 text-brand-primary" />
             <span>ক্ষুধা লেগেছে? ঘরে বসেই মজার কিছু রাঁধুন!</span>
           </div>
           <Link to="/recipes">
-            <Button variant="secondary" size="sm">
+            <Button variant="secondary" size="md">
               রেসিপি দেখুন
             </Button>
           </Link>

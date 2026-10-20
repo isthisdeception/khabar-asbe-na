@@ -201,19 +201,19 @@ export const FoodMenuPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-center">
           {/* Search Field */}
           <div className="md:col-span-8 relative">
-            <Search className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-main-text/40" />
+            <Search className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-main-text-muted" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="খাবারের নাম বা ট্যাগ দিয়ে খুঁজুন (যেমন: কাচ্চি, ফুচকা, চা)..."
-              className="w-full pl-10 pr-10 py-3 rounded-2xl bg-page-bg border border-border-muted text-sm text-main-text placeholder:text-main-text/40 focus:outline-none focus:ring-2 focus:ring-brand-primary"
+              className="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-page-bg border border-border-muted text-base text-main-text placeholder:text-main-text-muted focus:outline-none focus:ring-2 focus:ring-brand-primary"
             />
             {searchInput && (
               <button
                 type="button"
                 onClick={() => setSearchInput('')}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-main-text/40 hover:text-main-text p-1"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-main-text-muted hover:text-main-text p-1"
                 aria-label="অনুসন্ধান মুছুন"
               >
                 <X className="w-4 h-4" />
@@ -224,11 +224,11 @@ export const FoodMenuPage: React.FC = () => {
           {/* Sort Dropdown */}
           <div className="md:col-span-4 relative">
             <div className="relative">
-              <ArrowUpDown className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-main-text/40 pointer-events-none" />
+              <ArrowUpDown className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-main-text-muted pointer-events-none" />
               <select
                 value={sortOption}
                 onChange={(e) => updateParams({ ordering: e.target.value })}
-                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-page-bg border border-border-muted text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary appearance-none cursor-pointer"
+                className="w-full pl-10 pr-4 py-3.5 rounded-2xl bg-page-bg border border-border-muted text-base font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary appearance-none cursor-pointer"
                 aria-label="খাবার বাছাইয়ের ক্রম"
               >
                 <option value="popular">জনপ্রিয় খাবার আগে</option>

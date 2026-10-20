@@ -193,7 +193,7 @@ export const CartDrawer: React.FC = () => {
                         {item.selectedOptions.map((opt, i) => (
                           <span
                             key={i}
-                            className="text-[11px] font-semibold bg-card-surface px-2 py-0.5 rounded-lg border border-border-muted text-main-text/75"
+                            className="text-xs font-semibold bg-card-surface px-2.5 py-0.5 rounded-lg border border-border-muted text-main-text-muted"
                           >
                             {formatOptionLabel(opt)}
                           </span>
@@ -287,7 +287,7 @@ export const CartDrawer: React.FC = () => {
               </div>
 
               {/* Fictional Disclaimer */}
-              <div className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-900/80 leading-snug">
+              <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-xs text-amber-950 leading-relaxed">
                 <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                 <span>
                   <strong>সিমুলেটর নোট:</strong> এটি কাল্পনিক অর্ডার। কোনো টাকা চার্জ হবে না এবং কোনো খাবার পাঠানো হবে না।

@@ -76,7 +76,7 @@ export const HomeFAQ: React.FC = () => {
                 className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-bold text-main-text hover:text-brand-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                 aria-expanded={isOpen}
               >
-                <span className="text-sm sm:text-base pr-4">{faq.question}</span>
+                <span className="text-base sm:text-lg pr-4 font-bold">{faq.question}</span>
                 <ChevronDown
                   className={`w-5 h-5 text-main-text/50 shrink-0 transition-transform duration-200 ${
                     isOpen ? 'rotate-180 text-brand-primary' : ''
@@ -85,7 +85,7 @@ export const HomeFAQ: React.FC = () => {
               </button>
 
               {isOpen && (
-                <div className="px-4 sm:px-5 pb-5 text-sm text-main-text/80 leading-relaxed border-t border-border-muted/50 pt-3 bg-page-bg/40">
+                <div className="px-5 sm:px-6 pb-5 text-sm sm:text-base text-main-text/85 leading-relaxed border-t border-border-muted/50 pt-3.5 bg-page-bg/40">
                   {faq.answer}
                 </div>
               )}

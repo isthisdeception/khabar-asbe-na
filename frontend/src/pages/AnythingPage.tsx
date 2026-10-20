@@ -234,10 +234,10 @@ export const AnythingPage: React.FC = () => {
             </div>
 
             <div className="absolute bottom-4 left-4 right-4 text-white space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+              <span className="text-sm font-bold uppercase tracking-wider text-amber-300">
                 পছন্দক্রম র‍্যাঙ্ক: #{toBengaliNumber(rerollCount + 1)}
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black drop-shadow-md">
+              <h2 className="text-2xl sm:text-4xl font-black drop-shadow-md">
                 {currentRecommendation.name_bn}
               </h2>
             </div>
@@ -246,11 +246,11 @@ export const AnythingPage: React.FC = () => {
           <div className="p-6 sm:p-8 space-y-6">
             {/* Price & Summary */}
             <div className="flex flex-wrap items-baseline justify-between gap-3 pb-4 border-b border-border-muted/60">
-              <p className="text-sm sm:text-base text-main-text/80 leading-relaxed max-w-lg">
+              <p className="text-base sm:text-lg text-main-text/90 leading-relaxed max-w-lg">
                 {currentRecommendation.short_description_bn}
               </p>
               <div className="text-right">
-                <span className="text-xs text-main-text/60 block font-semibold">কাল্পনিক মূল্য</span>
+                <span className="text-sm text-main-text-muted block font-semibold">কাল্পনিক মূল্য</span>
                 <span className="text-2xl sm:text-3xl font-black text-brand-primary">
                   {formatPrice(currentRecommendation.price_bdt)}
                 </span>
@@ -259,11 +259,11 @@ export const AnythingPage: React.FC = () => {
 
             {/* Chef Reasoning Note */}
             <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/80 border border-amber-200 text-main-text space-y-1.5 shadow-xs">
-              <div className="flex items-center gap-2 text-amber-900 font-extrabold text-sm sm:text-base">
+              <div className="flex items-center gap-2 text-amber-900 font-extrabold text-base">
                 <span>👨‍🍳</span>
                 <span>কাল্পনিক প্রধান শেফের মন্তব্য:</span>
               </div>
-              <p className="text-xs sm:text-sm text-amber-950/85 leading-relaxed italic">
+              <p className="text-sm sm:text-base text-amber-950 leading-relaxed italic">
                 “{chefReason}”
               </p>
             </div>

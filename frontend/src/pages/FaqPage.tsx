@@ -194,11 +194,11 @@ export const FaqPage: React.FC = () => {
                 onClick={() => toggleAccordion(faq.id)}
                 className="w-full p-5 text-left flex items-center justify-between gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
               >
-                <div className="space-y-1 pr-2">
-                  <span className="text-[11px] font-semibold text-brand-primary uppercase tracking-wider block">
+                <div className="space-y-1.5 pr-2">
+                  <span className="text-xs font-bold text-brand-primary uppercase tracking-wider block">
                     {faq.category}
                   </span>
-                  <h3 className="text-base sm:text-lg font-bold text-main-text leading-snug">
+                  <h3 className="text-lg sm:text-xl font-bold text-main-text leading-snug">
                     {faq.question}
                   </h3>
                 </div>

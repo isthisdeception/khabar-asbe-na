@@ -31,22 +31,22 @@ export const CartBar: React.FC = () => {
         <div className="flex items-center gap-3">
           <div className="relative">
             <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            <span className="absolute -top-1.5 -right-2 px-1.5 py-0.5 rounded-full bg-brand-accent text-[#8C6D1F] text-[10px] font-black leading-none border border-white/40">
+            <span className="absolute -top-2 -right-2.5 min-w-5 h-5 px-1 rounded-full bg-brand-accent text-[#6A4E0B] text-xs font-black flex items-center justify-center leading-none border border-white shadow-sm">
               {toBengaliNumber(totalCount)}
             </span>
           </div>
 
           <div className="text-left">
-            <div className="text-xs text-white/80 font-medium leading-none">
+            <div className="text-xs sm:text-sm text-white/90 font-medium leading-none">
               {toBengaliNumber(totalCount)}টি খাবার নির্বাচিত
             </div>
-            <div className="text-base font-extrabold text-white mt-0.5 leading-tight">
+            <div className="text-base sm:text-lg font-extrabold text-white mt-1 leading-tight">
               {formatPrice(finalTotalBdt)}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1 text-xs sm:text-sm font-extrabold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-xl transition-colors">
+        <div className="flex items-center gap-1.5 text-sm sm:text-base font-bold bg-white/20 hover:bg-white/30 px-3.5 py-1.5 rounded-xl transition-colors">
           <span>কার্ট দেখুন</span>
           <ArrowRight className="w-4 h-4" />
         </div>

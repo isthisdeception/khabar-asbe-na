@@ -146,6 +146,7 @@ export interface CreateOrderResponse {
     quantity: number;
     unit_price_bdt: number;
     line_total_bdt: number;
+    image_url?: string;
   }>;
   track_url: string;
   is_simulator: boolean;
@@ -175,6 +176,7 @@ export interface OrderStatusItem {
   unit_price_bdt: number;
   line_total_bdt: number;
   selected_options: Array<Record<string, unknown>>;
+  image_url?: string;
 }
 
 export interface OrderStatusResponse {

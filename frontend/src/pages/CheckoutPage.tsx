@@ -168,8 +168,15 @@ export const CheckoutPage: React.FC = () => {
         'অর্ডার সফলভাবে সম্পন্ন হয়েছে!'
       );
 
-      // Navigate to tracking page
-      navigate(`/track/${res.public_order_code}`);
+      // Save customer details for viral poster personalization
+      try {
+        sessionStorage.setItem('last_customer_name', customerName.trim());
+        if (district) sessionStorage.setItem('last_customer_district', district.trim());
+        if (area) sessionStorage.setItem('last_customer_area', area.trim());
+      } catch {}
+
+      // Navigate to tracking page with poster celebration state
+      navigate(`/track/${res.public_order_code}`, { state: { justOrdered: true } });
     } catch (err) {
       if (err instanceof ApiError && err.data && typeof err.data === 'object') {
         const details = (err.data as Record<string, unknown>).details;

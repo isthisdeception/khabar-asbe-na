@@ -259,8 +259,9 @@ class SimulatedOrderCreateResponseSerializer(serializers.ModelSerializer):
                 'quantity': item.quantity,
                 'unit_price_bdt': item.unit_price_snapshot_bdt,
                 'line_total_bdt': item.line_total_bdt,
+                'image_url': item.food.image_url if item.food and item.food.image_url else '',
             }
-            for item in obj.items.all()
+            for item in obj.items.select_related('food').all()
         ]
 
     def get_track_url(self, obj):
@@ -304,8 +305,9 @@ class SimulatedOrderStatusSerializer(serializers.ModelSerializer):
                 'unit_price_bdt': item.unit_price_snapshot_bdt,
                 'line_total_bdt': item.line_total_bdt,
                 'selected_options': item.selected_options_snapshot,
+                'image_url': item.food.image_url if item.food and item.food.image_url else '',
             }
-            for item in obj.items.all()
+            for item in obj.items.select_related('food').all()
         ]
 
     def get_timeline(self, obj):

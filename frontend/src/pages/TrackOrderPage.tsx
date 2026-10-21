@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import {
   Clock,
   CheckCircle2,
@@ -12,6 +12,7 @@ import {
   Check,
   FastForward,
   RotateCcw,
+  Sparkles,
 } from 'lucide-react';
 
 import { api, ApiError } from '../api/client';
@@ -24,6 +25,7 @@ import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
 import { ErrorState } from '../components/ui/ErrorState';
 import { RiderMapIllustration } from '../components/tracking/RiderMapIllustration';
 import { RiderCallModal } from '../components/tracking/RiderCallModal';
+import { OrderShareSection } from '../components/share/OrderShareSection';
 
 const TRACKING_STEPS = [
   {
@@ -70,6 +72,8 @@ const TRACKING_STEPS = [
 
 export const TrackOrderPage: React.FC = () => {
   const { orderCode } = useParams<{ orderCode: string }>();
+  const location = useLocation();
+  const justOrdered = (location.state as { justOrdered?: boolean } | null)?.justOrdered;
 
   const [orderStatus, setOrderStatus] = useState<OrderStatusResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -207,25 +211,50 @@ export const TrackOrderPage: React.FC = () => {
           কোথায় আপনার খাবার?
         </h1>
 
-        {/* Public Order Code Badge with Copy */}
-        <div className="inline-flex items-center gap-2 bg-card-surface border border-border-muted px-4 py-2 rounded-2xl shadow-xs">
-          <span className="text-xs text-main-text/60 font-semibold">অর্ডার কোড:</span>
-          <span className="font-mono font-extrabold text-sm sm:text-base text-brand-primary">
-            {orderStatus.public_order_code}
-          </span>
-          <button
-            type="button"
-            onClick={handleCopyCode}
-            className="p-1 text-main-text/50 hover:text-brand-primary transition-colors focus-visible:outline-none"
-            title="কোড কপি করুন"
-            aria-label="অর্ডার কোড কপি করুন"
+        {/* Just Ordered Celebration Notice */}
+        {justOrdered && (
+          <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-900 rounded-2xl p-4 text-sm font-bold flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-emerald-600 shrink-0" />
+              <span>আপনার কাল্পনিক অর্ডার সম্পন্ন হয়েছে! বন্ধুদের সাথে শেয়ার করতে নিচের পোস্টারটি দেখুন।</span>
+            </div>
+            <a
+              href="#order-share-poster"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-2xs shrink-0"
+            >
+              <span>পোস্টার ডাউনলোড ও শেয়ার ↓</span>
+            </a>
+          </div>
+        )}
+
+        {/* Public Order Code Badge with Copy & Share CTA */}
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="inline-flex items-center gap-2 bg-card-surface border border-border-muted px-4 py-2 rounded-2xl shadow-xs">
+            <span className="text-xs text-main-text/60 font-semibold">অর্ডার কোড:</span>
+            <span className="font-mono font-extrabold text-sm sm:text-base text-brand-primary">
+              {orderStatus.public_order_code}
+            </span>
+            <button
+              type="button"
+              onClick={handleCopyCode}
+              className="p-1 text-main-text/50 hover:text-brand-primary transition-colors focus-visible:outline-none"
+              title="কোড কপি করুন"
+              aria-label="অর্ডার কোড কপি করুন"
+            >
+              {hasCopiedCode ? (
+                <Check className="w-4 h-4 text-emerald-600" />
+              ) : (
+                <Copy className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+
+          <a
+            href="#order-share-poster"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-950 border border-amber-300 text-xs font-black transition-all active:scale-95 shadow-2xs"
           >
-            {hasCopiedCode ? (
-              <Check className="w-4 h-4 text-emerald-600" />
-            ) : (
-              <Copy className="w-4 h-4" />
-            )}
-          </button>
+            <span>🖼️ অর্ডার পোস্টার (১০৮০×১৩৫০ PNG)</span>
+          </a>
         </div>
       </div>
 
@@ -419,7 +448,17 @@ export const TrackOrderPage: React.FC = () => {
         </Card>
       )}
 
-      {/* 6. Order Snapshot Summary Card (No Customer PII) */}
+      {/* 6. Shareable Social Media Order Poster (1080x1350 PNG) */}
+      <section id="order-share-poster" className="scroll-mt-20">
+        <OrderShareSection
+          orderCode={orderStatus.public_order_code}
+          items={orderStatus.items}
+          totalBdt={orderStatus.display_total_bdt}
+          riderJoke={currentJokeDialogue}
+        />
+      </section>
+
+      {/* 7. Order Snapshot Summary Card (No Customer PII) */}
       <div className="rounded-3xl bg-card-surface border border-border-muted p-6 sm:p-7 shadow-warm-sm space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-border-muted/60">
           <h3 className="font-extrabold text-base text-main-text">

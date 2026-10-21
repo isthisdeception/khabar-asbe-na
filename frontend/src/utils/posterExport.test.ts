@@ -1,0 +1,81 @@
+import { describe, it, expect } from 'vitest';
+import {
+  getPosterJoke,
+  formatShortOrderCode,
+  generatePosterCaption,
+  POSTER_JOKES,
+} from './posterExport';
+
+describe('posterExport utilities', () => {
+  describe('getPosterJoke', () => {
+    it('returns a valid joke from the predefined jokes list', () => {
+      const joke = getPosterJoke('KB-87AD-1179-E8D2');
+      expect(POSTER_JOKES).toContain(joke);
+    });
+
+    it('is deterministic: returns the exact same joke for the same order code', () => {
+      const joke1 = getPosterJoke('KB-87AD-1179-E8D2');
+      const joke2 = getPosterJoke('KB-87AD-1179-E8D2');
+      expect(joke1).toBe(joke2);
+    });
+
+    it('handles empty code gracefully without crashing', () => {
+      const joke = getPosterJoke('');
+      expect(POSTER_JOKES).toContain(joke);
+    });
+  });
+
+  describe('formatShortOrderCode', () => {
+    it('extracts the first two segments from standard order code', () => {
+      expect(formatShortOrderCode('KB-87AD-1179-E8D2')).toBe('KB-87AD');
+      expect(formatShortOrderCode('KB-FA21-9988')).toBe('KB-FA21');
+    });
+
+    it('falls back to default for empty string', () => {
+      expect(formatShortOrderCode('')).toBe('KB-0000');
+    });
+
+    it('slices first 8 characters if no dashes present', () => {
+      expect(formatShortOrderCode('ABCDEF123456')).toBe('ABCDEF12');
+    });
+  });
+
+  describe('generatePosterCaption', () => {
+    it('generates a funny Bengali caption with item, joke, code, and hashtags', () => {
+      const caption = generatePosterCaption(
+        'কাচ্চি বিরিয়ানি',
+        'রাইডার বলছে: ভাই, আর ৫ মিনিট!',
+        'KB-87AD-1179-E8D2'
+      );
+
+      expect(caption).toContain('কাচ্চি বিরিয়ানি অর্ডার করেছেন');
+      expect(caption).toContain('রাইডার বলছে: ভাই, আর ৫ মিনিট!');
+      expect(caption).toContain('অর্ডার #KB-87AD');
+      expect(caption).toContain('অর্ডার আপনার, হতাশা আমাদের!');
+      expect(caption).toContain('khabarasbena.com');
+      expect(caption).toContain('#খাবারআসবেনা');
+    });
+
+    it('personalizes caption when customerName and foodieTitle are provided', () => {
+      const caption = generatePosterCaption(
+        'চিকেন চাপ',
+        'রাইডার ভুল গলিতে ঢুকে পড়েছে!',
+        'KB-87AD-1179-E8D2',
+        'তানভীর',
+        'আন্তর্জাতিক কাচ্চি গবেষক 🍛'
+      );
+
+      expect(caption).toContain('চিকেন চাপ অর্ডার করেছেন তানভীর!');
+      expect(caption).toContain('উপাধি: আন্তর্জাতিক কাচ্চি গবেষক 🍛');
+    });
+
+    it('handles fallback food name if not provided', () => {
+      const caption = generatePosterCaption(
+        '',
+        'আপনার খাবার ঢাকার জ্যামে আটকে গেছে!',
+        'KB-1234'
+      );
+      expect(caption).toContain('খাবার অর্ডার করেছেন');
+    });
+  });
+});

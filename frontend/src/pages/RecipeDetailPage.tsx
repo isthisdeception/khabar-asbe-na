@@ -15,7 +15,7 @@ import {
   RotateCcw,
   Camera,
   BookOpen,
-  Sparkles,
+  Timer,
   ExternalLink,
 } from 'lucide-react';
 
@@ -275,7 +275,7 @@ export const RecipeDetailPage: React.FC = () => {
         </div>
 
         <div className="p-4 rounded-2xl bg-card-surface border border-border-muted text-center shadow-xs">
-          <Sparkles className="w-5 h-5 mx-auto text-amber-600 mb-1" />
+          <Timer className="w-5 h-5 mx-auto text-amber-600 mb-1" />
           <span className="text-xs text-main-text/60 block font-semibold">মোট সময়</span>
           <span className="text-base sm:text-lg font-extrabold text-main-text">
             {toBengaliNumber(totalMinutes)} মিনিট

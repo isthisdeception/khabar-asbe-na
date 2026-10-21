@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Megaphone, HeartHandshake, ShieldCheck, Mail, Sparkles } from 'lucide-react';
+import { Award, Megaphone, HeartHandshake, ShieldCheck, Mail } from 'lucide-react';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Link } from 'react-router-dom';
@@ -23,7 +23,7 @@ export const SponsorPage: React.FC = () => {
         {/* Intro */}
         <div className="space-y-3">
           <h2 className="text-2xl font-bold text-main-text flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-brand-primary" />
+            <HeartHandshake className="w-6 h-6 text-brand-primary" />
             <span>কেন স্পন্সর করবেন?</span>
           </h2>
           <p className="text-base sm:text-lg leading-relaxed">

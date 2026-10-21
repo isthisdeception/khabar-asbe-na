@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Sparkles,
+  ChefHat,
   ShieldCheck,
   UtensilsCrossed,
   Clock,
@@ -80,7 +80,7 @@ export const AboutPage: React.FC = () => {
 
           <div className="p-5 sm:p-6 rounded-2xl bg-brand-accent-light/40 border border-brand-accent/20 space-y-3">
             <div className="w-12 h-12 rounded-xl bg-brand-accent/20 flex items-center justify-center text-[#8C6D1F]">
-              <Sparkles className="w-6 h-6" />
+              <ChefHat className="w-6 h-6" />
             </div>
             <h3 className="font-bold text-main-text text-lg">খাঁটি বাঙালি রেসিপি ভাণ্ডার</h3>
             <p className="text-sm sm:text-base text-main-text-muted leading-relaxed">

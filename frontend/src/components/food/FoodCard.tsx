@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Flame, Sparkles, Check } from 'lucide-react';
+import { Plus, Minus, Flame } from 'lucide-react';
 import type { FoodItem } from '../../types/api';
-import { formatPrice } from '../../utils/formatters';
+import { formatPrice, toBengaliNumber } from '../../utils/formatters';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 
@@ -40,12 +40,15 @@ const CATEGORY_GRADIENTS: Record<string, string> = {
 
 export const FoodCard: React.FC<FoodCardProps> = ({ food }) => {
   const [imageError, setImageError] = useState(false);
-  const [justAdded, setJustAdded] = useState(false);
-  const { addItem } = useCart();
+  const { items, addItem, updateQuantity } = useCart();
   const { showToast } = useToast();
 
   const emoji = CATEGORY_EMOJIS[food.category_slug] || '🍽️';
   const gradient = CATEGORY_GRADIENTS[food.category_slug] || 'from-brand-primary/15 to-brand-secondary/15';
+
+  const matchingItems = items.filter((item) => item.foodId === food.id);
+  const totalQuantity = matchingItems.reduce((acc, item) => acc + item.quantity, 0);
+  const isInCart = totalQuantity > 0;
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -61,20 +64,58 @@ export const FoodCard: React.FC<FoodCardProps> = ({ food }) => {
       imageUrl: food.image_url || undefined,
     });
 
-    setJustAdded(true);
     showToast(
       `${food.name_bn} সফলভাবে কার্টে যোগ হয়েছে।`,
       'success',
       'কার্টে যোগ করা হয়েছে!'
     );
+  };
 
-    setTimeout(() => {
-      setJustAdded(false);
-    }, 1500);
+  const handleIncrease = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const standardItem = matchingItems.find(
+      (item) => !item.selectedOptions || item.selectedOptions.length === 0
+    );
+
+    if (standardItem) {
+      updateQuantity(standardItem.id, 1);
+    } else {
+      addItem({
+        foodId: food.id,
+        slug: food.slug,
+        nameBn: food.name_bn,
+        priceBdt: food.price_bdt,
+        quantity: 1,
+        selectedOptions: [],
+        imageUrl: food.image_url || undefined,
+      });
+    }
+  };
+
+  const handleDecrease = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const standardItem = matchingItems.find(
+      (item) => !item.selectedOptions || item.selectedOptions.length === 0
+    );
+
+    const targetItem = standardItem || matchingItems[0];
+    if (targetItem) {
+      updateQuantity(targetItem.id, -1);
+    }
   };
 
   return (
-    <div className="group relative flex flex-col justify-between bg-card-surface rounded-2xl border border-border-muted/80 shadow-warm-sm hover:shadow-warm-md hover:border-brand-primary/30 transition-all duration-200 overflow-hidden">
+    <div
+      className={`group relative flex flex-col justify-between bg-card-surface rounded-2xl border ${
+        isInCart
+          ? 'border-emerald-500/50 shadow-warm-sm ring-1 ring-emerald-500/20'
+          : 'border-border-muted/80 shadow-warm-sm hover:border-brand-primary/30'
+      } hover:shadow-warm-md transition-all duration-200 overflow-hidden`}
+    >
       {/* Top Media / Thumbnail */}
       <Link to={`/food/${food.slug}`} className="block relative overflow-hidden focus-visible:outline-none">
         <div className={`w-full h-44 sm:h-48 bg-gradient-to-br ${gradient} flex items-center justify-center relative overflow-hidden transition-transform duration-300 group-hover:scale-[1.02]`}>
@@ -101,7 +142,6 @@ export const FoodCard: React.FC<FoodCardProps> = ({ food }) => {
           <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 z-10">
             {food.is_featured && (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-500 text-white text-xs font-bold shadow-xs">
-                <Sparkles className="w-3.5 h-3.5" />
                 <span>সেরা</span>
               </span>
             )}
@@ -153,30 +193,54 @@ export const FoodCard: React.FC<FoodCardProps> = ({ food }) => {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleQuickAdd}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-sm transition-all duration-150 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${
-              justAdded
-                ? 'bg-emerald-600 text-white'
-                : 'bg-brand-primary/10 text-brand-primary hover:bg-brand-primary hover:text-white'
-            }`}
-            aria-label={`${food.name_bn} কার্টে যোগ করুন`}
-          >
-            {justAdded ? (
-              <>
-                <Check className="w-4 h-4" />
-                <span>যোগ হয়েছে</span>
-              </>
-            ) : (
-              <>
-                <Plus className="w-4 h-4" />
-                <span>যোগ করুন</span>
-              </>
-            )}
-          </button>
+          {isInCart ? (
+            <div
+              className="inline-flex items-center rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-warm-xs overflow-hidden transition-all duration-150 animate-in fade-in zoom-in-95"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+            >
+              <button
+                type="button"
+                onClick={handleDecrease}
+                className="w-8 h-8 sm:w-8.5 sm:h-8.5 flex items-center justify-center hover:bg-emerald-700 active:bg-emerald-800 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+                aria-label={`${food.name_bn} এর পরিমাণ এক কমান`}
+                title="পরিমাণ কমান"
+              >
+                <Minus className="w-3.5 h-3.5 stroke-[2.5]" />
+              </button>
+              <span
+                className="min-w-6 px-1.5 text-center font-black text-sm select-none"
+                title={`কার্টে আছে ${toBengaliNumber(totalQuantity)} টি`}
+              >
+                {toBengaliNumber(totalQuantity)}
+              </span>
+              <button
+                type="button"
+                onClick={handleIncrease}
+                disabled={totalQuantity >= 50}
+                className="w-8 h-8 sm:w-8.5 sm:h-8.5 flex items-center justify-center hover:bg-emerald-700 active:bg-emerald-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+                aria-label={`${food.name_bn} এর পরিমাণ এক বাড়ান`}
+                title="পরিমাণ বাড়ান"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleQuickAdd}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-sm transition-all duration-150 shadow-warm-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary active:scale-95 bg-brand-primary text-white hover:bg-brand-primary-hover hover:shadow-warm-sm"
+              aria-label={`${food.name_bn} কার্টে যোগ করুন`}
+            >
+              <Plus className="w-4 h-4" />
+              <span>যোগ করুন</span>
+            </button>
+          )}
         </div>
       </div>
     </div>
   );
 };
+

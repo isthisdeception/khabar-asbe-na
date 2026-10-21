@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Timer, Tag, Plus, Check } from 'lucide-react';
+import { Timer, Tag, Plus, Minus } from 'lucide-react';
 import type { DealItem } from '../../types/api';
 import { formatPrice, toBengaliNumber } from '../../utils/formatters';
 import { useCart } from '../../context/CartContext';
@@ -12,9 +12,14 @@ interface DealCardProps {
 
 export const DealCard: React.FC<DealCardProps> = ({ deal, onExpire }) => {
   const [secondsLeft, setSecondsLeft] = useState(Math.max(0, deal.remaining_seconds || 0));
-  const [justAdded, setJustAdded] = useState(false);
-  const { addItem } = useCart();
+  const { items, addItem, updateQuantity } = useCart();
   const { showToast } = useToast();
+
+  const matchingCartItems = items.filter(
+    (item) => item.foodId === deal.food && item.priceBdt === deal.discounted_price_bdt
+  );
+  const totalQuantity = matchingCartItems.reduce((acc, item) => acc + item.quantity, 0);
+  const isInCart = totalQuantity > 0;
 
   useEffect(() => {
     // Prevent negative countdown on reload or clock changes
@@ -53,16 +58,29 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onExpire }) => {
       selectedOptions: [],
     });
 
-    setJustAdded(true);
     showToast(
       `${deal.title_bn} কার্টে যোগ করা হয়েছে।`,
       'success',
       'ডিল কার্টে যোগ হয়েছে!'
     );
+  };
 
-    setTimeout(() => {
-      setJustAdded(false);
-    }, 1500);
+  const handleIncrease = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (matchingCartItems.length > 0) {
+      updateQuantity(matchingCartItems[0].id, 1);
+    } else {
+      handleQuickAdd();
+    }
+  };
+
+  const handleDecrease = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (matchingCartItems.length > 0) {
+      updateQuantity(matchingCartItems[0].id, -1);
+    }
   };
 
   return (
@@ -107,27 +125,50 @@ export const DealCard: React.FC<DealCardProps> = ({ deal, onExpire }) => {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleQuickAdd}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-sm shadow-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${
-              justAdded
-                ? 'bg-emerald-600 text-white'
-                : 'bg-brand-primary text-white hover:bg-brand-primary-hover active:bg-brand-primary-hover'
-            }`}
-          >
-            {justAdded ? (
-              <>
-                <Check className="w-4 h-4" />
-                <span>যোগ হয়েছে</span>
-              </>
-            ) : (
-              <>
-                <Plus className="w-4 h-4" />
-                <span>ডিল লুফে নিন</span>
-              </>
-            )}
-          </button>
+          {isInCart ? (
+            <div
+              className="inline-flex items-center rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-xs overflow-hidden transition-all duration-150 animate-in fade-in zoom-in-95"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+            >
+              <button
+                type="button"
+                onClick={handleDecrease}
+                className="w-8 h-8 sm:w-8.5 sm:h-8.5 flex items-center justify-center hover:bg-emerald-700 active:bg-emerald-800 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+                aria-label={`${deal.title_bn} এর পরিমাণ এক কমান`}
+                title="পরিমাণ কমান"
+              >
+                <Minus className="w-3.5 h-3.5 stroke-[2.5]" />
+              </button>
+              <span
+                className="min-w-6 px-1.5 text-center font-black text-sm select-none"
+                title={`কার্টে আছে ${toBengaliNumber(totalQuantity)} টি`}
+              >
+                {toBengaliNumber(totalQuantity)}
+              </span>
+              <button
+                type="button"
+                onClick={handleIncrease}
+                disabled={totalQuantity >= 50}
+                className="w-8 h-8 sm:w-8.5 sm:h-8.5 flex items-center justify-center hover:bg-emerald-700 active:bg-emerald-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+                aria-label={`${deal.title_bn} এর পরিমাণ এক বাড়ান`}
+                title="পরিমাণ বাড়ান"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleQuickAdd}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-sm shadow-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary active:scale-95 bg-brand-primary text-white hover:bg-brand-primary-hover active:bg-brand-primary-hover"
+            >
+              <Plus className="w-4 h-4" />
+              <span>ডিল লুফে নিন</span>
+            </button>
+          )}
         </div>
 
         <p className="text-xs text-amber-900 font-medium italic">

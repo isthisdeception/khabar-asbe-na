@@ -7,7 +7,6 @@ import {
   X,
   BookOpen,
   ArrowRight,
-  Sparkles,
   ChefHat,
   Timer,
 } from 'lucide-react';
@@ -247,9 +246,8 @@ export const RecipesPage: React.FC = () => {
 
         {/* Popular Tags Pills */}
         <div className="pt-2 border-t border-border-muted/60 flex flex-wrap items-center gap-2">
-          <span className="text-sm font-bold text-main-text-muted mr-1 flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-brand-secondary" />
-            <span>জনপ্রিয় বিষয়:</span>
+          <span className="text-sm font-bold text-main-text-muted mr-1">
+            জনপ্রিয় বিষয়:
           </span>
           {POPULAR_TAGS.map((tag) => {
             const isTagActive = selectedTag === tag;

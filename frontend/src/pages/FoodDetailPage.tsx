@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Sparkles,
   Flame,
   ShoppingBag,
   ChefHat,
@@ -272,7 +271,6 @@ export const FoodDetailPage: React.FC = () => {
             <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
               {food.is_featured && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500 text-white text-xs font-bold shadow-xs">
-                  <Sparkles className="w-3.5 h-3.5" />
                   <span>সেরা পছন্দ</span>
                 </span>
               )}

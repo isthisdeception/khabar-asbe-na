@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   Utensils,
   HelpCircle,
-  Sparkles,
   Flame,
   Search,
   ArrowRight,
@@ -185,7 +184,6 @@ export const HomePage: React.FC = () => {
           <div className="lg:col-span-7 space-y-6">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="primary" size="md">
-                <Sparkles className="w-4 h-4 text-brand-primary animate-pulse" />
                 <span>১০০% বিনোদনমূলক বাংলাদেশি ফুড সিমুলেটর</span>
               </Badge>
 
@@ -245,7 +243,6 @@ export const HomePage: React.FC = () => {
               <div className="relative rounded-3xl bg-card-surface border-2 border-brand-primary/20 p-5 sm:p-6 shadow-warm-md space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-700 text-xs font-bold">
-                    <Sparkles className="w-3.5 h-3.5" />
                     <span>আজকের সেরা পছন্দ</span>
                   </span>
                   <span className="text-xs font-semibold text-main-text/60">
@@ -442,7 +439,6 @@ export const HomePage: React.FC = () => {
         <section className="space-y-6">
           <div className="space-y-1">
             <Badge variant="secondary" size="sm">
-              <Sparkles className="w-3.5 h-3.5" />
               <span>নির্বাচিত স্বাদ</span>
             </Badge>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-main-text">

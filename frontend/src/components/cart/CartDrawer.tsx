@@ -8,7 +8,6 @@ import {
   ShoppingBag,
   ArrowRight,
   ShieldAlert,
-  Sparkles,
   Share2,
 } from 'lucide-react';
 
@@ -302,7 +301,6 @@ export const CartDrawer: React.FC = () => {
                 onClick={handleCheckout}
                 className="gap-2 py-3.5 font-extrabold text-base shadow-warm-sm"
               >
-                <Sparkles className="w-4 h-4" />
                 <span>চেকআউটে যান</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>

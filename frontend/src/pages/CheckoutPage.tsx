@@ -5,7 +5,6 @@ import {
   ShoppingBag,
   ArrowLeft,
   ArrowRight,
-  Sparkles,
   MapPin,
   Phone,
   User,
@@ -251,7 +250,6 @@ export const CheckoutPage: React.FC = () => {
           <span>মেনুতে ফিরে যান</span>
         </Link>
         <Badge variant="primary" size="md">
-          <Sparkles className="w-3.5 h-3.5" />
           <span>চেকআউট</span>
         </Badge>
       </div>

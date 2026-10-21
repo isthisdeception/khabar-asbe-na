@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Sparkles,
   Utensils,
   RefreshCw,
   BookOpen,
@@ -194,7 +193,6 @@ export const AnythingPage: React.FC = () => {
         {/* Header */}
         <div className="text-center space-y-3">
           <Badge variant="accent" size="md">
-            <Sparkles className="w-4 h-4 mr-1 text-brand-primary" />
             <span>প্রধান শেফের বিশেষ সুপারিশ</span>
           </Badge>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-main-text tracking-tight">
@@ -358,7 +356,6 @@ export const AnythingPage: React.FC = () => {
       {/* Header */}
       <div className="text-center space-y-3">
         <Badge variant="accent" size="md">
-          <Sparkles className="w-4 h-4 mr-1 text-brand-primary" />
           <span>যেকোনো কিছু — কুইজ রিকমেন্ডার</span>
         </Badge>
         <h1 className="text-3xl sm:text-5xl font-extrabold text-main-text tracking-tight">
@@ -485,11 +482,7 @@ export const AnythingPage: React.FC = () => {
                   ? 'ফলাফল দেখুন'
                   : 'পরবর্তী প্রশ্ন'}
               </span>
-              {currentStepIndex === QUIZ_QUESTIONS.length - 1 ? (
-                <Sparkles className="w-4 h-4" />
-              ) : (
-                <ArrowRight className="w-4 h-4" />
-              )}
+              <ArrowRight className="w-4 h-4" />
             </Button>
           </div>
         </div>

@@ -7,7 +7,6 @@ import {
   VolumeX,
   X,
   ShieldAlert,
-  Sparkles,
 } from 'lucide-react';
 
 interface RiderCallModalProps {
@@ -125,8 +124,8 @@ export const RiderCallModal: React.FC<RiderCallModalProps> = ({
 
         {/* Call Status Header */}
         <div className="space-y-1">
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-primary/10 text-brand-primary text-xs font-bold animate-pulse motion-reduce:animate-none">
-            <Sparkles className="w-3.5 h-3.5" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-primary/10 text-brand-primary text-xs font-bold animate-pulse motion-reduce:animate-none">
+            <Phone className="w-3.5 h-3.5" />
             <span>
               {isAnswered ? 'কল চলছে...' : 'ইনকামিং কল...'}
             </span>

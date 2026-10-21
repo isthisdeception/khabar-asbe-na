@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
-  ShieldAlert,
   ShoppingBag,
   ArrowLeft,
   ArrowRight,
@@ -49,6 +48,8 @@ export const CheckoutPage: React.FC = () => {
   const [district, setDistrict] = useState<string>('ঢাকা');
   const [area, setArea] = useState<string>('');
   const [consentGiven, setConsentGiven] = useState<boolean>(false);
+  const [paymentOption, setPaymentOption] = useState<'4242' | 'cod' | 'bkash'>('4242');
+  const [isChangingPayment, setIsChangingPayment] = useState<boolean>(false);
 
   // Status & error states
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -267,24 +268,6 @@ export const CheckoutPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Checkout Form */}
         <div className="lg:col-span-7 space-y-6">
-          {/* Important Copy Notice */}
-          <section className="rounded-3xl bg-amber-50/80 border border-amber-200/90 p-5 sm:p-6 shadow-warm-xs space-y-3">
-            <div className="flex items-start gap-3">
-              <ShieldAlert className="w-6 h-6 text-amber-700 shrink-0 mt-0.5" />
-              <div className="space-y-1.5">
-                <h3 className="font-extrabold text-sm sm:text-base text-amber-950">
-                  একটি গুরুত্বপূর্ণ কথা:
-                </h3>
-                <p className="text-xs sm:text-sm text-amber-900/90 leading-relaxed">
-                  এটি একটি বিনোদনমূলক food-delivery simulator। এখানে খাবার অর্ডার করলে বাস্তবে খাবার কোনোদিনই আসবে না এবং কোনো টাকা কাটা হবে না। অর্ডারের পরিসংখ্যান বোঝার জন্য আপনার দেওয়া নাম, মোবাইল নম্বর ও এলাকা সংরক্ষণ করা হবে। বিস্তারিত জানতে{' '}
-                  <Link to="/privacy" className="underline font-bold hover:text-brand-primary">
-                    গোপনীয়তা নীতি
-                  </Link>{' '}
-                  পড়ুন।
-                </p>
-              </div>
-            </div>
-          </section>
 
           {/* Server Error Alert */}
           {serverError && (
@@ -438,33 +421,100 @@ export const CheckoutPage: React.FC = () => {
               )}
             </div>
 
-            {/* Playful Payment Method Stage */}
-            <div className="p-4 rounded-2xl bg-page-bg/70 border border-border-muted space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-main-text/75">
-                  পেমেন্ট পদ্ধতি
-                </span>
-                <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">
-                  ০ ৳ ক্যাশ অন ডেলিভারি (ফ্রি)
-                </span>
+            {/* Playful Payment Method Card (Minimalist Bengali Parody Card matching reference) */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold uppercase tracking-wider text-main-text/75 block">
+                পেমেন্ট পদ্ধতি
+              </label>
+
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-card-surface border border-border-muted shadow-warm-xs flex items-center justify-between gap-3 hover:border-brand-primary/30 transition-all">
+                <div className="flex items-center gap-3 min-w-0">
+                  {/* Blue styled card graphic matching reference */}
+                  <div className="w-8 h-5.5 rounded bg-gradient-to-b from-sky-400 to-sky-600 border border-sky-300 shadow-2xs flex flex-col justify-between p-1 shrink-0 select-none">
+                    <div className="w-full h-1 bg-slate-900/80 rounded-2xs" />
+                    <div className="w-2.5 h-1 bg-amber-300 rounded-2xs" />
+                  </div>
+
+                  <div className="min-w-0">
+                    <div className="font-extrabold text-sm sm:text-base text-main-text leading-tight truncate">
+                      {paymentOption === '4242' && '•••• ৪২৪২ দিয়ে পরিশোধ'}
+                      {paymentOption === 'cod' && 'ক্যাশ অন ডেলিভারি (০ ৳)'}
+                      {paymentOption === 'bkash' && 'কাল্পনিক বিকাশ / নগদ'}
+                    </div>
+                    <div className="text-xs text-main-text/65 flex items-center gap-1 mt-0.5">
+                      <Lock className="w-3 h-3 text-amber-600 shrink-0" />
+                      <span className="truncate">
+                        {paymentOption === '4242' && 'কাল্পনিক কার্ড · কখনো কোনো চার্জ হবে না'}
+                        {paymentOption === 'cod' && 'রাইডার এলে ০ ৳ দিবেন · খাবার অবশ্য আসবে না'}
+                        {paymentOption === 'bkash' && 'সিমুলেটর পেমেন্ট · কোনো পিন লাগবে না'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsChangingPayment((prev) => !prev)}
+                  className="text-xs sm:text-sm font-bold text-brand-primary hover:text-brand-primary-hover hover:underline shrink-0 px-2 py-1 rounded-lg focus-visible:outline-none"
+                >
+                  {isChangingPayment ? 'বন্ধ করুন' : 'পরিবর্তন'}
+                </button>
               </div>
-              <p className="text-xs text-main-text/70 flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-emerald-600" />
-                <span>কোনো কার্ড, ব্যাংক বা বিকাশের তথ্য লাগবে না। সম্পূর্ণ ফ্রি বিনোদন!</span>
-              </p>
+
+              {/* Collapsible payment method switcher */}
+              {isChangingPayment && (
+                <div className="p-3 rounded-2xl bg-page-bg/80 border border-border-muted space-y-1.5 animate-in fade-in duration-200">
+                  <span className="text-[11px] font-bold text-main-text/60 px-1 block uppercase tracking-wider">
+                    পেমেন্ট বিকল্পসমূহ (সবগুলোই ০ ৳ ও সম্পূর্ণ কাল্পনিক):
+                  </span>
+                  {[
+                    {
+                      id: '4242' as const,
+                      title: '•••• ৪২৪২ (কাল্পনিক কার্ড)',
+                      desc: 'কোনো আসল টাকা বা ব্যাংক তথ্য লাগবে না',
+                    },
+                    {
+                      id: 'cod' as const,
+                      title: 'ক্যাশ অন ডেলিভারি (ফ্রি)',
+                      desc: 'রাইডার দরজায় এলে ০ ৳ দিবেন (যদিও সে আসবে না!)',
+                    },
+                    {
+                      id: 'bkash' as const,
+                      title: 'কাল্পনিক বিকাশ / নগদ',
+                      desc: 'সিমুলেটেড ব্যালেন্স থেকে ০ ৳ পেমেন্ট',
+                    },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setPaymentOption(opt.id);
+                        setIsChangingPayment(false);
+                      }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs transition-all ${
+                        paymentOption === opt.id
+                          ? 'bg-brand-primary/10 border border-brand-primary/40 font-bold text-brand-primary shadow-2xs'
+                          : 'bg-card-surface hover:bg-card-surface/90 text-main-text border border-border-muted/50'
+                      }`}
+                    >
+                      <div>
+                        <div className="font-bold">{opt.title}</div>
+                        <div className="text-[11px] font-normal text-main-text/60">{opt.desc}</div>
+                      </div>
+                      {paymentOption === opt.id && (
+                        <CheckCircle2 className="w-4 h-4 text-brand-primary shrink-0" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* Unselected-by-default Consent Checkbox */}
-            <div className="pt-2 border-t border-border-muted/60 space-y-2">
+            {/* Clean, short Consent Checkbox with Link */}
+            <div className="pt-2 border-t border-border-muted/60 space-y-1.5">
               <label
                 htmlFor="consentGiven"
-                className={`flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer select-none transition-all ${
-                  consentGiven
-                    ? 'bg-brand-primary/5 border-brand-primary/40'
-                    : fieldErrors.consent
-                    ? 'border-red-400 bg-red-50/30'
-                    : 'bg-page-bg/40 border-border-muted hover:bg-page-bg'
-                }`}
+                className="flex items-center gap-2.5 cursor-pointer select-none py-1 group"
               >
                 <input
                   id="consentGiven"
@@ -475,15 +525,24 @@ export const CheckoutPage: React.FC = () => {
                     if (fieldErrors.consent) setFieldErrors((prev) => ({ ...prev, consent: '' }));
                   }}
                   disabled={isSubmitting}
-                  className="w-4 h-4 mt-1 rounded text-brand-primary focus:ring-brand-primary accent-brand-primary cursor-pointer shrink-0"
+                  className="w-4 h-4 rounded text-brand-primary focus:ring-brand-primary accent-brand-primary cursor-pointer shrink-0 transition-transform group-hover:scale-105"
                 />
-                <span className="text-xs sm:text-sm text-main-text/90 leading-relaxed">
-                  আমি নিশ্চিত করছি যে আমি জানি এটি একটি <strong>ফুড সিমুলেটর</strong>। বাস্তবে কোনো খাবার পাঠানো হবে না এবং আমি সিমুলেশন পরিসংখ্যানের জন্য আমার নাম ও যোগাযোগ তথ্য সংরক্ষণে <strong>সম্মতি প্রদান করছি</strong>।
+                <span className="text-xs sm:text-sm text-main-text/80 leading-normal">
+                  আমি ওয়েবসাইটটির{' '}
+                  <Link
+                    to="/privacy"
+                    target="_blank"
+                    className="text-brand-primary font-bold underline hover:text-brand-primary-hover"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    শর্তাবলী ও নিয়মাবলী
+                  </Link>
+                  -তে সম্মত।
                 </span>
               </label>
 
               {fieldErrors.consent && (
-                <p className="text-xs font-semibold text-red-600 flex items-center gap-1 px-1">
+                <p className="text-xs font-semibold text-red-600 flex items-center gap-1">
                   <AlertCircle className="w-3.5 h-3.5" />
                   <span>{fieldErrors.consent}</span>
                 </p>

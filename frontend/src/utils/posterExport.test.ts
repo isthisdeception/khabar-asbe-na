@@ -4,6 +4,7 @@ import {
   formatShortOrderCode,
   generatePosterCaption,
   POSTER_JOKES,
+  HEADLINE_VARIANTS,
 } from './posterExport';
 
 describe('posterExport utilities', () => {
@@ -76,6 +77,24 @@ describe('posterExport utilities', () => {
         'KB-1234'
       );
       expect(caption).toContain('খাবার অর্ডার করেছেন');
+    });
+  });
+
+  describe('HEADLINE_VARIANTS', () => {
+    it('contains default headline variant with Bengali punchline', () => {
+      const defaultVariant = HEADLINE_VARIANTS.find((v) => v.id === 'default');
+      expect(defaultVariant).toBeDefined();
+      expect(defaultVariant?.line1).toBe('অর্ডার কনফার্ম!');
+      expect(defaultVariant?.line2).toBe('কিন্তু খাবার আসবে না! 💀');
+    });
+
+    it('all variants have non-empty line1 and line2 in Bengali', () => {
+      HEADLINE_VARIANTS.forEach((variant) => {
+        expect(variant.id).toBeTruthy();
+        expect(variant.label).toBeTruthy();
+        expect(variant.line1.length).toBeGreaterThan(0);
+        expect(variant.line2.length).toBeGreaterThan(0);
+      });
     });
   });
 });

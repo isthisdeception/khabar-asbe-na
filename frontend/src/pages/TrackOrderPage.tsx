@@ -1,33 +1,32 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, Link, useLocation } from 'react-router-dom';
 import {
-  Clock,
   CheckCircle2,
-  AlertTriangle,
-  BookOpen,
-  Utensils,
-  PhoneCall,
-  ShieldAlert,
   Copy,
   Check,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  PhoneCall,
+  Utensils,
+  BookOpen,
   FastForward,
   RotateCcw,
+  ShieldAlert,
 } from 'lucide-react';
 
 import { api, ApiError } from '../api/client';
-import type { OrderStatusResponse, RiderJokeItem } from '../types/api';
+import type { OrderStatusResponse, RiderJokeItem, ContributionSummary } from '../types/api';
 import { formatPrice, toBengaliNumber } from '../utils/formatters';
-import { Badge } from '../components/ui/Badge';
+import { getPosterJoke } from '../utils/posterExport';
 import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
 import { ErrorState } from '../components/ui/ErrorState';
+import { OrderShareSection } from '../components/share/OrderShareSection';
 import { RiderMapIllustration } from '../components/tracking/RiderMapIllustration';
 import { RiderCallModal } from '../components/tracking/RiderCallModal';
-import { OrderShareSection } from '../components/share/OrderShareSection';
 import { PaymentInstructionsPanel } from '../components/contribution/PaymentInstructionsPanel';
 import { ContributionAchievementCard } from '../components/contribution/ContributionAchievementCard';
-import type { ContributionSummary } from '../types/api';
 
 const TRACKING_STEPS = [
   {
@@ -75,7 +74,10 @@ const TRACKING_STEPS = [
 export const TrackOrderPage: React.FC = () => {
   const { orderCode } = useParams<{ orderCode: string }>();
   const location = useLocation();
-  const locationState = location.state as { justOrdered?: boolean; contribution?: ContributionSummary } | null;
+  const locationState = location.state as {
+    justOrdered?: boolean;
+    contribution?: ContributionSummary;
+  } | null;
   const justOrdered = locationState?.justOrdered;
 
   const [orderStatus, setOrderStatus] = useState<OrderStatusResponse | null>(null);
@@ -85,11 +87,14 @@ export const TrackOrderPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Simulation step state (0 to 4)
+  // Compact Collapsible Sections (all collapsed by default to keep page short & focused)
+  const [showOrderDetails, setShowOrderDetails] = useState<boolean>(false);
+  const [showDeliveryStory, setShowDeliveryStory] = useState<boolean>(false);
+
+  // Simulation timeline state
   const [activeStepIndex, setActiveStepIndex] = useState<number>(0);
   const [isCallModalOpen, setIsCallModalOpen] = useState<boolean>(false);
   const [hasCopiedCode, setHasCopiedCode] = useState<boolean>(false);
-  const [autoAdvance, setAutoAdvance] = useState<boolean>(true);
 
   // Fetch status from backend on mount
   const fetchStatus = useCallback(async () => {
@@ -103,7 +108,6 @@ export const TrackOrderPage: React.FC = () => {
         setContribution(data.contribution);
       }
 
-      // Determine initial step from backend status if present
       const foundIdx = TRACKING_STEPS.findIndex((s) => s.key === data.status);
       if (foundIdx >= 0) {
         setActiveStepIndex(foundIdx);
@@ -123,39 +127,19 @@ export const TrackOrderPage: React.FC = () => {
     fetchStatus();
   }, [fetchStatus]);
 
-  // Deterministic automatic timeline progression
-  useEffect(() => {
-    if (!autoAdvance || activeStepIndex >= TRACKING_STEPS.length - 1) return;
-
-    // Advance timeline every 6 seconds
-    const interval = setInterval(() => {
-      setActiveStepIndex((prev) => {
-        const next = prev + 1;
-        // When reaching rider_stuck (step 3), automatically show call prompt modal
-        if (next === 3) {
-          setIsCallModalOpen(true);
-        }
-        return next;
-      });
-    }, 6000);
-
-    return () => clearInterval(interval);
-  }, [autoAdvance, activeStepIndex]);
-
   const currentStep = TRACKING_STEPS[activeStepIndex] || TRACKING_STEPS[0];
   const isFinalPunchline = activeStepIndex === TRACKING_STEPS.length - 1;
 
-  // Selected rider joke dialogue
+  // Deterministic joke for this order
   const currentJokeDialogue = useMemo(() => {
     if (orderStatus?.rider_jokes && orderStatus.rider_jokes.length > 0) {
-      // Pick a joke matching current stage
       const matching = orderStatus.rider_jokes.find(
         (j: RiderJokeItem) => j.event_type === 'traffic' || j.event_type === 'tea_break'
       );
-      return matching?.dialogue_bn;
+      if (matching?.dialogue_bn) return matching.dialogue_bn;
     }
-    return undefined;
-  }, [orderStatus]);
+    return orderCode ? getPosterJoke(orderCode) : 'রাইডার রওনা দিয়েছেন... কল্পনায়! 💀';
+  }, [orderStatus, orderCode]);
 
   const handleCopyCode = () => {
     if (orderCode) {
@@ -177,12 +161,11 @@ export const TrackOrderPage: React.FC = () => {
 
   const handleResetSimulation = () => {
     setActiveStepIndex(0);
-    setAutoAdvance(true);
   };
 
   if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto py-12 space-y-6">
+      <div className="max-w-3xl mx-auto py-12 space-y-6">
         <LoadingSkeleton count={3} />
       </div>
     );
@@ -205,331 +188,329 @@ export const TrackOrderPage: React.FC = () => {
     );
   }
 
+  // Safe verified contribution check (never claim verified unless backed by confirmed status)
+  const isContributionVerified = contribution?.status === 'VERIFIED';
+  const isContributionPending =
+    contribution &&
+    (contribution.status === 'AWAITING_PAYMENT' ||
+      contribution.status === 'PENDING_VERIFICATION');
+
   return (
-    <div className="space-y-8 max-w-4xl mx-auto pb-16">
-      {/* 1. Header & Live Indicator */}
-      <div className="text-center space-y-3">
-        <div className="flex items-center justify-center gap-2">
-          <Badge variant="primary" size="md">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping mr-1 motion-reduce:animate-none" />
-            <span>লাইভ রাইডার ট্র্যাকিং সিমুলেটর</span>
-          </Badge>
+    <div className="max-w-3xl mx-auto pb-16 space-y-6">
+      {/* ============================================================== */}
+      {/* 1. COMPACT ORDER SUCCESS HEADER                                */}
+      {/* ============================================================== */}
+      <section className="text-center space-y-2.5 pt-2">
+        {/* Compact confirmation pill */}
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 text-xs font-bold shadow-2xs">
+          <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+          <span>অর্ডার কনফার্মড! 🎉</span>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-main-text tracking-tight">
-          কোথায় আপনার খাবার?
+        {/* Main Header & Subtitle */}
+        <h1 className="text-2xl sm:text-4xl font-extrabold text-main-text tracking-tight">
+          অর্ডার আপনার, হতাশা আমাদের!
         </h1>
+        <p className="text-sm sm:text-base text-main-text/80 max-w-lg mx-auto leading-relaxed font-medium">
+          এবার বন্ধুরাও দেখুক আপনার কাল্পনিক অর্ডার।
+        </p>
 
-        {/* Just Ordered Celebration Notice with brand punchline */}
-        {justOrdered && (
-          <div className="bg-gradient-to-r from-amber-500/15 via-brand-primary/10 to-amber-500/15 border-2 border-brand-primary/30 text-main-text rounded-3xl p-5 sm:p-6 text-center space-y-3 shadow-warm-xs">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>অর্ডার কনফার্ম! কিন্তু খাবার আসবে না! 💀</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black text-main-text">
-              আপনার খাবার রওনা দিয়েছে… কল্পনায়! 😭
-            </h2>
-            <p className="text-xs sm:text-sm text-main-text/75 max-w-md mx-auto leading-relaxed">
-              বাস্তবে কোনো খাবার ডেলিভারি হবে না। বন্ধুদের সাথে এই কৌতুক শেয়ার করতে নিচের পোস্টারটি দেখুন বা ডাউনলোড করুন!
-            </p>
-            <div className="pt-1">
-              <a
-                href="#order-share-poster"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-primary text-white text-xs sm:text-sm font-extrabold hover:bg-brand-primary/90 transition-all shadow-warm-xs"
-              >
-                <span>শেয়ারেবল পোস্টার দেখুন ও ডাউনলোড করুন ↓</span>
-              </a>
-            </div>
-          </div>
-        )}
-
-        {/* Public Order Code Badge with Copy & Share CTA */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <div className="inline-flex items-center gap-2 bg-card-surface border border-border-muted px-4 py-2 rounded-2xl shadow-xs">
-            <span className="text-xs text-main-text/60 font-semibold">অর্ডার কোড:</span>
-            <span className="font-mono font-extrabold text-sm sm:text-base text-brand-primary">
+        {/* Unobtrusive Reference Line with Copy */}
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-card-surface border border-border-muted shadow-2xs">
+            <span className="text-main-text-muted">অর্ডার কোড:</span>
+            <span className="font-mono font-bold text-main-text">
               {orderStatus.public_order_code}
             </span>
             <button
               type="button"
               onClick={handleCopyCode}
-              className="p-1 text-main-text/50 hover:text-brand-primary transition-colors focus-visible:outline-none"
-              title="কোড কপি করুন"
+              className="p-0.5 text-main-text-muted hover:text-brand-primary transition-colors focus-visible:outline-none"
+              title="অর্ডার কোড কপি করুন"
               aria-label="অর্ডার কোড কপি করুন"
             >
               {hasCopiedCode ? (
-                <Check className="w-4 h-4 text-emerald-600" />
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
               ) : (
-                <Copy className="w-4 h-4" />
+                <Copy className="w-3.5 h-3.5" />
               )}
             </button>
           </div>
 
-          <a
-            href="#order-share-poster"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-950 border border-amber-300 text-xs font-black transition-all active:scale-95 shadow-2xs"
-          >
-            <span>🖼️ অর্ডার পোস্টার (১০৮০×১৩৫০ PNG)</span>
-          </a>
-        </div>
-      </div>
-
-      {/* Contribution Panel (Send Money / Status / Achievement Card) */}
-      {contribution && (
-        <section className="space-y-6">
-          <PaymentInstructionsPanel
-            contribution={contribution}
-            onContributionUpdated={(updated) => setContribution(updated)}
-          />
-
-          {contribution.status === 'VERIFIED' && (
-            <ContributionAchievementCard contribution={contribution} />
-          )}
-        </section>
-      )}
-
-      {/* 2. Stylized Route Map Illustration */}
-      <RiderMapIllustration
-        progressPercent={currentStep.progress}
-        isPunchline={isFinalPunchline}
-        statusNote={currentStep.mapLocation}
-      />
-
-      {/* 3. Rider Profile & Fast Controls Card */}
-      <div className="rounded-3xl bg-card-surface border border-border-muted p-5 sm:p-7 shadow-warm-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-muted/60">
-          {/* Rider Avatar & Info */}
-          <div className="flex items-center gap-3.5">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-primary to-brand-primary-hover text-white flex items-center justify-center text-2xl shadow-warm-xs">
-              🛵
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-base sm:text-lg text-main-text">
-                  রফিক ভাই
-                </h3>
-                <span className="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold border border-amber-200">
-                  ★ ৪.৯
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-main-text-muted mt-0.5 font-medium">
-                যানবাহন: লাল ডিসকভার বাইক • অজুহাতে সেরা জ্যাম যোদ্ধা
-              </p>
-            </div>
-          </div>
-
-          {/* Call Rider Simulated Button */}
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsCallModalOpen(true)}
-              className="gap-2 bg-card-surface border-brand-primary/40 text-brand-primary hover:bg-brand-primary/10 shadow-xs"
-            >
-              <PhoneCall className="w-4 h-4" />
-              <span>রাইডারকে কল দিন (সিমুলেশন)</span>
-            </Button>
-          </div>
+          {/* Short Funny Status Pill */}
+          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-rose-500/10 text-rose-700 font-semibold border border-rose-500/20">
+            <span>রাইডার রওনা দিয়েছেন... কল্পনায়! 💀</span>
+          </span>
         </div>
 
-        {/* Step Controller (Fast forward / manual test controls) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-main-text/75 pt-1">
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-brand-primary" />
+        {/* Separate Contribution Verification Status (Keeping fictional order & real donation separate) */}
+        {isContributionPending && (
+          <div className="max-w-md mx-auto p-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium flex items-center justify-center gap-2 shadow-2xs">
+            <Clock className="w-4 h-4 text-amber-700 shrink-0" />
+            <span>আপনার অবদানের লেনদেন যাচাইয়ের অপেক্ষায় রয়েছে।</span>
+          </div>
+        )}
+
+        {isContributionVerified && (
+          <div className="max-w-md mx-auto p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-center gap-2 shadow-2xs">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
-              বর্তমান পর্ব: <strong>{currentStep.title}</strong>
+              আপনার ৳{toBengaliNumber(contribution.amount_bdt)} অবদান সফলভাবে যাচাই হয়েছে। মানবিক কাজে সহায়তার জন্য ধন্যবাদ! 💚
             </span>
           </div>
+        )}
+      </section>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleNextStep}
-              disabled={isFinalPunchline}
-              className="inline-flex items-center gap-1 font-bold text-brand-primary hover:underline disabled:opacity-30 disabled:no-underline"
-            >
-              <FastForward className="w-3.5 h-3.5" />
-              <span>পরবর্তী নাটক দেখুন</span>
-            </button>
-
-            {isFinalPunchline && (
-              <button
-                type="button"
-                onClick={handleResetSimulation}
-                className="inline-flex items-center gap-1 font-bold text-amber-800 hover:underline ml-2"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>পুনরায় শুরু করুন</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* 4. Timeline Events Progression */}
-      <Card className="p-6 sm:p-8 space-y-6">
-        <h3 className="font-extrabold text-lg text-main-text">
-          ডেলিভারি ট্র্যাকিং টাইমলাইন
-        </h3>
-
-        <div className="space-y-6">
-          {TRACKING_STEPS.map((step, idx) => {
-            const isCompleted = idx < activeStepIndex;
-            const isCurrent = idx === activeStepIndex;
-
-            return (
-              <div key={step.key} className="flex items-start gap-4">
-                {/* Status Dot / Number */}
-                <div className="flex flex-col items-center">
-                  <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
-                      isCompleted
-                        ? 'bg-emerald-600 text-white ring-4 ring-emerald-100'
-                        : isCurrent
-                        ? idx === TRACKING_STEPS.length - 1
-                          ? 'bg-rose-600 text-white ring-4 ring-rose-100'
-                          : 'bg-brand-primary text-white ring-4 ring-brand-primary/20 animate-pulse motion-reduce:animate-none'
-                        : 'bg-border-muted/70 text-main-text/50'
-                    }`}
-                  >
-                    {isCompleted ? (
-                      <CheckCircle2 className="w-4 h-4" />
-                    ) : (
-                      toBengaliNumber(idx + 1)
-                    )}
-                  </div>
-
-                  {idx < TRACKING_STEPS.length - 1 && (
-                    <div
-                      className={`w-0.5 h-10 my-1 transition-colors duration-500 ${
-                        idx < activeStepIndex ? 'bg-emerald-500' : 'bg-border-muted'
-                      }`}
-                    />
-                  )}
-                </div>
-
-                {/* Step Text */}
-                <div className="flex-1 pt-0.5 space-y-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h4
-                      className={`text-sm sm:text-base font-extrabold ${
-                        isCurrent
-                          ? idx === TRACKING_STEPS.length - 1
-                            ? 'text-rose-600'
-                            : 'text-brand-primary'
-                          : isCompleted
-                          ? 'text-main-text'
-                          : 'text-main-text/50'
-                      }`}
-                    >
-                      {step.title}
-                    </h4>
-                    <span className="text-xs font-semibold text-main-text/50 shrink-0">
-                      {step.delay}
-                    </span>
-                  </div>
-                  <p
-                    className={`text-xs sm:text-sm ${
-                      isCurrent || isCompleted
-                        ? 'text-main-text/80'
-                        : 'text-main-text/40'
-                    }`}
-                  >
-                    {step.subtitle}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </Card>
-
-      {/* 5. Final Punchline Card (Revealed at step 4) */}
-      {isFinalPunchline && (
-        <Card className="p-6 sm:p-10 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50 border-2 border-amber-300 text-center space-y-5 animate-in zoom-in-95 duration-300 shadow-warm-md">
-          <div className="w-16 h-16 rounded-3xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto text-3xl shadow-inner">
-            <AlertTriangle className="w-8 h-8 text-amber-800" />
-          </div>
-
-          <div className="space-y-2">
-            <h3 className="text-2xl sm:text-3xl font-black text-amber-950 tracking-tight">
-              খাবার আসবে না! কিন্তু আসল ক্ষুধা তো মেটেনি?
-            </h3>
-            <p className="text-sm sm:text-base text-amber-900/85 max-w-lg mx-auto leading-relaxed">
-              যেমনটা আমরা শুরু থেকেই বলেছিলাম—এটি একটি সম্পূর্ণ বিনোদনমূলক প্যারোডি সিমুলেটর! আপনি কোনো টাকা দেননি, তাই বাস্তবে খাবারও আসেনি। তবে খাঁটি স্বাদের খাবারের ক্ষুধা মেটাতে আমাদের রেসিপি দেখে নিজেই রান্না করে ফেলুন!
-            </p>
-          </div>
-
-          <div className="flex flex-wrap justify-center items-center gap-3 pt-3">
-            <Link to="/recipes">
-              <Button variant="primary" size="lg" className="gap-2 shadow-warm-sm">
-                <BookOpen className="w-5 h-5" />
-                <span>বাঙালি রেসিপি দেখুন</span>
-              </Button>
-            </Link>
-
-            <Link to="/food">
-              <Button variant="outline" size="lg" className="gap-2 bg-card-surface shadow-xs">
-                <Utensils className="w-5 h-5" />
-                <span>আবার নতুন অর্ডার দিন</span>
-              </Button>
-            </Link>
-          </div>
-        </Card>
-      )}
-
-      {/* 6. Shareable Social Media Order Poster (1080x1350 PNG) */}
-      <section id="order-share-poster" className="scroll-mt-20">
+      {/* ============================================================== */}
+      {/* 2. THE MAIN ATTRACTION: LARGE SHAREABLE ORDER POSTER            */}
+      {/* ============================================================== */}
+      <section id="order-share-poster" className="pt-2">
         <OrderShareSection
           orderCode={orderStatus.public_order_code}
           items={orderStatus.items}
           totalBdt={orderStatus.display_total_bdt}
           riderJoke={currentJokeDialogue}
+          pseudonym={orderStatus.pseudonym}
+          verifiedContributionAmount={isContributionVerified ? contribution.amount_bdt : undefined}
           autoDownload={Boolean(justOrdered)}
         />
       </section>
 
-      {/* 7. Order Snapshot Summary Card (No Customer PII) */}
-      <div className="rounded-3xl bg-card-surface border border-border-muted p-6 sm:p-7 shadow-warm-sm space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-border-muted/60">
-          <h3 className="font-extrabold text-base text-main-text">
-            অর্ডারের সারাংশ
-          </h3>
-          <span className="text-xs font-mono font-bold text-brand-primary">
-            {orderStatus.public_order_code}
-          </span>
-        </div>
-
-        <div className="space-y-2 text-xs sm:text-sm">
-          {orderStatus.items.map((item, i) => (
-            <div key={i} className="flex justify-between items-center py-1.5 border-b border-border-muted/40 last:border-none">
-              <div>
-                <span className="font-bold text-main-text">{item.food_name_bn}</span>
-                <span className="text-main-text/60 ml-2">× {toBengaliNumber(item.quantity)}</span>
-              </div>
-              <span className="font-extrabold text-main-text">
-                {formatPrice(item.line_total_bdt)}
-              </span>
-            </div>
-          ))}
-
-          <div className="pt-2 flex justify-between items-baseline font-extrabold text-sm sm:text-base border-t border-border-muted/60">
-            <span>সর্বমোট মূল্য:</span>
-            <span className="text-brand-primary text-xl font-black">
-              {formatPrice(orderStatus.display_total_bdt)}
+      {/* ============================================================== */}
+      {/* 3. COLLAPSIBLE ACCORDION: অর্ডারের বিস্তারিত দেখুন              */}
+      {/* ============================================================== */}
+      <div className="rounded-3xl bg-card-surface border border-border-muted shadow-warm-xs overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowOrderDetails((prev) => !prev)}
+          className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-extrabold text-sm sm:text-base text-main-text hover:bg-page-bg/50 transition-colors"
+        >
+          <div className="flex items-center gap-2.5">
+            <Utensils className="w-4 h-4 text-brand-primary" />
+            <span>অর্ডারের বিস্তারিত দেখুন</span>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-lg bg-page-bg border border-border-muted text-main-text/70">
+              {toBengaliNumber(orderStatus.items.length)}টি আইটেম
             </span>
           </div>
-        </div>
+          {showOrderDetails ? (
+            <ChevronUp className="w-5 h-5 text-main-text-muted" />
+          ) : (
+            <ChevronDown className="w-5 h-5 text-main-text-muted" />
+          )}
+        </button>
 
-        {/* Fictional simulator notice */}
-        <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900/80 flex items-start gap-2">
-          <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-          <span>
-            {orderStatus.disclaimer_bn ||
-              'এটি একটি বিনোদনমূলক ফুড সিমুলেটর। বাস্তবে কোনো খাবার আসবে না।'}
-          </span>
-        </div>
+        {showOrderDetails && (
+          <div className="p-4 sm:p-6 pt-0 space-y-4 border-t border-border-muted/50">
+            {/* Items Breakdown */}
+            <div className="space-y-2 pt-3 text-xs sm:text-sm">
+              {orderStatus.items.map((item, i) => (
+                <div
+                  key={i}
+                  className="flex justify-between items-center py-2 border-b border-border-muted/40 last:border-none"
+                >
+                  <div>
+                    <span className="font-bold text-main-text">{item.food_name_bn}</span>
+                    <span className="text-main-text/60 ml-2">× {toBengaliNumber(item.quantity)}</span>
+                  </div>
+                  <span className="font-extrabold text-main-text">
+                    {formatPrice(item.line_total_bdt)}
+                  </span>
+                </div>
+              ))}
+
+              <div className="pt-2 flex justify-between items-baseline font-extrabold text-sm sm:text-base border-t border-border-muted/60">
+                <span>সর্বমোট কাল্পনিক মূল্য:</span>
+                <span className="text-brand-primary text-xl font-black">
+                  {formatPrice(orderStatus.display_total_bdt)}
+                </span>
+              </div>
+            </div>
+
+            {/* Zero-taka Parody Notice */}
+            <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900/80 flex items-start gap-2">
+              <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+              <span>
+                এটি একটি সম্পূর্ণ বিনোদনমূলক সিমুলেটর। কোনো টাকা কাটা হয়নি এবং বাস্তবে খাবারও আসবে না।
+              </span>
+            </div>
+
+            {/* Contribution Panel inside accordion if exists */}
+            {contribution && (
+              <div className="pt-2 space-y-4 border-t border-border-muted/60">
+                <PaymentInstructionsPanel
+                  contribution={contribution}
+                  onContributionUpdated={(updated) => setContribution(updated)}
+                />
+                {contribution.status === 'VERIFIED' && (
+                  <ContributionAchievementCard contribution={contribution} />
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ============================================================== */}
+      {/* 4. COLLAPSIBLE ACCORDION: ডেলিভারির কাল্পনিক গল্প দেখুন         */}
+      {/* ============================================================== */}
+      <div className="rounded-3xl bg-card-surface border border-border-muted shadow-warm-xs overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowDeliveryStory((prev) => !prev)}
+          className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-extrabold text-sm sm:text-base text-main-text hover:bg-page-bg/50 transition-colors"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="text-base">🛵</span>
+            <span>ডেলিভারির কাল্পনিক গল্প দেখুন</span>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-lg bg-page-bg border border-border-muted text-main-text/70">
+              ৫টি পর্ব
+            </span>
+          </div>
+          {showDeliveryStory ? (
+            <ChevronUp className="w-5 h-5 text-main-text-muted" />
+          ) : (
+            <ChevronDown className="w-5 h-5 text-main-text-muted" />
+          )}
+        </button>
+
+        {showDeliveryStory && (
+          <div className="p-4 sm:p-6 pt-0 space-y-6 border-t border-border-muted/50">
+            {/* Route Map Illustration */}
+            <div className="pt-3">
+              <RiderMapIllustration
+                progressPercent={currentStep.progress}
+                isPunchline={isFinalPunchline}
+                statusNote={currentStep.mapLocation}
+              />
+            </div>
+
+            {/* Rider Identity & Call Button */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-page-bg border border-border-muted">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-brand-primary text-white flex items-center justify-center text-lg shadow-xs">
+                  🛵
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-main-text">
+                    <span>রফিক ভাই (বাঙালি জ্যাম যোদ্ধা)</span>
+                    <span className="text-[10px] text-amber-700 bg-amber-100 px-1 rounded">
+                      ★ ৪.৯
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-main-text-muted">
+                    বর্তমান অবস্থা: {currentStep.title}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsCallModalOpen(true)}
+                  className="gap-1.5 text-xs bg-card-surface border-brand-primary/40 text-brand-primary"
+                >
+                  <PhoneCall className="w-3.5 h-3.5" />
+                  <span>রাইডারকে কল দিন</span>
+                </Button>
+
+                <button
+                  type="button"
+                  onClick={handleNextStep}
+                  disabled={isFinalPunchline}
+                  className="p-2 rounded-xl text-xs font-bold text-brand-primary hover:bg-brand-primary/10 disabled:opacity-30"
+                  title="পরবর্তী নাটক"
+                >
+                  <FastForward className="w-4 h-4" />
+                </button>
+
+                {isFinalPunchline && (
+                  <button
+                    type="button"
+                    onClick={handleResetSimulation}
+                    className="p-2 rounded-xl text-xs font-bold text-amber-800 hover:bg-amber-100"
+                    title="পুনরায় শুরু"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* 5-Step Timeline */}
+            <div className="space-y-4 pt-1">
+              {TRACKING_STEPS.map((step, idx) => {
+                const isCompleted = idx < activeStepIndex;
+                const isCurrent = idx === activeStepIndex;
+
+                return (
+                  <div key={step.key} className="flex items-start gap-3.5">
+                    <div className="flex flex-col items-center">
+                      <div
+                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                          isCompleted
+                            ? 'bg-emerald-600 text-white'
+                            : isCurrent
+                            ? idx === TRACKING_STEPS.length - 1
+                              ? 'bg-rose-600 text-white'
+                              : 'bg-brand-primary text-white animate-pulse'
+                            : 'bg-border-muted/70 text-main-text/50'
+                        }`}
+                      >
+                        {isCompleted ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          toBengaliNumber(idx + 1)
+                        )}
+                      </div>
+                      {idx < TRACKING_STEPS.length - 1 && (
+                        <div
+                          className={`w-0.5 h-6 my-1 ${
+                            idx < activeStepIndex ? 'bg-emerald-500' : 'bg-border-muted'
+                          }`}
+                        />
+                      )}
+                    </div>
+
+                    <div className="flex-1 space-y-0.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h4
+                          className={`text-xs sm:text-sm font-extrabold ${
+                            isCurrent
+                              ? 'text-brand-primary'
+                              : isCompleted
+                              ? 'text-main-text'
+                              : 'text-main-text/50'
+                          }`}
+                        >
+                          {step.title}
+                        </h4>
+                        <span className="text-[11px] text-main-text/50">{step.delay}</span>
+                      </div>
+                      <p className="text-xs text-main-text-muted">{step.subtitle}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Links at the bottom of delivery story */}
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Link to="/recipes">
+                <Button variant="outline" size="sm" className="gap-1.5 bg-card-surface text-xs">
+                  <BookOpen className="w-4 h-4" />
+                  <span>খাঁটি রেসিপি দেখুন</span>
+                </Button>
+              </Link>
+              <Link to="/food">
+                <Button variant="primary" size="sm" className="gap-1.5 text-xs">
+                  <Utensils className="w-4 h-4" />
+                  <span>নতুন অর্ডার দিন</span>
+                </Button>
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Simulated Rider Incoming / Active Call Modal */}

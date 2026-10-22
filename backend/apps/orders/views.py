@@ -240,10 +240,11 @@ class ContributionSubmitPaymentView(APIView):
 
 class LeaderboardView(APIView):
     """
-    GET /api/v1/contributions/leaderboard/?tab=orders|contributions&timeframe=all|month
-    Provides two leaderboards:
-      1. tab=orders: Ranks visitors by completed fictional orders using generated pseudonyms.
-      2. tab=contributions: Ranks supporters by verified positive contributions.
+    GET /api/v1/contributions/leaderboard/?tab=orders|contributions&sort=highest|recent&timeframe=all|month
+    Provides contribution leaderboard with:
+      - sort=highest (default): Ranks supporters by total verified donation amount
+      - sort=recent: Lists recent verified contributions with donor messages
+      - tab=orders (backwards compatibility): Ranks visitors by completed fictional orders
     CRITICAL: Privacy preserved — never returns raw phone, address, or TxIDs.
     """
     authentication_classes = []
@@ -254,12 +255,20 @@ class LeaderboardView(APIView):
         if tab not in ('orders', 'contributions'):
             tab = 'contributions'
 
+        sort_by = request.query_params.get('sort', 'highest')
+        if sort_by not in ('highest', 'recent'):
+            sort_by = 'highest'
+
         timeframe = request.query_params.get('timeframe', 'all')
         if timeframe not in ('all', 'month'):
             timeframe = 'all'
 
         dhaka_tz = zoneinfo.ZoneInfo('Asia/Dhaka')
         now_dhaka = timezone.now().astimezone(dhaka_tz)
+
+        total_orders_count = SimulatedOrder.objects.count()
+        total_verified_amount_bdt = Contribution.objects.filter(status='VERIFIED').aggregate(s=Sum('amount_bdt'))['s'] or 0
+        total_contributors = Contribution.objects.filter(status='VERIFIED').values('participant_hash').distinct().count()
 
         if tab == 'orders':
             orders_qs = SimulatedOrder.objects.exclude(pseudonym='')
@@ -291,6 +300,8 @@ class LeaderboardView(APIView):
                     'contribution_count': 0,
                     'order_count': item['order_count'],
                     'is_podium': idx <= 3,
+                    'donor_note': '',
+                    'verified_at': None,
                 })
 
             podium = entries[:3]
@@ -298,10 +309,12 @@ class LeaderboardView(APIView):
 
             payload = {
                 'tab': 'orders',
+                'sort': 'highest',
                 'timeframe': timeframe,
                 'total_count': len(entries),
                 'total_contributors': len(entries),
                 'total_verified_amount_bdt': 0,
+                'total_orders_count': total_orders_count,
                 'podium': podium,
                 'rankings': rankings,
             }
@@ -310,40 +323,71 @@ class LeaderboardView(APIView):
 
         else:
             # tab == 'contributions'
-            qs = Contribution.objects.filter(
+            # 1. Get verified contributions that consented to leaderboard (each order is an individual entry)
+            contrib_qs = Contribution.objects.filter(
                 status='VERIFIED',
                 consent_leaderboard=True
+            ).select_related('order')
+
+            # 2. Get simulated orders with no contributions (৳০ orders)
+            zero_orders_qs = SimulatedOrder.objects.filter(
+                contributions__isnull=True,
+                is_test=False
             )
 
             if timeframe == 'month':
-                qs = qs.filter(
+                contrib_qs = contrib_qs.filter(
                     verified_at__year=now_dhaka.year,
                     verified_at__month=now_dhaka.month
                 )
-
-            aggregated = (
-                qs.values('participant_hash')
-                .annotate(
-                    total_bdt=Sum('amount_bdt'),
-                    contrib_count=Count('id'),
-                    earliest_verified=Min('verified_at'),
-                    latest_name=Max('public_name')
+                zero_orders_qs = zero_orders_qs.filter(
+                    created_at__year=now_dhaka.year,
+                    created_at__month=now_dhaka.month
                 )
-                .order_by('-total_bdt', 'earliest_verified')
-            )
+
+            items = []
+            for c in contrib_qs:
+                name = (c.public_name or '').strip()
+                if not name or name.lower() == 'anonymous':
+                    name = 'Anonymous'
+                v_date = c.verified_at or c.created_at
+                items.append({
+                    'display_name': name,
+                    'total_amount_bdt': c.amount_bdt,
+                    'donor_note': c.donor_note.strip() if c.donor_note else '',
+                    'verified_at': v_date,
+                    'timestamp': v_date.timestamp() if v_date else 0,
+                })
+
+            for o in zero_orders_qs:
+                name = (o.customer_name or o.pseudonym or 'Anonymous').strip()
+                if not name or name.lower() == 'anonymous':
+                    name = 'Anonymous'
+                items.append({
+                    'display_name': name,
+                    'total_amount_bdt': 0,
+                    'donor_note': '',
+                    'verified_at': o.created_at,
+                    'timestamp': o.created_at.timestamp() if o.created_at else 0,
+                })
+
+            if sort_by == 'recent':
+                items.sort(key=lambda x: -x['timestamp'])
+            else:
+                # sort_by == 'highest' (default): amount descending, then newest descending
+                items.sort(key=lambda x: (-x['total_amount_bdt'], -x['timestamp']))
 
             entries = []
-            for idx, item in enumerate(aggregated, start=1):
-                name = (item['latest_name'] or '').strip()
-                if not name:
-                    name = 'Anonymous'
+            for idx, item in enumerate(items, start=1):
                 entries.append({
                     'rank': idx,
-                    'display_name': name,
-                    'total_amount_bdt': item['total_bdt'],
-                    'contribution_count': item['contrib_count'],
-                    'order_count': item['contrib_count'],
+                    'display_name': item['display_name'],
+                    'total_amount_bdt': item['total_amount_bdt'],
+                    'contribution_count': 1,
+                    'order_count': 1,
                     'is_podium': idx <= 3,
+                    'donor_note': item['donor_note'],
+                    'verified_at': item['verified_at'],
                 })
 
             podium = entries[:3]
@@ -351,10 +395,12 @@ class LeaderboardView(APIView):
 
             payload = {
                 'tab': 'contributions',
+                'sort': sort_by,
                 'timeframe': timeframe,
                 'total_count': len(entries),
                 'total_contributors': len(entries),
                 'total_verified_amount_bdt': sum(e['total_amount_bdt'] for e in entries),
+                'total_orders_count': total_orders_count,
                 'podium': podium,
                 'rankings': rankings,
             }

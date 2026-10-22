@@ -659,14 +659,18 @@ class LeaderboardEntrySerializer(serializers.Serializer):
     contribution_count = serializers.IntegerField(default=0)
     order_count = serializers.IntegerField(default=0)
     is_podium = serializers.BooleanField(default=False)
+    donor_note = serializers.CharField(required=False, allow_blank=True, default='')
+    verified_at = serializers.DateTimeField(required=False, allow_null=True)
 
 
 class LeaderboardResponseSerializer(serializers.Serializer):
-    tab = serializers.CharField(default='orders')
+    tab = serializers.CharField(default='contributions')
+    sort = serializers.CharField(default='highest')
     timeframe = serializers.CharField(default='all')
     total_count = serializers.IntegerField(default=0)
     total_contributors = serializers.IntegerField(default=0)
     total_verified_amount_bdt = serializers.IntegerField(default=0)
+    total_orders_count = serializers.IntegerField(default=0)
     podium = LeaderboardEntrySerializer(many=True)
     rankings = LeaderboardEntrySerializer(many=True)
 

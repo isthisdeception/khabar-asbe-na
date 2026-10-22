@@ -1,7 +1,19 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router-dom';
-import { Utensils, HelpCircle, BookOpen, Newspaper, Info, Clock, X, ShoppingBag, Trophy, ShieldCheck } from 'lucide-react';
+import {
+  Utensils,
+  HelpCircle,
+  BookOpen,
+  Newspaper,
+  Info,
+  Clock,
+  X,
+  ShoppingBag,
+  Trophy,
+  ShieldCheck,
+  ChevronRight,
+} from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { toBengaliNumber } from '../../utils/formatters';
 
@@ -62,21 +74,21 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
 
       {/* Drawer */}
       <div className="relative bg-card-surface w-full max-h-[85vh] rounded-t-3xl shadow-2xl border-t border-border-muted flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-250 z-10">
-        <div className="flex items-center justify-between p-5 border-b border-border-muted bg-page-bg/50">
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border-muted/80 bg-page-bg/40">
           <div className="flex items-center gap-2.5">
-            <span className="w-3 h-3 rounded-full bg-brand-primary animate-pulse" />
-            <h2 className="text-lg font-bold text-main-text">মেনু নেভিগেশন</h2>
+            <span className="w-2.5 h-2.5 rounded-full bg-brand-primary animate-pulse" />
+            <h2 className="text-base sm:text-lg font-extrabold text-main-text">মেনু নেভিগেশন</h2>
           </div>
           <button
             onClick={onClose}
-            className="p-2.5 rounded-xl text-main-text/70 hover:text-main-text hover:bg-card-surface border border-border-muted/60 focus-visible:outline-none"
+            className="w-9 h-9 rounded-full text-main-text-muted hover:text-main-text hover:bg-card-surface border border-border-muted/70 flex items-center justify-center transition-colors focus-visible:outline-none"
             aria-label="মেনু বন্ধ করুন"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <nav className="p-4 sm:p-5 overflow-y-auto space-y-1.5 max-h-[calc(85vh-80px)]">
+        <nav className="p-3.5 sm:p-4 overflow-y-auto space-y-1 max-h-[calc(85vh-85px)]">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -85,32 +97,55 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
                 to={item.to}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center gap-3.5 px-4.5 py-3 rounded-2xl font-bold text-base sm:text-lg transition-colors ${
+                  `group flex items-center justify-between px-3 py-2.5 rounded-xl transition-all ${
                     isActive
-                      ? 'bg-brand-primary text-white shadow-warm-xs'
-                      : 'text-main-text hover:bg-page-bg active:bg-page-bg'
+                      ? 'bg-brand-primary/10 text-brand-primary font-bold border border-brand-primary/20 shadow-2xs'
+                      : 'text-main-text/80 hover:text-main-text hover:bg-page-bg/70 border border-transparent font-medium'
                   }`
                 }
               >
-                <Icon className="w-5 h-5 shrink-0" />
-                <span>{item.label}</span>
+                {({ isActive }) => (
+                  <>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                          isActive
+                            ? 'bg-brand-primary text-white shadow-2xs'
+                            : 'bg-page-bg text-main-text-muted group-hover:text-main-text group-hover:bg-card-surface border border-border-muted/60'
+                        }`}
+                      >
+                        <Icon className="w-4.5 h-4.5" />
+                      </div>
+                      <span className="text-sm sm:text-base font-semibold truncate">
+                        {item.label}
+                      </span>
+                    </div>
+                    {isActive ? (
+                      <span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />
+                    ) : (
+                      <ChevronRight className="w-4 h-4 text-border-muted group-hover:text-main-text-muted transition-colors shrink-0" />
+                    )}
+                  </>
+                )}
               </NavLink>
             );
           })}
 
-          <div className="pt-3 mt-3 border-t border-border-muted">
+          <div className="pt-2.5 mt-2 border-t border-border-muted/60">
             <button
               onClick={() => {
                 onClose();
                 openCart();
               }}
-              className="w-full flex items-center justify-between px-4.5 py-3.5 rounded-2xl bg-brand-primary/10 text-brand-primary hover:bg-brand-primary/20 font-bold text-base transition-colors"
+              className="w-full flex items-center justify-between p-3 sm:p-3.5 rounded-xl bg-brand-primary text-white hover:bg-brand-primary-hover active:scale-[0.99] font-bold text-sm sm:text-base shadow-warm-xs transition-all"
             >
-              <div className="flex items-center gap-3">
-                <ShoppingBag className="w-5 h-5" />
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
+                  <ShoppingBag className="w-4.5 h-4.5 text-white" />
+                </div>
                 <span>আমার কার্ট দেখুন</span>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full bg-brand-primary text-white text-xs font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-bold">
                 {toBengaliNumber(totalCount)}টি খাবার
               </span>
             </button>

@@ -251,10 +251,11 @@ export const api = {
    * Fetch public leaderboard data
    */
   async getLeaderboard(
+    sort: 'highest' | 'recent' = 'highest',
     timeframe: 'all' | 'month' = 'all',
-    tab: 'orders' | 'contributions' = 'orders'
+    tab: 'orders' | 'contributions' = 'contributions'
   ): Promise<LeaderboardResponse> {
-    const query = new URLSearchParams({ timeframe, tab });
+    const query = new URLSearchParams({ sort, timeframe, tab });
     return apiRequest<LeaderboardResponse>(`/contributions/leaderboard/?${query.toString()}`);
   },
 

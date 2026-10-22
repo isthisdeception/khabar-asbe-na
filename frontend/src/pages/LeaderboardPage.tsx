@@ -2,26 +2,44 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Trophy,
-  Medal,
-  Award,
-  Crown,
   Heart,
   ShieldCheck,
   Share2,
   Utensils,
-  Flame,
+  ShoppingBag,
+  Clock,
+  MessageSquareQuote,
 } from 'lucide-react';
 import { api } from '../api/client';
-import type { LeaderboardResponse } from '../types/api';
-import { formatPrice, toBengaliNumber } from '../utils/formatters';
+import type { LeaderboardResponse, LeaderboardEntry } from '../types/api';
+import { formatPrice, toBengaliNumber, formatBengaliDate } from '../utils/formatters';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
 import { ErrorState } from '../components/ui/ErrorState';
 import { useToast } from '../context/ToastContext';
 
+function formatRelativeBengali(isoString?: string | null): string {
+  if (!isoString) return '';
+  try {
+    const d = new Date(isoString);
+    const now = new Date();
+    const diffSec = Math.floor((now.getTime() - d.getTime()) / 1000);
+    if (diffSec < 60) return 'এইমাত্র';
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${toBengaliNumber(diffMin)} মিনিট আগে`;
+    const diffHours = Math.floor(diffMin / 60);
+    if (diffHours < 24) return `${toBengaliNumber(diffHours)} ঘণ্টা আগে`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays <= 7) return `${toBengaliNumber(diffDays)} দিন আগে`;
+    return formatBengaliDate(isoString);
+  } catch {
+    return formatBengaliDate(isoString);
+  }
+}
+
 export const LeaderboardPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'orders' | 'contributions'>('orders');
+  const [sortOption, setSortOption] = useState<'highest' | 'recent'>('highest');
   const [timeframe, setTimeframe] = useState<'all' | 'month'>('all');
   const [data, setData] = useState<LeaderboardResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -29,14 +47,14 @@ export const LeaderboardPage: React.FC = () => {
   const { showToast } = useToast();
 
   const fetchLeaderboard = useCallback(
-    async (selectedTab: 'orders' | 'contributions', selectedTimeframe: 'all' | 'month') => {
+    async (selectedSort: 'highest' | 'recent', selectedTimeframe: 'all' | 'month') => {
       setIsLoading(true);
       setError(null);
       try {
-        const res = await api.getLeaderboard(selectedTimeframe, selectedTab);
+        const res = await api.getLeaderboard(selectedSort, selectedTimeframe, 'contributions');
         setData(res);
       } catch {
-        setError('লিডারবোর্ড ডাটা লোড করা সম্ভব হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।');
+        setError('লিডারবোর্ড লোড করা সম্ভব হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।');
       } finally {
         setIsLoading(false);
       }
@@ -45,14 +63,12 @@ export const LeaderboardPage: React.FC = () => {
   );
 
   useEffect(() => {
-    fetchLeaderboard(activeTab, timeframe);
-  }, [activeTab, timeframe, fetchLeaderboard]);
+    fetchLeaderboard(sortOption, timeframe);
+  }, [sortOption, timeframe, fetchLeaderboard]);
 
   const handleShare = async () => {
     const text =
-      activeTab === 'orders'
-        ? 'খাবার আসবে না — সবচেয়ে বেশি কাল্পনিক অর্ডারের লিডারবোর্ড দেখুন! 🍛\nhttps://khabarasbena.com/leaderboard'
-        : 'খাবার আসবে না — অবদানের লিডারবোর্ড দেখুন! আপনার কাল্পনিক অর্ডার, কারও বাস্তব খাবার! 🍛❤️\nhttps://khabarasbena.com/leaderboard';
+      'খাবার আসবে না — অবদানের লিডারবোর্ড দেখুন! আপনার কাল্পনিক অর্ডার, কারও বাস্তব খাবার! 🍛❤️\nhttps://khabarasbena.com/leaderboard';
     if (navigator.share) {
       try {
         await navigator.share({
@@ -70,34 +86,21 @@ export const LeaderboardPage: React.FC = () => {
     }
   };
 
-  const totalEntries = data?.total_count ?? data?.total_contributors ?? 0;
   const podiumEntries = data?.podium ?? [];
   const remainingEntries = data?.rankings ?? [];
-
-  // Podium positions: 1st in center, 2nd on left, 3rd on right
-  const first = podiumEntries[0] || null;
-  const second = podiumEntries[1] || null;
-  const third = podiumEntries[2] || null;
+  const allEntries: LeaderboardEntry[] = [...podiumEntries, ...remainingEntries];
+  const totalEntries = allEntries.length;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
-      {/* Header section */}
-      <div className="text-center space-y-4 max-w-2xl mx-auto">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+      {/* 1. Header Section */}
+      <div className="text-center space-y-3.5 max-w-2xl mx-auto">
         <Badge variant="primary" size="md">
-          {activeTab === 'orders' ? (
-            <>
-              <Flame className="w-3.5 h-3.5 text-brand-primary" />
-              <span>কাল্পনিক অর্ডারের ঝড়</span>
-            </>
-          ) : (
-            <>
-              <Heart className="w-3.5 h-3.5 fill-brand-primary" />
-              <span>শীর্ষ মানবহিতৈষী অবদানকারী</span>
-            </>
-          )}
+          <Heart className="w-3.5 h-3.5 fill-brand-primary" />
+          <span>খাদ্য সহায়তা তহবিল</span>
         </Badge>
 
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-main-text tracking-tight">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-main-text tracking-tight">
           অবদানের লিডারবোর্ড
         </h1>
 
@@ -105,72 +108,107 @@ export const LeaderboardPage: React.FC = () => {
           আপনার কাল্পনিক অর্ডার, কারও বাস্তব খাবার!
         </p>
 
-        <p className="text-xs sm:text-sm text-main-text/75 leading-relaxed">
-          {activeTab === 'orders'
-            ? 'সবচেয়ে বেশি কাল্পনিক অর্ডার করে যারা অনন্ত ধৈর্যের পরীক্ষা দিচ্ছেন, তাদের র‍্যাঙ্কিং! অর্ডারে কোনো নাম না দিলে স্বয়ংক্রিয় মজাদার ছদ্মনাম তৈরি হয়।'
-            : 'যাচাইকৃত অবদানের মাধ্যমে যারা মানুষের খাবার জোগাতে ভূমিকা রাখছেন, তাদের সম্মাননা তালিকা। সম্পূর্ণ অর্থ মানুষের খাদ্য সহায়তায় ব্যবহৃত হয়।'}
+        <p className="text-xs sm:text-sm text-main-text-muted leading-relaxed">
+          যারা কাল্পনিক অর্ডারের পাশাপাশি স্বেচ্ছায় অনুদান দিয়ে ক্ষুধার্ত মানুষের খাবারের সহায়তায় অংশ নিয়েছেন,
+          তাদের আন্তরিক ধন্যবাদ ও সম্মাননা তালিকা।
         </p>
+      </div>
 
-        {/* Primary View Switch Tabs: 1. সবচেয়ে বেশি অর্ডার | 2. শীর্ষ অবদানকারী */}
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <div className="inline-flex p-1.5 rounded-2xl bg-card-surface border-2 border-border-muted shadow-warm-xs">
-            <button
-              type="button"
-              onClick={() => setActiveTab('orders')}
-              className={`flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
-                activeTab === 'orders'
-                  ? 'bg-brand-primary text-white shadow-xs'
-                  : 'text-main-text/75 hover:text-main-text'
-              }`}
-            >
-              <Flame className="w-4 h-4" />
-              <span>সবচেয়ে বেশি অর্ডার</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('contributions')}
-              className={`flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
-                activeTab === 'contributions'
-                  ? 'bg-brand-primary text-white shadow-xs'
-                  : 'text-main-text/75 hover:text-main-text'
-              }`}
-            >
-              <Heart className="w-4 h-4" />
-              <span>শীর্ষ অবদানকারী</span>
-            </button>
+      {/* 2. Top Summary Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+        {/* Total Donations */}
+        <div className="rounded-2xl bg-card-surface border border-border-muted p-4 sm:p-5 shadow-warm-sm flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center shrink-0">
+            <Heart className="w-6 h-6 fill-brand-primary/20" />
           </div>
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-main-text-muted">মোট সংগৃহীত অনুদান</div>
+            <div className="text-xl sm:text-2xl font-black text-brand-primary truncate">
+              {formatPrice(data?.total_verified_amount_bdt || 0)}
+            </div>
+            <div className="text-[11px] text-main-text-muted truncate">
+              ১০০% অর্থ খাদ্য সহায়তায় যাবে
+            </div>
+          </div>
+        </div>
 
-          {/* Timeframe switch: সর্বকালের | এই মাসে */}
-          <div className="inline-flex p-1 rounded-xl bg-card-surface border border-border-muted text-xs">
-            <button
-              type="button"
-              onClick={() => setTimeframe('all')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
-                timeframe === 'all'
-                  ? 'bg-main-text text-page-bg shadow-2xs'
-                  : 'text-main-text/70 hover:text-main-text'
-              }`}
-            >
-              সর্বকালের
-            </button>
-            <button
-              type="button"
-              onClick={() => setTimeframe('month')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
-                timeframe === 'month'
-                  ? 'bg-main-text text-page-bg shadow-2xs'
-                  : 'text-main-text/70 hover:text-main-text'
-              }`}
-            >
-              এই মাসে
-            </button>
+        {/* Total Simulated Orders */}
+        <div className="rounded-2xl bg-card-surface border border-border-muted p-4 sm:p-5 shadow-warm-sm flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+            <ShoppingBag className="w-6 h-6" />
           </div>
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-main-text-muted">মোট কাল্পনিক অর্ডার</div>
+            <div className="text-xl sm:text-2xl font-black text-main-text truncate">
+              {toBengaliNumber(data?.total_orders_count || 0)}টি
+            </div>
+            <div className="text-[11px] text-main-text-muted truncate">
+              সিমুলেটরে প্লেস করা অর্ডার
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Filter Controls: Highest vs Recent Toggle & Timeframe */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+        {/* Toggle between Highest Donation vs Recent Donations */}
+        <div className="inline-flex p-1.5 rounded-2xl bg-card-surface border border-border-muted shadow-2xs w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => setSortOption('highest')}
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
+              sortOption === 'highest'
+                ? 'bg-brand-primary text-white shadow-xs'
+                : 'text-main-text-muted hover:text-main-text'
+            }`}
+          >
+            <Trophy className="w-4 h-4" />
+            <span>সর্বোচ্চ অবদান</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSortOption('recent')}
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
+              sortOption === 'recent'
+                ? 'bg-brand-primary text-white shadow-xs'
+                : 'text-main-text-muted hover:text-main-text'
+            }`}
+          >
+            <Clock className="w-4 h-4" />
+            <span>সাম্প্রতিক অবদান</span>
+          </button>
+        </div>
+
+        {/* Timeframe Filter */}
+        <div className="inline-flex p-1 rounded-xl bg-card-surface border border-border-muted text-xs self-center sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setTimeframe('all')}
+            className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
+              timeframe === 'all'
+                ? 'bg-main-text text-page-bg shadow-2xs'
+                : 'text-main-text-muted hover:text-main-text'
+            }`}
+          >
+            সর্বকালের
+          </button>
+          <button
+            type="button"
+            onClick={() => setTimeframe('month')}
+            className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
+              timeframe === 'month'
+                ? 'bg-main-text text-page-bg shadow-2xs'
+                : 'text-main-text-muted hover:text-main-text'
+            }`}
+          >
+            এই মাসে
+          </button>
         </div>
       </div>
 
       {/* Loading state */}
       {isLoading && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           <LoadingSkeleton count={3} />
         </div>
       )}
@@ -180,31 +218,27 @@ export const LeaderboardPage: React.FC = () => {
         <ErrorState
           title="ডাটা লোড হয়নি"
           message={error}
-          onRetry={() => fetchLeaderboard(activeTab, timeframe)}
+          onRetry={() => fetchLeaderboard(sortOption, timeframe)}
         />
       )}
 
       {/* Empty state */}
       {!isLoading && !error && totalEntries === 0 && (
-        <div className="text-center py-12 px-6 rounded-3xl bg-card-surface border border-border-muted shadow-warm-sm space-y-4 max-w-lg mx-auto">
+        <div className="text-center py-12 px-6 rounded-2xl bg-card-surface border border-border-muted shadow-warm-sm space-y-4 max-w-lg mx-auto">
           <div className="w-16 h-16 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 mx-auto">
             <Trophy className="w-8 h-8" />
           </div>
-          <h3 className="text-xl font-black text-main-text">
-            {activeTab === 'orders'
-              ? 'এখনো কেউ অর্ডারের তালিকায় জায়গা করে নেননি। প্রথম হতে চান?'
-              : 'এখনো কেউ অবদানের তালিকায় জায়গা করে নেননি। প্রথম হতে চান?'}
+          <h3 className="text-xl font-extrabold text-main-text">
+            এখনো কেউ অবদানের তালিকায় জায়গা করে নেননি। প্রথম হতে চান?
           </h3>
           <p className="text-xs sm:text-sm text-main-text-muted leading-relaxed">
-            {activeTab === 'orders'
-              ? 'একটি দ্রুত কাল্পনিক অর্ডার সম্পন্ন করুন এবং আপনার স্বয়ংক্রিয় মজাদার টাইটেলসহ লিডারবোর্ডের শীর্ষে উঠে আসুন!'
-              : 'একটি কাল্পনিক অর্ডারে স্বেচ্ছায় মাত্র ১ টাকা বা নিজের ইচ্ছামতো অবদান রেখে বাস্তব খাবার সহায়তায় অংশ নিন!'}
+            একটি কাল্পনিক অর্ডারে স্বেচ্ছায় মাত্র ১ টাকা বা নিজের ইচ্ছামতো অবদান রেখে বাস্তব খাবার সহায়তায় অংশ নিন!
           </p>
           <div className="pt-2">
-            <Link to="/food">
+            <Link to="/menu">
               <Button variant="primary" size="lg" className="gap-2 shadow-warm-xs">
                 <Utensils className="w-4 h-4" />
-                <span>প্রথম অর্ডার দিন</span>
+                <span>প্রথম অবদান রাখুন</span>
               </Button>
             </Link>
           </div>
@@ -213,136 +247,111 @@ export const LeaderboardPage: React.FC = () => {
 
       {/* Content when data exists */}
       {!isLoading && !error && totalEntries > 0 && (
-        <div className="space-y-10">
-          {/* Top-3 Podium */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end pt-4">
-            {/* 2nd Place Podium (Silver) */}
-            {second && (
-              <div className="order-2 sm:order-1 rounded-3xl bg-card-surface border-2 border-slate-300 p-5 sm:p-6 text-center shadow-warm-sm space-y-3 relative group hover:border-slate-400 transition-all">
-                <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-300 flex items-center justify-center text-slate-700 mx-auto shadow-xs">
-                  <Medal className="w-6 h-6 text-slate-500" />
-                </div>
-                <span className="inline-block px-3 py-0.5 rounded-full bg-slate-100 text-slate-800 text-xs font-black">
-                  ২য় স্থান
-                </span>
-                <div className="font-extrabold text-base sm:text-lg text-main-text truncate">
-                  {second.display_name}
-                </div>
-                <div className="text-2xl font-black text-brand-primary">
-                  {activeTab === 'orders'
-                    ? `${toBengaliNumber(second.order_count || 0)}টি অর্ডার`
-                    : formatPrice(second.total_amount_bdt)}
-                </div>
-                <div className="text-xs text-main-text-muted">
-                  {activeTab === 'orders'
-                    ? 'কাল্পনিক অর্ডার রেকর্ড'
-                    : `${toBengaliNumber(second.contribution_count)}টি যাচাইকৃত অর্ডার`}
-                </div>
-              </div>
-            )}
-
-            {/* 1st Place Podium (Gold & Trophy) */}
-            {first && (
-              <div className="order-1 sm:order-2 rounded-3xl bg-gradient-to-b from-amber-50 to-card-surface border-2 border-amber-400 p-6 sm:p-8 text-center shadow-warm-md space-y-3.5 relative scale-102 sm:scale-105 z-10">
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-amber-400 text-amber-950 px-3.5 py-1 rounded-full text-xs font-black flex items-center gap-1 shadow-xs">
-                  <Crown className="w-3.5 h-3.5 fill-amber-950" />
-                  <span>শীর্ষস্থান</span>
-                </div>
-
-                <div className="w-14 h-14 rounded-2xl bg-amber-400/20 border border-amber-400 flex items-center justify-center text-amber-700 mx-auto shadow-xs mt-2">
-                  <Trophy className="w-8 h-8 text-amber-600" />
-                </div>
-                <span className="inline-block px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-black">
-                  ১ম স্থান
-                </span>
-                <div className="font-black text-lg sm:text-xl text-main-text truncate">
-                  {first.display_name}
-                </div>
-                <div className="text-3xl font-black text-brand-primary">
-                  {activeTab === 'orders'
-                    ? `${toBengaliNumber(first.order_count || 0)}টি অর্ডার`
-                    : formatPrice(first.total_amount_bdt)}
-                </div>
-                <div className="text-xs font-semibold text-main-text-muted">
-                  {activeTab === 'orders'
-                    ? 'সর্বোচ্চ কাল্পনিক অর্ডারকারী'
-                    : `${toBengaliNumber(first.contribution_count)}টি যাচাইকৃত অর্ডার`}
-                </div>
-              </div>
-            )}
-
-            {/* 3rd Place Podium (Bronze) */}
-            {third && (
-              <div className="order-3 sm:order-3 rounded-3xl bg-card-surface border-2 border-amber-600/30 p-5 sm:p-6 text-center shadow-warm-sm space-y-3 relative group hover:border-amber-600/50 transition-all">
-                <div className="w-12 h-12 rounded-2xl bg-amber-100/60 border border-amber-600/30 flex items-center justify-center text-amber-800 mx-auto shadow-xs">
-                  <Award className="w-6 h-6 text-amber-700" />
-                </div>
-                <span className="inline-block px-3 py-0.5 rounded-full bg-amber-100/80 text-amber-900 text-xs font-black">
-                  ৩য় স্থান
-                </span>
-                <div className="font-extrabold text-base sm:text-lg text-main-text truncate">
-                  {third.display_name}
-                </div>
-                <div className="text-2xl font-black text-brand-primary">
-                  {activeTab === 'orders'
-                    ? `${toBengaliNumber(third.order_count || 0)}টি অর্ডার`
-                    : formatPrice(third.total_amount_bdt)}
-                </div>
-                <div className="text-xs text-main-text-muted">
-                  {activeTab === 'orders'
-                    ? 'কাল্পনিক অর্ডার রেকর্ড'
-                    : `${toBengaliNumber(third.contribution_count)}টি যাচাইকৃত অর্ডার`}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Remaining Rankings List (Rank 4 and onwards) */}
-          {remainingEntries.length > 0 && (
-            <div className="rounded-3xl bg-card-surface border border-border-muted p-5 sm:p-7 shadow-warm-xs space-y-4">
-              <h3 className="font-extrabold text-base sm:text-lg text-main-text border-b border-border-muted pb-3">
-                {activeTab === 'orders' ? 'পরবর্তী অর্ডারকারীরা' : 'অন্যান্য শীর্ষ অবদানকারীরা'}
+        <div className="space-y-8">
+          {/* Unified Leaderboard List with Top 5 Highlighting */}
+          <div className="rounded-2xl bg-card-surface border border-border-muted p-5 sm:p-6 shadow-warm-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-border-muted/60 pb-3">
+              <h3 className="font-bold text-base sm:text-lg text-main-text">
+                {sortOption === 'highest' ? 'শীর্ষ অবদানকারী তালিকা' : 'সাম্প্রতিক সকল অবদান'}
               </h3>
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-page-bg border border-border-muted text-main-text-muted">
+                {toBengaliNumber(allEntries.length)}টি রেকর্ড
+              </span>
+            </div>
 
-              <div className="divide-y divide-border-muted/50">
-                {remainingEntries.map((entry) => (
+            <div className="space-y-2.5">
+              {allEntries.map((entry, idx) => {
+                const isHighest = sortOption === 'highest';
+                const isRank1 = isHighest && idx === 0;
+                const isRank2 = isHighest && idx === 1;
+                const isRank3 = isHighest && idx === 2;
+                const isRank4 = isHighest && idx === 3;
+                const isRank5 = isHighest && idx === 4;
+
+                // Card container styling
+                let cardStyle =
+                  'bg-card-surface border-border-muted/60 hover:bg-page-bg/40 hover:border-border-muted';
+                let rankBadgeStyle = 'bg-page-bg border-border-muted text-main-text font-bold';
+                let amountStyle = 'text-brand-primary';
+
+                if (isRank1) {
+                  cardStyle =
+                    'bg-gradient-to-r from-amber-500/10 via-amber-100/30 to-card-surface border-amber-400/80 shadow-warm-xs ring-1 ring-amber-400/30';
+                  rankBadgeStyle =
+                    'bg-amber-400 text-amber-950 border-amber-400 font-black shadow-2xs';
+                  amountStyle = 'text-amber-600 sm:text-xl font-black';
+                } else if (isRank2) {
+                  cardStyle =
+                    'bg-gradient-to-r from-slate-200/50 via-slate-100/20 to-card-surface border-slate-300 shadow-warm-xs ring-1 ring-slate-300/40';
+                  rankBadgeStyle =
+                    'bg-slate-200 text-slate-800 border-slate-300 font-black';
+                  amountStyle = 'text-brand-primary font-black';
+                } else if (isRank3) {
+                  cardStyle =
+                    'bg-gradient-to-r from-amber-700/10 via-amber-100/20 to-card-surface border-amber-600/30 shadow-warm-xs ring-1 ring-amber-600/20';
+                  rankBadgeStyle =
+                    'bg-amber-100 text-amber-900 border-amber-300 font-black';
+                  amountStyle = 'text-brand-primary font-black';
+                } else if (isRank4 || isRank5) {
+                  cardStyle =
+                    'bg-brand-primary/[0.03] border-brand-primary/25 shadow-2xs';
+                  rankBadgeStyle =
+                    'bg-brand-primary/10 text-brand-primary border-brand-primary/20 font-bold';
+                  amountStyle = 'text-brand-primary font-black';
+                }
+
+                return (
                   <div
-                    key={entry.rank}
-                    className="flex items-center justify-between py-3.5 px-2 hover:bg-page-bg/50 rounded-xl transition-colors"
+                    key={`${entry.rank}-${entry.display_name}-${idx}`}
+                    className={`p-3.5 sm:p-4 rounded-xl border transition-all space-y-2.5 ${cardStyle}`}
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <span className="w-8 h-8 rounded-xl bg-page-bg font-extrabold text-sm text-main-text/75 flex items-center justify-center shrink-0">
-                        {toBengaliNumber(entry.rank)}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="font-bold text-sm sm:text-base text-main-text truncate">
-                          {entry.display_name}
+                    <div className="flex items-center justify-between gap-3">
+                      {/* Left: Rank & Donor Info */}
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`w-9 h-9 rounded-full border text-xs sm:text-sm flex items-center justify-center shrink-0 ${rankBadgeStyle}`}
+                        >
+                          {toBengaliNumber(entry.rank)}
+                        </span>
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="font-extrabold text-sm sm:text-base text-main-text truncate">
+                            {entry.display_name}
+                          </div>
+                          {entry.verified_at && (
+                            <div className="text-xs text-main-text-muted">
+                              {formatRelativeBengali(entry.verified_at)}
+                            </div>
+                          )}
                         </div>
-                        <div className="text-[11px] text-main-text-muted">
-                          {activeTab === 'orders'
-                            ? 'কাল্পনিক খাদক'
-                            : `${toBengaliNumber(entry.contribution_count)}টি অর্ডার`}
+                      </div>
+
+                      {/* Right: Amount */}
+                      <div className="text-right shrink-0">
+                        <div className={`text-base sm:text-lg font-black ${amountStyle}`}>
+                          {formatPrice(entry.total_amount_bdt)}
                         </div>
                       </div>
                     </div>
 
-                    <div className="text-base sm:text-lg font-black text-brand-primary shrink-0">
-                      {activeTab === 'orders'
-                        ? `${toBengaliNumber(entry.order_count || 0)}টি অর্ডার`
-                        : formatPrice(entry.total_amount_bdt)}
-                    </div>
+                    {/* Donor Note Display (if exists) */}
+                    {entry.donor_note && (
+                      <div className="ml-12 p-2.5 sm:p-3 rounded-xl bg-card-surface/90 border border-border-muted/60 text-xs sm:text-sm text-main-text/85 italic flex items-start gap-2 leading-relaxed shadow-2xs">
+                        <MessageSquareQuote className="w-4 h-4 text-brand-primary shrink-0 mt-0.5" />
+                        <span className="font-medium">“{entry.donor_note}”</span>
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          )}
+          </div>
 
-          {/* Share & Privacy Footer */}
+          {/* Privacy Guarantee & Share Footer */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-page-bg/70 border border-border-muted text-xs leading-relaxed">
             <div className="flex items-center gap-2 text-main-text/80">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>
-                <strong>গোপনীয়তার নিশ্চয়তা:</strong> কোনো ব্যক্তিগত নাম, ফোন নম্বর বা লেনদেন তথ্য
+                <strong>গোপনীয়তার অঙ্গীকার:</strong> কোনো ব্যক্তিগত ফোন নম্বর বা সংবেদনশীল লেনদেন তথ্য
                 পাবলিকলি প্রকাশ করা হয় না।
               </span>
             </div>

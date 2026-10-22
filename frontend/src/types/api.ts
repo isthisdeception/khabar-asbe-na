@@ -258,14 +258,18 @@ export interface LeaderboardEntry {
   contribution_count: number;
   order_count?: number;
   is_podium: boolean;
+  donor_note?: string;
+  verified_at?: string | null;
 }
 
 export interface LeaderboardResponse {
   tab?: 'orders' | 'contributions';
+  sort?: 'highest' | 'recent';
   timeframe: 'all' | 'month';
   total_count?: number;
   total_contributors: number;
   total_verified_amount_bdt: number;
+  total_orders_count?: number;
   podium: LeaderboardEntry[];
   rankings: LeaderboardEntry[];
 }

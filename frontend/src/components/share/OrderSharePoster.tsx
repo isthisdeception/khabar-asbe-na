@@ -260,54 +260,42 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
       </section>
 
       {/* ============================================================== */}
-      {/* SECTION D: Inspiring Proud Donor Banner or Free Order Badge     */}
+      {/* SECTION D: Inspiring Contribution Banner                        */}
       {/* ============================================================== */}
-      {effectiveContribution > 0 || hideAmount ? (
-        <div
-          className="relative z-10 flex items-center justify-between p-8 px-10 rounded-[36px]"
-          style={{
-            background: 'linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 50%, #DCFCE7 100%)',
-            border: '2.5px solid #86EFAC',
-            boxShadow: '0 16px 36px -10px rgba(16, 185, 129, 0.22), 0 6px 14px -4px rgba(16, 185, 129, 0.12)',
-            color: '#1D2520',
-          }}
-        >
-          <div className="flex items-center gap-6">
-            <div className="w-20 h-20 rounded-3xl bg-white border-2 border-[#86EFAC] flex items-center justify-center text-4xl shrink-0 shadow-sm">
-              💚
-            </div>
-            <div className="space-y-1">
-              <p className="text-2xl font-black text-[#1D2520] leading-snug tracking-tight">
-                এই অর্ডারের সাথে আপনি মানুষের খাবারের জন্য
-              </p>
-              <div className="flex items-center gap-2.5 pt-0.5">
-                <span className="text-[#047857] text-3xl font-black bg-[#DCFCE7] px-4 py-0.5 rounded-2xl border-2 border-[#86EFAC] shadow-2xs font-mono">
-                  {hideAmount ? '৳***' : `৳${toBengaliNumber(effectiveContribution)}`}
-                </span>
-                <span className="text-2xl font-black text-[#1D2520]">
-                  অবদান রেখেছেন!
-                </span>
-              </div>
+      <div
+        className="relative z-10 flex items-center justify-between p-8 px-10 rounded-[36px]"
+        style={{
+          background: 'linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 50%, #DCFCE7 100%)',
+          border: '2.5px solid #86EFAC',
+          boxShadow: '0 16px 36px -10px rgba(16, 185, 129, 0.22), 0 6px 14px -4px rgba(16, 185, 129, 0.12)',
+          color: '#1D2520',
+        }}
+      >
+        <div className="flex items-center gap-6">
+          <div className="w-20 h-20 rounded-3xl bg-white border-2 border-[#86EFAC] flex items-center justify-center text-4xl shrink-0 shadow-sm">
+            💚
+          </div>
+          <div className="space-y-1">
+            <p className="text-2xl font-black text-[#1D2520] leading-snug tracking-tight">
+              এই অর্ডারের সাথে আপনি মানুষের খাবারের জন্য
+            </p>
+            <div className="flex items-center gap-2.5 pt-0.5">
+              <span className="text-[#047857] text-3xl font-black bg-[#DCFCE7] px-4 py-0.5 rounded-2xl border-2 border-[#86EFAC] shadow-2xs font-mono">
+                {hideAmount ? '৳***' : `৳${toBengaliNumber(effectiveContribution)}`}
+              </span>
+              <span className="text-2xl font-black text-[#1D2520]">
+                অবদান রেখেছেন!
+              </span>
             </div>
           </div>
-          <div className="text-right text-xs font-bold text-[#1D2520] pl-7 border-l-2 border-[#86EFAC] shrink-0 hidden sm:block">
-            <span className="block text-[#065F46]/80 text-xs font-medium">খাবার কাল্পনিক হলেও</span>
-            <strong className="text-[#047857] text-xl font-black tracking-wide block mt-1">
-              পাশে দাঁড়ানো বাস্তব!
-            </strong>
-          </div>
         </div>
-      ) : (
-        <div className="relative z-10 flex items-center justify-between px-6 py-2.5 rounded-2xl bg-[#FFF9F2] border border-[#E8DFD5] text-xs font-bold text-[#1D2520]/80">
-          <div className="flex items-center gap-2">
-            <span className="text-base">💸</span>
-            <span>কাল্পনিক খাবারে কোনো টাকা খরচ হয়নি — <strong>১০০% ফ্রি বিনোদন!</strong></span>
-          </div>
-          <span className="px-3 py-1 rounded-xl bg-white border border-[#E8DFD5] text-[#E85D3F] font-black font-mono">
-            খরচ: ৳০ (ফ্রি)
-          </span>
+        <div className="text-right text-xs font-bold text-[#1D2520] pl-7 border-l-2 border-[#86EFAC] shrink-0 hidden sm:block">
+          <span className="block text-[#065F46]/80 text-xs font-medium">খাবার কাল্পনিক হলেও</span>
+          <strong className="text-[#047857] text-xl font-black tracking-wide block mt-1">
+            পাশে দাঁড়ানো বাস্তব!
+          </strong>
         </div>
-      )}
+      </div>
 
       {/* ============================================================== */}
       {/* SECTION F: Footer                                              */}

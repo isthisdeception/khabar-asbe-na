@@ -12,7 +12,6 @@ import {
   ShoppingBag,
   Trophy,
   ShieldCheck,
-  ChevronRight,
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { toBengaliNumber } from '../../utils/formatters';
@@ -50,11 +49,11 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
   const navItems = [
     { to: '/food', label: 'খাবার মেনু', icon: Utensils },
     { to: '/anything', label: 'কি খাব বুঝতে পারছি না', icon: HelpCircle },
-    { to: '/leaderboard', label: 'অবদানের লিডারবোর্ড', icon: Trophy },
-    { to: '/transparency', label: 'দানের হিসাব ও স্বচ্ছতা', icon: ShieldCheck },
     { to: '/recipes', label: 'বাঙালি রেসিপি', icon: BookOpen },
     { to: '/blog', label: 'গল্প ও ব্লগ', icon: Newspaper },
     { to: '/orders', label: 'আমার অর্ডার ইতিহাস', icon: Clock },
+    { to: '/leaderboard', label: 'অবদানের লিডারবোর্ড', icon: Trophy },
+    { to: '/transparency', label: 'দানের হিসাব ও স্বচ্ছতা', icon: ShieldCheck },
     { to: '/about', label: 'আমাদের সম্পর্কে', icon: Info },
   ];
 
@@ -74,21 +73,21 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
 
       {/* Drawer */}
       <div className="relative bg-card-surface w-full max-h-[85vh] rounded-t-3xl shadow-2xl border-t border-border-muted flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-250 z-10">
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border-muted/80 bg-page-bg/40">
+        <div className="flex items-center justify-between p-5 border-b border-border-muted bg-page-bg/50">
           <div className="flex items-center gap-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-brand-primary animate-pulse" />
-            <h2 className="text-base sm:text-lg font-extrabold text-main-text">মেনু নেভিগেশন</h2>
+            <span className="w-3 h-3 rounded-full bg-brand-primary animate-pulse" />
+            <h2 className="text-lg font-bold text-main-text">মেনু নেভিগেশন</h2>
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full text-main-text-muted hover:text-main-text hover:bg-card-surface border border-border-muted/70 flex items-center justify-center transition-colors focus-visible:outline-none"
+            className="p-2.5 rounded-xl text-main-text/70 hover:text-main-text hover:bg-card-surface border border-border-muted/60 focus-visible:outline-none"
             aria-label="মেনু বন্ধ করুন"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <nav className="p-3.5 sm:p-4 overflow-y-auto space-y-1 max-h-[calc(85vh-85px)]">
+        <nav className="px-6 py-4 sm:px-7 sm:py-5 overflow-y-auto space-y-1 max-h-[calc(85vh-80px)]">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -97,52 +96,37 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
                 to={item.to}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `group flex items-center justify-between px-3 py-2.5 rounded-xl transition-all ${
+                  `flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-colors ${
                     isActive
-                      ? 'bg-brand-primary/10 text-brand-primary font-bold border border-brand-primary/20 shadow-2xs'
-                      : 'text-main-text/80 hover:text-main-text hover:bg-page-bg/70 border border-transparent font-medium'
+                      ? 'bg-brand-primary/10 text-brand-primary'
+                      : 'text-main-text hover:bg-page-bg active:bg-page-bg'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                          isActive
-                            ? 'bg-brand-primary text-white shadow-2xs'
-                            : 'bg-page-bg text-main-text-muted group-hover:text-main-text group-hover:bg-card-surface border border-border-muted/60'
-                        }`}
-                      >
-                        <Icon className="w-4.5 h-4.5" />
-                      </div>
-                      <span className="text-sm sm:text-base font-semibold truncate">
-                        {item.label}
-                      </span>
-                    </div>
-                    {isActive ? (
-                      <span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />
-                    ) : (
-                      <ChevronRight className="w-4 h-4 text-border-muted group-hover:text-main-text-muted transition-colors shrink-0" />
-                    )}
+                    <Icon
+                      className={`w-4 h-4 shrink-0 transition-colors ${
+                        isActive ? 'text-brand-primary' : 'text-main-text/75'
+                      }`}
+                    />
+                    <span>{item.label}</span>
                   </>
                 )}
               </NavLink>
             );
           })}
 
-          <div className="pt-2.5 mt-2 border-t border-border-muted/60">
+          <div className="pt-2.5 mt-2 border-t border-border-muted">
             <button
               onClick={() => {
                 onClose();
                 openCart();
               }}
-              className="w-full flex items-center justify-between p-3 sm:p-3.5 rounded-xl bg-brand-primary text-white hover:bg-brand-primary-hover active:scale-[0.99] font-bold text-sm sm:text-base shadow-warm-xs transition-all"
+              className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-brand-primary text-white hover:bg-brand-primary-hover font-bold text-sm sm:text-base transition-colors shadow-warm-xs"
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-                  <ShoppingBag className="w-4.5 h-4.5 text-white" />
-                </div>
+                <ShoppingBag className="w-4 h-4 text-white" />
                 <span>আমার কার্ট দেখুন</span>
               </div>
               <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-bold">

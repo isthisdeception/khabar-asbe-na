@@ -77,8 +77,19 @@ export const TrackOrderPage: React.FC = () => {
   const locationState = location.state as {
     justOrdered?: boolean;
     contribution?: ContributionSummary;
+    customerName?: string;
   } | null;
   const justOrdered = locationState?.justOrdered;
+
+  const storedCustomerName =
+    locationState?.customerName ||
+    (() => {
+      try {
+        return sessionStorage.getItem('last_customer_name') || '';
+      } catch {
+        return '';
+      }
+    })();
 
   const [orderStatus, setOrderStatus] = useState<OrderStatusResponse | null>(null);
   const [contribution, setContribution] = useState<ContributionSummary | null>(
@@ -270,7 +281,8 @@ export const TrackOrderPage: React.FC = () => {
           items={orderStatus.items}
           totalBdt={orderStatus.display_total_bdt}
           riderJoke={currentJokeDialogue}
-          pseudonym={orderStatus.pseudonym}
+          pseudonym={storedCustomerName || orderStatus.pseudonym}
+          contributionAmount={contribution?.amount_bdt}
           verifiedContributionAmount={isContributionVerified ? contribution.amount_bdt : undefined}
           autoDownload={Boolean(justOrdered)}
         />

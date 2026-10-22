@@ -205,8 +205,9 @@ export const CheckoutPage: React.FC = () => {
       );
 
       // Store pseudonym for poster personalization
+      const finalDisplayName = displayName.trim() || res.pseudonym || 'খাদক';
       try {
-        sessionStorage.setItem('last_customer_name', res.pseudonym || 'খাদক');
+        sessionStorage.setItem('last_customer_name', finalDisplayName);
       } catch {}
 
       // Clear cart
@@ -228,6 +229,7 @@ export const CheckoutPage: React.FC = () => {
         state: {
           justOrdered: true,
           contribution: res.contribution,
+          customerName: finalDisplayName,
         },
       });
     } catch (err) {
@@ -526,29 +528,49 @@ export const CheckoutPage: React.FC = () => {
               </div>
             )}
 
-            {/* Zero-Taka Action Button (Shown ONLY when ৳০ is selected) */}
+            {/* Zero-Taka Action Button & Name Input (Shown ONLY when ৳০ is selected) */}
             {contributionOption === 'zero' && (
-              <div className="space-y-2">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  disabled={isSubmitting}
-                  className="w-full justify-center py-3.5 text-base font-extrabold rounded-xl shadow-warm-sm"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      <span>অর্ডার প্রসেস হচ্ছে…</span>
-                    </>
-                  ) : (
-                    <span>কাল্পনিক অর্ডার নিশ্চিত করুন →</span>
-                  )}
-                </Button>
+              <div className="space-y-4">
+                <div className="rounded-2xl bg-card-surface border border-border-muted p-4 shadow-xs space-y-2 text-left">
+                  <label htmlFor="zeroDisplayName" className="block text-xs font-bold text-main-text">
+                    পোস্টারে আপনার কোন নাম দেখাবে? <span className="text-main-text-muted font-normal">(ঐচ্ছিক)</span>
+                  </label>
+                  <input
+                    id="zeroDisplayName"
+                    type="text"
+                    maxLength={30}
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    placeholder="যেমন: তানভীর আহমেদ বা ফুচকাখোর রিয়াদ"
+                    className="w-full h-11 px-4 rounded-xl bg-page-bg border border-border-muted text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all placeholder:font-normal placeholder:text-main-text-muted/70"
+                  />
+                  <p className="text-[11px] text-main-text-muted leading-relaxed">
+                    পোস্টারে নিজের নাম দেখতে চাইলে লিখুন। খালি রাখলে মজাদার কাল্পনিক নাম (যেমন: বিরিয়ানি সম্রাট) বসবে।
+                  </p>
+                </div>
 
-                <p className="text-xs text-center text-main-text-muted leading-relaxed">
-                  শুধুই মজার জন্য। কোনো টাকা লাগবে না!
-                </p>
+                <div className="space-y-2">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    disabled={isSubmitting}
+                    className="w-full justify-center py-3.5 text-base font-extrabold rounded-xl shadow-warm-sm"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span>অর্ডার প্রসেস হচ্ছে…</span>
+                      </>
+                    ) : (
+                      <span>কাল্পনিক অর্ডার নিশ্চিত করুন →</span>
+                    )}
+                  </Button>
+
+                  <p className="text-xs text-center text-main-text-muted leading-relaxed">
+                    শুধুই মজার জন্য। কোনো টাকা লাগবে না!
+                  </p>
+                </div>
               </div>
             )}
 

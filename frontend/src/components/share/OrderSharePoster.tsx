@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UtensilsCrossed, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { UtensilsCrossed, AlertCircle } from 'lucide-react';
 import { toBengaliNumber, formatPrice } from '../../utils/formatters';
 import { formatShortOrderCode } from '../../utils/posterExport';
 
@@ -19,6 +19,7 @@ export interface OrderSharePosterProps {
   headlineLine1?: string;
   headlineLine2?: string;
   customerName?: string;
+  contributionAmount?: number;
   verifiedContributionAmount?: number;
   id?: string;
 }
@@ -31,11 +32,13 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
   headlineLine1 = 'অর্ডার কনফার্ম!',
   headlineLine2 = 'কিন্তু খাবার আসবে না! 💀',
   customerName,
+  contributionAmount,
   verifiedContributionAmount,
   id = 'order-share-poster-export',
 }) => {
   const [imageError, setImageError] = useState(false);
 
+  const effectiveContribution = verifiedContributionAmount || contributionAmount || 0;
   const shortCode = formatShortOrderCode(orderCode);
   const totalItemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -116,9 +119,10 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
       {/* ============================================================== */}
       <section className="relative z-10 my-2 text-center space-y-1">
         {displayName && (
-          <div className="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-white border border-[#E8DFD5] shadow-xs mb-2 text-sm font-bold text-[#1D2520]">
-            <span>👤 অর্ডারকারী:</span>
-            <span className="text-[#E85D3F] font-black text-base">{displayName}</span>
+          <div className="inline-flex items-center gap-2.5 px-6 py-2 rounded-full bg-white border-2 border-[#1D2520] shadow-sm mb-2 text-sm font-extrabold text-[#1D2520]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#E85D3F] animate-pulse" />
+            <span className="text-[#1D2520]/75 font-bold">অর্ডার করেছেন:</span>
+            <span className="text-[#E85D3F] font-black text-lg">{displayName}</span>
           </div>
         )}
 
@@ -241,10 +245,19 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
                 <span className="text-[#1D2520]/60 font-semibold block">ডেলিভারির সম্ভাবনা:</span>
                 <span className="font-extrabold text-[#E85D3F]">০% (অনন্তকাল অপেক্ষা)</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#FFF9F2] border border-[#E8DFD5] text-xs">
-                <span className="text-[#1D2520]/60 font-semibold block">পরিশোধিত অর্থ:</span>
-                <span className="font-extrabold text-[#1D2520]">৳০ (সম্পূর্ণ ফ্রি)</span>
-              </div>
+              {effectiveContribution > 0 ? (
+                <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs">
+                  <span className="text-emerald-900/80 font-bold block">মানবতায় অনুদান:</span>
+                  <span className="font-black text-emerald-700 text-sm">
+                    ৳{toBengaliNumber(effectiveContribution)} 💚
+                  </span>
+                </div>
+              ) : (
+                <div className="p-2.5 rounded-xl bg-[#FFF9F2] border border-[#E8DFD5] text-xs">
+                  <span className="text-[#1D2520]/60 font-semibold block">পরিশোধিত অর্থ:</span>
+                  <span className="font-extrabold text-[#1D2520]">৳০ (সম্পূর্ণ ফ্রি)</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -334,13 +347,39 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
       </section>
 
       {/* ============================================================== */}
-      {/* SECTION E: Optional Verified Contribution Highlight            */}
+      {/* SECTION E: Inspiring Proud Donor Banner or Free Order Badge     */}
       {/* ============================================================== */}
-      {verifiedContributionAmount && verifiedContributionAmount > 0 && (
-        <div className="relative z-10 flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-sm font-bold shadow-2xs">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>
-            এই অর্ডারের সাথে মানবিক সহায়তায় ৳{toBengaliNumber(verifiedContributionAmount)} অবদান যুক্ত হয়েছে (যাচাইকৃত)। ধন্যবাদ!
+      {effectiveContribution > 0 ? (
+        <div className="relative z-10 flex items-center justify-between p-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-emerald-500/10 to-amber-500/15 border-2 border-emerald-600/40 shadow-xs">
+          <div className="flex items-center gap-3.5">
+            <span className="text-3xl">💚</span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-black text-emerald-800 uppercase tracking-wider">
+                  {verifiedContributionAmount ? 'যাচাইকৃত অনুদান' : 'মানবিক সহায়তায় অবদান'}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black shadow-2xs">
+                  গর্বিত দাতা 🌟
+                </span>
+              </div>
+              <p className="text-base font-black text-[#1D2520] mt-0.5">
+                {displayName ? `${displayName} ` : ''}অনাহারীদের খাবারের তহবিলে <span className="text-emerald-700 font-black text-lg">৳{toBengaliNumber(effectiveContribution)}</span> অনুদান দিয়েছেন!
+              </p>
+            </div>
+          </div>
+          <div className="text-right text-xs font-bold text-[#1D2520]/75 pl-4 border-l border-emerald-600/30 shrink-0">
+            <span className="block text-[#1D2520]/60">খাবার কাল্পনিক হলেও</span>
+            <strong className="text-emerald-800 text-sm font-black">পাশে দাঁড়ানো বাস্তব!</strong>
+          </div>
+        </div>
+      ) : (
+        <div className="relative z-10 flex items-center justify-between px-6 py-2.5 rounded-2xl bg-[#FFF9F2] border border-[#E8DFD5] text-xs font-bold text-[#1D2520]/80">
+          <div className="flex items-center gap-2">
+            <span className="text-base">💸</span>
+            <span>কাল্পনিক খাবারে কোনো টাকা খরচ হয়নি — <strong>১০০% ফ্রি বিনোদন!</strong></span>
+          </div>
+          <span className="px-3 py-1 rounded-xl bg-white border border-[#E8DFD5] text-[#E85D3F] font-black font-mono">
+            খরচ: ৳০ (ফ্রি)
           </span>
         </div>
       )}

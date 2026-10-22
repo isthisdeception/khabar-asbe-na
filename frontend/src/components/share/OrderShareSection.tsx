@@ -27,6 +27,7 @@ export interface OrderShareSectionProps {
   totalBdt: number;
   riderJoke?: string;
   pseudonym?: string;
+  contributionAmount?: number;
   verifiedContributionAmount?: number;
   autoDownload?: boolean;
   className?: string;
@@ -38,6 +39,7 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
   totalBdt,
   riderJoke: providedRiderJoke,
   pseudonym = '',
+  contributionAmount,
   verifiedContributionAmount,
   autoDownload = false,
   className = '',
@@ -222,6 +224,7 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
               headlineLine1={selectedHeadline.line1}
               headlineLine2={selectedHeadline.line2}
               customerName={customerName}
+              contributionAmount={contributionAmount}
               verifiedContributionAmount={verifiedContributionAmount}
               id="order-share-poster-preview"
             />
@@ -328,6 +331,7 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
             headlineLine1={selectedHeadline.line1}
             headlineLine2={selectedHeadline.line2}
             customerName={customerName}
+            contributionAmount={contributionAmount}
             verifiedContributionAmount={verifiedContributionAmount}
             id="order-share-poster-export-node"
           />

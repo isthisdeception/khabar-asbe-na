@@ -7,7 +7,6 @@ import {
   ArrowRight,
   ShieldAlert,
   Clock,
-  ShoppingBag,
 } from 'lucide-react';
 
 import { api } from '../api/client';
@@ -18,7 +17,7 @@ import type {
   PublicStats,
   RecipeItem,
 } from '../types/api';
-import { formatPrice, toBengaliNumber } from '../utils/formatters';
+import { toBengaliNumber } from '../utils/formatters';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
@@ -30,6 +29,7 @@ import { DealCard } from '../components/deals/DealCard';
 import { CategoryStrip } from '../components/food/CategoryStrip';
 import { HomeFAQ } from '../components/home/HomeFAQ';
 import { HomeTransparencySection } from '../components/home/HomeTransparencySection';
+import { HeroSimulationDeck } from '../components/home/HeroSimulationDeck';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 
@@ -228,66 +228,13 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Featured Dish Spotlight Card */}
-          {featuredSpotlight && (
-            <div className="lg:col-span-5">
-              <div className="relative rounded-3xl bg-card-surface border border-border-muted p-5 shadow-warm-sm space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-800 text-xs font-bold">
-                    <span>আজকের সেরা পছন্দ</span>
-                  </span>
-                  <span className="text-xs font-semibold text-main-text/60">
-                    {featuredSpotlight.category_name_bn}
-                  </span>
-                </div>
-
-                {/* High-quality food image */}
-                <div className="h-48 sm:h-56 rounded-2xl overflow-hidden relative group bg-page-bg">
-                  <img
-                    src={featuredSpotlight.image_url || '/dhaka_kacchi_biryani.jpg'}
-                    alt={featuredSpotlight.name_bn}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    loading="eager"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
-                  <div className="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-card-surface/95 backdrop-blur-md border border-border-muted text-right shadow-xs">
-                    <div className="text-[10px] font-bold text-main-text-muted leading-none">কাল্পনিক মূল্য</div>
-                    <div className="text-sm font-black text-main-text mt-0.5">
-                      {formatPrice(featuredSpotlight.price_bdt)}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <h3 className="font-extrabold text-lg text-main-text">
-                    {featuredSpotlight.name_bn}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-main-text/75 line-clamp-2 leading-relaxed">
-                    {featuredSpotlight.short_description_bn}
-                  </p>
-                </div>
-
-                <div className="pt-2 flex items-center justify-between gap-3 border-t border-border-muted/60">
-                  <Link
-                    to={`/food/${featuredSpotlight.slug}`}
-                    className="text-xs sm:text-sm font-bold text-main-text/80 hover:text-brand-primary transition-colors"
-                  >
-                    বিস্তারিত দেখুন →
-                  </Link>
-
-                  <Button
-                    size="sm"
-                    variant="primary"
-                    onClick={handleSpotlightQuickAdd}
-                    className="gap-1.5 shadow-xs"
-                  >
-                    <ShoppingBag className="w-4 h-4" />
-                    <span>অর্ডার করুন</span>
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
+          {/* Right Column: Interactive 3-Step Simulation Card Deck */}
+          <div className="lg:col-span-5">
+            <HeroSimulationDeck
+              featuredFood={featuredSpotlight}
+              onQuickAdd={handleSpotlightQuickAdd}
+            />
+          </div>
         </div>
       </section>
 

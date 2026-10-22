@@ -13,8 +13,8 @@ export const SiteHeader: React.FC = () => {
     { to: '/food', label: 'খাবার' },
     { to: '/anything', label: 'কি খাব?' },
     { to: '/recipes', label: 'রেসিপি' },
-    { to: '/blog', label: 'গল্প ও ব্লগ' },
-    { to: '/about', label: 'আমাদের সম্পর্কে' },
+    { to: '/leaderboard', label: 'লিডারবোর্ড' },
+    { to: '/transparency', label: 'দানের হিসাব' },
     { to: '/orders', label: 'অর্ডার ইতিহাস' },
   ];
 

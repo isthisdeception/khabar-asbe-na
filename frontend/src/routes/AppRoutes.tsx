@@ -19,6 +19,8 @@ import { TermsPage } from '../pages/TermsPage';
 import { PhotoCreditsPage } from '../pages/PhotoCreditsPage';
 import { ContactPage } from '../pages/ContactPage';
 import { SponsorPage } from '../pages/SponsorPage';
+import { LeaderboardPage } from '../pages/LeaderboardPage';
+import { TransparencyPage } from '../pages/TransparencyPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 export const AppRoutes: React.FC = () => {
@@ -44,6 +46,8 @@ export const AppRoutes: React.FC = () => {
           <Route path="photo-credits" element={<PhotoCreditsPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="sponsor" element={<SponsorPage />} />
+          <Route path="leaderboard" element={<LeaderboardPage />} />
+          <Route path="transparency" element={<TransparencyPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

@@ -5,7 +5,17 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from apps.catalog.models import Food, FoodOption
-from .models import SimulatedOrder, SimulatedOrderItem, RiderJoke
+from .models import (
+    SimulatedOrder,
+    SimulatedOrderItem,
+    RiderJoke,
+    PaymentMethod,
+    Contribution,
+    ContributionAttempt,
+    DonationRecord,
+    generate_participant_hash,
+    generate_fictional_pseudonym,
+)
 from .districts import is_valid_district, get_division_for_district
 
 # Standard BD phone regex: +8801XXXXXXXXX or 01XXXXXXXXX (operators 3-9)
@@ -34,29 +44,34 @@ class SimulatedOrderItemInputSerializer(serializers.Serializer):
 
 
 class SimulatedOrderCreateSerializer(serializers.Serializer):
+    # Optional fields for effortless, minimal, and anonymous checkout
     customer_name = serializers.CharField(
         max_length=150,
-        required=True,
-        error_messages={'required': 'অনুগ্রহ করে আপনার নাম লিখুন।'}
+        required=False,
+        allow_blank=True,
+        default=''
     )
     customer_phone = serializers.CharField(
         max_length=30,
-        required=True,
-        error_messages={'required': 'অনুগ্রহ করে আপনার মোবাইল নম্বর লিখুন।'}
+        required=False,
+        allow_blank=True,
+        default=''
     )
     district = serializers.CharField(
         max_length=100,
-        required=True,
-        error_messages={'required': 'অনুগ্রহ করে আপনার জেলা নির্বাচন করুন।'}
+        required=False,
+        allow_blank=True,
+        default='ঢাকা'
     )
     area = serializers.CharField(
         max_length=255,
-        required=True,
-        error_messages={'required': 'অনুগ্রহ করে আপনার এলাকা বা থানার নাম লিখুন।'}
+        required=False,
+        allow_blank=True,
+        default='কাল্পনিক ডেলিভারি এরিনা'
     )
     consent_given = serializers.BooleanField(
-        required=True,
-        error_messages={'required': 'অর্ডার সিমুলেশনের জন্য শর্তাবলীতে সম্মতি প্রদান করা আবশ্যক।'}
+        required=False,
+        default=True
     )
     anonymous_session_id = serializers.CharField(
         max_length=100,
@@ -73,18 +88,59 @@ class SimulatedOrderCreateSerializer(serializers.Serializer):
         required=True,
         error_messages={'required': 'অর্ডারে অন্তত একটি খাবার নির্বাচন করতে হবে।'}
     )
+    contribution_option = serializers.ChoiceField(
+        choices=['zero', 'one', 'custom'],
+        required=False,
+        default='zero'
+    )
+    contribution_amount = serializers.IntegerField(
+        required=False,
+        default=0,
+        min_value=0,
+        max_value=100000
+    )
+    consent_leaderboard = serializers.BooleanField(
+        required=False,
+        default=True
+    )
+    public_name = serializers.CharField(
+        max_length=100,
+        required=False,
+        allow_blank=True,
+        default=''
+    )
+    is_anonymous = serializers.BooleanField(
+        required=False,
+        default=False
+    )
+    payment_method_code = serializers.CharField(
+        max_length=50,
+        required=False,
+        allow_blank=True,
+        default=''
+    )
+    transaction_id = serializers.CharField(
+        max_length=100,
+        required=False,
+        allow_blank=True,
+        default=''
+    )
+    donor_note = serializers.CharField(
+        max_length=255,
+        required=False,
+        allow_blank=True,
+        default=''
+    )
 
     def validate_customer_name(self, value):
-        name = value.strip()
-        if len(name) < 2:
-            raise serializers.ValidationError('অনুগ্রহ করে আপনার সঠিক নাম লিখুন (কমপক্ষে ২ অক্ষর)।')
-        return name
+        return (value or '').strip()
 
     def validate_customer_phone(self, value):
+        if not value:
+            return ''
         raw = re.sub(r'[\s\-]', '', value.strip())
-        if not BD_PHONE_REGEX.match(raw):
+        if raw and not BD_PHONE_REGEX.match(raw):
             raise serializers.ValidationError('একটি সঠিক বাংলাদেশী মোবাইল নম্বর দিন (যেমন: 01712345678)।')
-        # Normalize to 11 digits: 01XXXXXXXXX
         if raw.startswith('+88'):
             raw = raw[3:]
         elif raw.startswith('88'):
@@ -92,21 +148,21 @@ class SimulatedOrderCreateSerializer(serializers.Serializer):
         return raw
 
     def validate_district(self, value):
-        district = value.strip()
-        if not is_valid_district(district):
+        dist = (value or '').strip()
+        if not dist:
+            return 'ঢাকা'
+        if not is_valid_district(dist):
             raise serializers.ValidationError('অনুগ্রহ করে বাংলাদেশের ৬৪ জেলার মধ্য থেকে একটি সঠিক জেলা নির্বাচন করুন।')
-        return district
+        return dist
 
     def validate_area(self, value):
-        area = value.strip()
-        if len(area) < 2:
-            raise serializers.ValidationError('অনুগ্রহ করে আপনার এলাকা বা থানার নাম সঠিকভাবে লিখুন।')
-        return area
+        val = (value or '').strip()
+        return val if val else 'কাল্পনিক ডেলিভারি এরিনা'
 
     def validate_consent_given(self, value):
-        if not value:
+        if value is False:
             raise serializers.ValidationError('অর্ডার সিমুলেশনের জন্য আপনাকে অবশ্যই সম্মতি দিতে হবে।')
-        return value
+        return True
 
     def validate_items(self, value):
         if not value:
@@ -171,6 +227,37 @@ class SimulatedOrderCreateSerializer(serializers.Serializer):
                 'line_total_bdt': line_total,
             })
 
+        # Validate contribution option and amount
+        c_option = attrs.get('contribution_option', 'zero')
+        c_amount = attrs.get('contribution_amount', 0)
+        if c_option == 'zero':
+            attrs['contribution_amount'] = 0
+        elif c_option == 'one':
+            attrs['contribution_amount'] = 1
+        elif c_option == 'custom':
+            if not c_amount or c_amount < 1:
+                raise serializers.ValidationError({
+                    'contribution_amount': 'অনুগ্রহ করে ১ টাকা বা তার বেশি অবদানের পরিমাণ উল্লেখ করুন।'
+                })
+            if c_amount > 100000:
+                raise serializers.ValidationError({
+                    'contribution_amount': 'একবারে সর্বোচ্চ ১,০০,০০০ ৳ অবদান রাখা সম্ভব।'
+                })
+
+        # Check transaction_id deduplication if provided directly at checkout
+        raw_tx = attrs.get('transaction_id', '').strip().upper()
+        clean_tx = re.sub(r'[\s\-]', '', raw_tx)
+        attrs['transaction_id'] = clean_tx
+        if clean_tx:
+            duplicate = Contribution.objects.filter(
+                transaction_id__iexact=clean_tx,
+                status__in=['PENDING_VERIFICATION', 'VERIFIED']
+            ).exists()
+            if duplicate:
+                raise serializers.ValidationError({
+                    'transaction_id': 'এই লেনদেন আইডিটি (Transaction ID) পূর্বে জমা দেওয়া হয়েছে। অনুগ্রহ করে সঠিক আইডি লিখুন।'
+                })
+
         attrs['_validated_items'] = validated_items
         attrs['_total_bdt'] = total_bdt
         return attrs
@@ -179,10 +266,37 @@ class SimulatedOrderCreateSerializer(serializers.Serializer):
         validated_items = validated_data.pop('_validated_items')
         total_bdt = validated_data.pop('_total_bdt')
         validated_data.pop('items')
+        c_amount = validated_data.pop('contribution_amount', 0)
+        validated_data.pop('contribution_option', 'zero')
+        consent_leaderboard = validated_data.pop('consent_leaderboard', True)
+        public_name = validated_data.pop('public_name', '').strip()
+        is_anonymous = validated_data.pop('is_anonymous', False)
+        payment_method_code = validated_data.pop('payment_method_code', '').strip().lower()
+        transaction_id = validated_data.pop('transaction_id', '').strip().upper()
+        donor_note = validated_data.pop('donor_note', '').strip()
 
-        # Auto-infer division from district
-        district = validated_data['district']
+        # Resolve or reuse fun pseudonym for anonymous fictional order
+        anon_sid = validated_data.get('anonymous_session_id', '').strip()
+        pseudonym = ''
+        if anon_sid:
+            prev_order = (
+                SimulatedOrder.objects.filter(anonymous_session_id=anon_sid)
+                .exclude(pseudonym='')
+                .first()
+            )
+            if prev_order:
+                pseudonym = prev_order.pseudonym
+
+        if not pseudonym:
+            pseudonym = generate_fictional_pseudonym()
+
+        cust_name = validated_data.get('customer_name', '').strip()
+        if not cust_name:
+            cust_name = pseudonym
+
+        district = validated_data.get('district') or 'ঢাকা'
         division = get_division_for_district(district)
+        area = validated_data.get('area') or 'কাল্পনিক ডেলিভারি এরিনা'
 
         # Generate unique public order code: e.g. KB-XXXX-YYYY-ZZZZ
         while True:
@@ -193,14 +307,15 @@ class SimulatedOrderCreateSerializer(serializers.Serializer):
         with transaction.atomic():
             order = SimulatedOrder.objects.create(
                 public_order_code=code,
-                customer_name=validated_data['customer_name'],
-                customer_phone=validated_data['customer_phone'],
+                customer_name=cust_name,
+                customer_phone=validated_data.get('customer_phone', ''),
                 division=division,
                 district=district,
-                area=validated_data['area'],
-                consent_given=validated_data['consent_given'],
+                area=area,
+                pseudonym=pseudonym,
+                consent_given=True,
                 consent_timestamp=timezone.now(),
-                anonymous_session_id=validated_data.get('anonymous_session_id', ''),
+                anonymous_session_id=anon_sid,
                 items_total_bdt=total_bdt,
                 display_total_bdt=total_bdt,
                 simulation_status='created',
@@ -218,6 +333,61 @@ class SimulatedOrderCreateSerializer(serializers.Serializer):
                     line_total_bdt=item_data['line_total_bdt'],
                 )
 
+            if c_amount > 0:
+                while True:
+                    cb_code = f"CB-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}"
+                    if not Contribution.objects.filter(public_code=cb_code).exists():
+                        break
+
+                p_hash = generate_participant_hash(order.customer_phone or anon_sid or cb_code)
+
+                # Resolve public display name
+                if is_anonymous:
+                    resolved_public_name = 'Anonymous'
+                elif public_name:
+                    resolved_public_name = public_name
+                else:
+                    resolved_public_name = 'Anonymous'
+
+                # Check if payment was submitted at checkout
+                method_obj = None
+                initial_status = 'AWAITING_PAYMENT'
+                submitted_at = None
+                if payment_method_code:
+                    method_obj = PaymentMethod.objects.filter(
+                        code=payment_method_code,
+                        is_active=True
+                    ).first()
+
+                if transaction_id and method_obj:
+                    initial_status = 'PENDING_VERIFICATION'
+                    submitted_at = timezone.now()
+
+                contrib = Contribution.objects.create(
+                    public_code=cb_code,
+                    order=order,
+                    amount_bdt=c_amount,
+                    payment_method=method_obj,
+                    transaction_id=transaction_id,
+                    sender_phone=order.customer_phone,
+                    status=initial_status,
+                    consent_leaderboard=consent_leaderboard,
+                    public_name=resolved_public_name,
+                    participant_hash=p_hash,
+                    donor_note=donor_note,
+                    submitted_at=submitted_at,
+                )
+
+                if initial_status == 'PENDING_VERIFICATION':
+                    ContributionAttempt.objects.create(
+                        contribution=contrib,
+                        payment_method=method_obj,
+                        transaction_id=transaction_id,
+                        sender_phone=order.customer_phone,
+                        status='submitted',
+                        note='চেকআউটের সময় ব্যবহারকারী কর্তৃক সরাসরি সাবমিট করা হয়েছে।'
+                    )
+
         return order
 
 
@@ -233,11 +403,13 @@ class SimulatedOrderCreateResponseSerializer(serializers.ModelSerializer):
     track_url = serializers.SerializerMethodField()
     is_simulator = serializers.BooleanField(default=True, read_only=True)
     disclaimer_bn = serializers.SerializerMethodField()
+    contribution = serializers.SerializerMethodField()
 
     class Meta:
         model = SimulatedOrder
         fields = [
             'public_order_code',
+            'pseudonym',
             'status',
             'status_display_bn',
             'display_total_bdt',
@@ -246,6 +418,7 @@ class SimulatedOrderCreateResponseSerializer(serializers.ModelSerializer):
             'track_url',
             'is_simulator',
             'disclaimer_bn',
+            'contribution',
             'created_at',
         ]
 
@@ -270,6 +443,20 @@ class SimulatedOrderCreateResponseSerializer(serializers.ModelSerializer):
     def get_disclaimer_bn(self, obj):
         return "এটি একটি ফুড ডেলিভারি সিমুলেটর। কোনো আসল খাবার তৈরি বা ডেলিভারি করা হবে না।"
 
+    def get_contribution(self, obj):
+        contrib = obj.contributions.first()
+        if not contrib:
+            return None
+        return {
+            'public_code': contrib.public_code,
+            'amount_bdt': contrib.amount_bdt,
+            'status': contrib.status,
+            'status_display_bn': contrib.get_status_display(),
+            'rejection_reason_bn': contrib.rejection_reason_bn,
+            'consent_leaderboard': contrib.consent_leaderboard,
+            'public_name': contrib.public_name,
+        }
+
 
 class SimulatedOrderStatusSerializer(serializers.ModelSerializer):
     """
@@ -282,11 +469,13 @@ class SimulatedOrderStatusSerializer(serializers.ModelSerializer):
     timeline = serializers.SerializerMethodField()
     rider_jokes = serializers.SerializerMethodField()
     disclaimer_bn = serializers.SerializerMethodField()
+    contribution = serializers.SerializerMethodField()
 
     class Meta:
         model = SimulatedOrder
         fields = [
             'public_order_code',
+            'pseudonym',
             'status',
             'status_display_bn',
             'display_total_bdt',
@@ -295,6 +484,7 @@ class SimulatedOrderStatusSerializer(serializers.ModelSerializer):
             'timeline',
             'rider_jokes',
             'disclaimer_bn',
+            'contribution',
         ]
 
     def get_items(self, obj):
@@ -347,3 +537,158 @@ class SimulatedOrderStatusSerializer(serializers.ModelSerializer):
 
     def get_disclaimer_bn(self, obj):
         return "স্মরণ রাখবেন: এটি একটি ফুড সিমুলেটর। বাস্তব খাবার কখনো আসবে না!"
+
+    def get_contribution(self, obj):
+        contrib = obj.contributions.first()
+        if not contrib:
+            return None
+        return {
+            'public_code': contrib.public_code,
+            'amount_bdt': contrib.amount_bdt,
+            'status': contrib.status,
+            'status_display_bn': contrib.get_status_display(),
+            'payment_method_code': contrib.payment_method.code if contrib.payment_method else '',
+            'payment_method_name': contrib.payment_method.name_bn if contrib.payment_method else '',
+            'transaction_id': contrib.transaction_id,
+            'rejection_reason_bn': contrib.rejection_reason_bn,
+            'consent_leaderboard': contrib.consent_leaderboard,
+            'public_name': contrib.public_name,
+            'submitted_at': contrib.submitted_at,
+            'verified_at': contrib.verified_at,
+        }
+
+
+class PaymentMethodPublicSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PaymentMethod
+        fields = ['code', 'name_bn', 'recipient_number', 'instructions_bn', 'is_active', 'sort_order']
+
+
+class ContributionPublicSerializer(serializers.ModelSerializer):
+    status_display_bn = serializers.CharField(source='get_status_display', read_only=True)
+    payment_method_code = serializers.CharField(source='payment_method.code', read_only=True, default='')
+    payment_method_name = serializers.CharField(source='payment_method.name_bn', read_only=True, default='')
+    order_code = serializers.CharField(source='order.public_order_code', read_only=True, default='')
+
+    class Meta:
+        model = Contribution
+        fields = [
+            'public_code',
+            'order_code',
+            'amount_bdt',
+            'status',
+            'status_display_bn',
+            'payment_method_code',
+            'payment_method_name',
+            'transaction_id',
+            'rejection_reason_bn',
+            'consent_leaderboard',
+            'public_name',
+            'submitted_at',
+            'verified_at',
+            'created_at',
+        ]
+
+
+class ContributionSubmitPaymentSerializer(serializers.Serializer):
+    payment_method = serializers.CharField(
+        required=True,
+        error_messages={'required': 'পেমেন্ট মাধ্যম (বিকাশ, নগদ বা রকেট) নির্বাচন করুন।'}
+    )
+    transaction_id = serializers.CharField(
+        max_length=100,
+        required=True,
+        error_messages={'required': 'লেনদেনের ট্রানজ্যাকশন আইডি প্রদান করা আবশ্যক।'}
+    )
+    sender_phone = serializers.CharField(
+        max_length=30,
+        required=False,
+        allow_blank=True,
+        default=''
+    )
+    public_name = serializers.CharField(
+        max_length=100,
+        required=False,
+        allow_blank=True,
+        default=''
+    )
+    is_anonymous = serializers.BooleanField(
+        required=False,
+        default=False
+    )
+    donor_note = serializers.CharField(
+        max_length=255,
+        required=False,
+        allow_blank=True,
+        default=''
+    )
+    consent_leaderboard = serializers.BooleanField(
+        required=False,
+        default=None
+    )
+
+    def validate_payment_method(self, value):
+        method = PaymentMethod.objects.filter(code=value.strip().lower(), is_active=True).first()
+        if not method:
+            raise serializers.ValidationError('নির্বাচিত পেমেন্ট পদ্ধতিটি বর্তমানে সক্রিয় নয়।')
+        if not method.recipient_number.strip():
+            raise serializers.ValidationError('এই পদ্ধতিতে পেমেন্ট নম্বর এখনো কনফিগার করা হয়নি, সাময়িকভাবে অনুপলব্ধ।')
+        return method
+
+    def validate_transaction_id(self, value):
+        raw = value.strip().upper()
+        if len(raw) < 4:
+            raise serializers.ValidationError('একটি সঠিক ট্রানজ্যাকশন আইডি দিন (কমপক্ষে ৪ অক্ষর)।')
+
+        contribution = self.context.get('contribution')
+        qs = Contribution.objects.filter(
+            transaction_id__iexact=raw,
+            status__in=['PENDING_VERIFICATION', 'VERIFIED']
+        )
+        if contribution:
+            qs = qs.exclude(id=contribution.id)
+        if qs.exists():
+            raise serializers.ValidationError('এই ট্রানজ্যাকশন আইডিটি ইতিমধ্যে একবার জমা দেওয়া হয়েছে। অনুগ্রহ করে সঠিক আইডি লিখুন।')
+        return raw
+
+
+class LeaderboardEntrySerializer(serializers.Serializer):
+    rank = serializers.IntegerField()
+    display_name = serializers.CharField()
+    total_amount_bdt = serializers.IntegerField(default=0)
+    contribution_count = serializers.IntegerField(default=0)
+    order_count = serializers.IntegerField(default=0)
+    is_podium = serializers.BooleanField(default=False)
+
+
+class LeaderboardResponseSerializer(serializers.Serializer):
+    tab = serializers.CharField(default='orders')
+    timeframe = serializers.CharField(default='all')
+    total_count = serializers.IntegerField(default=0)
+    total_contributors = serializers.IntegerField(default=0)
+    total_verified_amount_bdt = serializers.IntegerField(default=0)
+    podium = LeaderboardEntrySerializer(many=True)
+    rankings = LeaderboardEntrySerializer(many=True)
+
+
+class DonationRecordPublicSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DonationRecord
+        fields = [
+            'id',
+            'amount_bdt',
+            'donation_date',
+            'recipient_organization_bn',
+            'purpose_bn',
+            'description_bn',
+            'evidence_url',
+        ]
+
+
+class TransparencyDashboardSerializer(serializers.Serializer):
+    total_collected_bdt = serializers.IntegerField()
+    total_donated_bdt = serializers.IntegerField()
+    remaining_to_donate_bdt = serializers.IntegerField()
+    total_verified_contributions_count = serializers.IntegerField()
+    donations = DonationRecordPublicSerializer(many=True)
+

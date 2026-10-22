@@ -12,6 +12,12 @@ import type {
   CreateOrderPayload,
   CreateOrderResponse,
   OrderStatusResponse,
+  PaymentMethod,
+  ContributionSummary,
+  SubmitPaymentPayload,
+  SubmitPaymentResponse,
+  LeaderboardResponse,
+  TransparencyStats,
 } from '../types/api';
 
 const API_BASE_URL =
@@ -213,4 +219,50 @@ export const api = {
       body: JSON.stringify({ simulation_status: simulationStatus }),
     });
   },
+
+  /**
+   * Fetch active public payment methods
+   */
+  async getPaymentMethods(): Promise<PaymentMethod[]> {
+    return apiRequest<PaymentMethod[]>('/contributions/payment-methods/');
+  },
+
+  /**
+   * Get safe contribution status by public code
+   */
+  async getContribution(publicCode: string): Promise<ContributionSummary> {
+    return apiRequest<ContributionSummary>(`/contributions/${publicCode}/`);
+  },
+
+  /**
+   * Submit manual Send Money payment details for verification
+   */
+  async submitContributionPayment(
+    publicCode: string,
+    payload: SubmitPaymentPayload
+  ): Promise<SubmitPaymentResponse> {
+    return apiRequest<SubmitPaymentResponse>(`/contributions/${publicCode}/submit-payment/`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  /**
+   * Fetch public leaderboard data
+   */
+  async getLeaderboard(
+    timeframe: 'all' | 'month' = 'all',
+    tab: 'orders' | 'contributions' = 'orders'
+  ): Promise<LeaderboardResponse> {
+    const query = new URLSearchParams({ timeframe, tab });
+    return apiRequest<LeaderboardResponse>(`/contributions/leaderboard/?${query.toString()}`);
+  },
+
+  /**
+   * Fetch public donation transparency statistics and records
+   */
+  async getTransparencyData(): Promise<TransparencyStats> {
+    return apiRequest<TransparencyStats>('/contributions/transparency/');
+  },
 };
+

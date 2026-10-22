@@ -12,7 +12,6 @@ import {
   Check,
   FastForward,
   RotateCcw,
-  Sparkles,
 } from 'lucide-react';
 
 import { api, ApiError } from '../api/client';
@@ -26,6 +25,9 @@ import { ErrorState } from '../components/ui/ErrorState';
 import { RiderMapIllustration } from '../components/tracking/RiderMapIllustration';
 import { RiderCallModal } from '../components/tracking/RiderCallModal';
 import { OrderShareSection } from '../components/share/OrderShareSection';
+import { PaymentInstructionsPanel } from '../components/contribution/PaymentInstructionsPanel';
+import { ContributionAchievementCard } from '../components/contribution/ContributionAchievementCard';
+import type { ContributionSummary } from '../types/api';
 
 const TRACKING_STEPS = [
   {
@@ -73,9 +75,13 @@ const TRACKING_STEPS = [
 export const TrackOrderPage: React.FC = () => {
   const { orderCode } = useParams<{ orderCode: string }>();
   const location = useLocation();
-  const justOrdered = (location.state as { justOrdered?: boolean } | null)?.justOrdered;
+  const locationState = location.state as { justOrdered?: boolean; contribution?: ContributionSummary } | null;
+  const justOrdered = locationState?.justOrdered;
 
   const [orderStatus, setOrderStatus] = useState<OrderStatusResponse | null>(null);
+  const [contribution, setContribution] = useState<ContributionSummary | null>(
+    locationState?.contribution || null
+  );
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -93,6 +99,9 @@ export const TrackOrderPage: React.FC = () => {
     try {
       const data = await api.getOrderStatus(orderCode);
       setOrderStatus(data);
+      if (data.contribution) {
+        setContribution(data.contribution);
+      }
 
       // Determine initial step from backend status if present
       const foundIdx = TRACKING_STEPS.findIndex((s) => s.key === data.status);
@@ -211,19 +220,27 @@ export const TrackOrderPage: React.FC = () => {
           কোথায় আপনার খাবার?
         </h1>
 
-        {/* Just Ordered Celebration Notice */}
+        {/* Just Ordered Celebration Notice with brand punchline */}
         {justOrdered && (
-          <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-900 rounded-2xl p-4 text-sm font-bold flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-emerald-600 shrink-0" />
-              <span>আপনার কাল্পনিক অর্ডার সম্পন্ন হয়েছে! বন্ধুদের সাথে শেয়ার করতে নিচের পোস্টারটি দেখুন।</span>
+          <div className="bg-gradient-to-r from-amber-500/15 via-brand-primary/10 to-amber-500/15 border-2 border-brand-primary/30 text-main-text rounded-3xl p-5 sm:p-6 text-center space-y-3 shadow-warm-xs">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span>অর্ডার কনফার্ম! কিন্তু খাবার আসবে না! 💀</span>
             </div>
-            <a
-              href="#order-share-poster"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-2xs shrink-0"
-            >
-              <span>পোস্টার ডাউনলোড ও শেয়ার ↓</span>
-            </a>
+            <h2 className="text-xl sm:text-2xl font-black text-main-text">
+              আপনার খাবার রওনা দিয়েছে… কল্পনায়! 😭
+            </h2>
+            <p className="text-xs sm:text-sm text-main-text/75 max-w-md mx-auto leading-relaxed">
+              বাস্তবে কোনো খাবার ডেলিভারি হবে না। বন্ধুদের সাথে এই কৌতুক শেয়ার করতে নিচের পোস্টারটি দেখুন বা ডাউনলোড করুন!
+            </p>
+            <div className="pt-1">
+              <a
+                href="#order-share-poster"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-primary text-white text-xs sm:text-sm font-extrabold hover:bg-brand-primary/90 transition-all shadow-warm-xs"
+              >
+                <span>শেয়ারেবল পোস্টার দেখুন ও ডাউনলোড করুন ↓</span>
+              </a>
+            </div>
           </div>
         )}
 
@@ -257,6 +274,20 @@ export const TrackOrderPage: React.FC = () => {
           </a>
         </div>
       </div>
+
+      {/* Contribution Panel (Send Money / Status / Achievement Card) */}
+      {contribution && (
+        <section className="space-y-6">
+          <PaymentInstructionsPanel
+            contribution={contribution}
+            onContributionUpdated={(updated) => setContribution(updated)}
+          />
+
+          {contribution.status === 'VERIFIED' && (
+            <ContributionAchievementCard contribution={contribution} />
+          )}
+        </section>
+      )}
 
       {/* 2. Stylized Route Map Illustration */}
       <RiderMapIllustration

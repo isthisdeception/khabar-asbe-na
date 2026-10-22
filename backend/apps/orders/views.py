@@ -1,12 +1,26 @@
+import zoneinfo
+from django.db.models import Sum, Count, Min, Max
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
-from .models import SimulatedOrder
+from .models import (
+    SimulatedOrder,
+    PaymentMethod,
+    Contribution,
+    ContributionAttempt,
+    DonationRecord,
+)
 from .serializers import (
     SimulatedOrderCreateSerializer,
     SimulatedOrderCreateResponseSerializer,
     SimulatedOrderStatusSerializer,
+    PaymentMethodPublicSerializer,
+    ContributionPublicSerializer,
+    ContributionSubmitPaymentSerializer,
+    LeaderboardResponseSerializer,
+    TransparencyDashboardSerializer,
 )
 
 
@@ -51,7 +65,7 @@ class OrderStatusView(APIView):
     def get_order(self, public_order_code):
         return (
             SimulatedOrder.objects.filter(public_order_code=public_order_code)
-            .prefetch_related('items')
+            .prefetch_related('items', 'contributions')
             .first()
         )
 
@@ -89,3 +103,299 @@ class OrderStatusView(APIView):
             },
             status=status.HTTP_400_BAD_REQUEST
         )
+
+
+class PaymentMethodListView(APIView):
+    """
+    GET /api/v1/contributions/payment-methods/
+    Returns active payment methods configured with valid recipient numbers.
+    """
+    authentication_classes = []
+    permission_classes = []
+
+    def get(self, request):
+        methods = PaymentMethod.objects.filter(
+            is_active=True
+        ).exclude(recipient_number='').order_by('sort_order', 'id')
+        serializer = PaymentMethodPublicSerializer(methods, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class ContributionDetailView(APIView):
+    """
+    GET /api/v1/contributions/<public_code>/
+    Returns safe, non-sensitive contribution state.
+    """
+    authentication_classes = []
+    permission_classes = []
+
+    def get(self, request, public_code):
+        contrib = (
+            Contribution.objects.filter(public_code=public_code)
+            .select_related('payment_method', 'order')
+            .first()
+        )
+        if not contrib:
+            return Response(
+                {"error": "এই কোডের কোনো অবদান খুঁজে পাওয়া যায়নি।"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        serializer = ContributionPublicSerializer(contrib)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class ContributionSubmitPaymentView(APIView):
+    """
+    POST /api/v1/contributions/<public_code>/submit-payment/
+    Validates Send Money transaction submission and updates status to PENDING_VERIFICATION.
+    Enforces duplicate TxID prevention and logs submission attempt.
+    """
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request, public_code):
+        contrib = (
+            Contribution.objects.filter(public_code=public_code)
+            .select_related('payment_method')
+            .first()
+        )
+        if not contrib:
+            return Response(
+                {"error": "এই কোডের কোনো অবদান খুঁজে পাওয়া যায়নি।"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        if contrib.status == 'VERIFIED':
+            return Response(
+                {"error": "এই অবদানটি ইতিমধ্যে যাচাই করা হয়েছে। পুনরায় সাবমিট করার প্রয়োজন নেই।"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        serializer = ContributionSubmitPaymentSerializer(
+            data=request.data,
+            context={'contribution': contrib}
+        )
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "error": "পেমেন্ট তথ্য যাচাই করা সম্ভব হয়নি। অনুগ্রহ করে সঠিক তথ্য দিন।",
+                    "details": serializer.errors,
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        validated = serializer.validated_data
+        method = validated['payment_method']
+        tx_id = validated['transaction_id']
+        sender_phone = validated.get('sender_phone', '')
+        public_name = validated.get('public_name', '')
+        is_anonymous = validated.get('is_anonymous', False)
+        donor_note = validated.get('donor_note', '').strip()
+        consent_leaderboard = validated.get('consent_leaderboard')
+
+        # Update contribution fields
+        contrib.payment_method = method
+        contrib.transaction_id = tx_id
+        if sender_phone:
+            contrib.sender_phone = sender_phone
+
+        if is_anonymous:
+            contrib.public_name = 'Anonymous'
+        elif public_name:
+            contrib.public_name = public_name.strip()
+        else:
+            contrib.public_name = 'Anonymous'
+
+        if donor_note:
+            contrib.donor_note = donor_note
+        if consent_leaderboard is not None:
+            contrib.consent_leaderboard = consent_leaderboard
+        else:
+            contrib.consent_leaderboard = True
+
+        contrib.status = 'PENDING_VERIFICATION'
+        contrib.submitted_at = timezone.now()
+        contrib.rejection_reason_bn = ''
+        contrib.save()
+
+        # Audit attempt
+        ContributionAttempt.objects.create(
+            contribution=contrib,
+            payment_method=method,
+            transaction_id=tx_id,
+            sender_phone=sender_phone,
+            status='submitted',
+            note=f"ব্যবহারকারী সাবমিট: {donor_note}" if donor_note else 'ব্যবহারকারী কর্তৃক সাবমিট করা হয়েছে।'
+        )
+
+        resp_serializer = ContributionPublicSerializer(contrib)
+        return Response(
+            {
+                "message_bn": "আপনার লেনদেনের তথ্য জমা হয়েছে। যাচাই সম্পন্ন হলে অবদানের অবস্থা আপডেট হবে।",
+                "contribution": resp_serializer.data,
+            },
+            status=status.HTTP_200_OK
+        )
+
+
+class LeaderboardView(APIView):
+    """
+    GET /api/v1/contributions/leaderboard/?tab=orders|contributions&timeframe=all|month
+    Provides two leaderboards:
+      1. tab=orders: Ranks visitors by completed fictional orders using generated pseudonyms.
+      2. tab=contributions: Ranks supporters by verified positive contributions.
+    CRITICAL: Privacy preserved — never returns raw phone, address, or TxIDs.
+    """
+    authentication_classes = []
+    permission_classes = []
+
+    def get(self, request):
+        tab = request.query_params.get('tab', 'contributions')
+        if tab not in ('orders', 'contributions'):
+            tab = 'contributions'
+
+        timeframe = request.query_params.get('timeframe', 'all')
+        if timeframe not in ('all', 'month'):
+            timeframe = 'all'
+
+        dhaka_tz = zoneinfo.ZoneInfo('Asia/Dhaka')
+        now_dhaka = timezone.now().astimezone(dhaka_tz)
+
+        if tab == 'orders':
+            orders_qs = SimulatedOrder.objects.exclude(pseudonym='')
+            if timeframe == 'month':
+                orders_qs = orders_qs.filter(
+                    created_at__year=now_dhaka.year,
+                    created_at__month=now_dhaka.month
+                )
+
+            aggregated = (
+                orders_qs.values('pseudonym')
+                .annotate(
+                    order_count=Count('id'),
+                    earliest_order=Min('created_at'),
+                    display_name=Max('pseudonym')
+                )
+                .order_by('-order_count', 'earliest_order')
+            )
+
+            entries = []
+            for idx, item in enumerate(aggregated, start=1):
+                name = (item['display_name'] or '').strip()
+                if not name:
+                    name = f'কাচ্চি প্রেমিক #{idx:04X}'
+                entries.append({
+                    'rank': idx,
+                    'display_name': name,
+                    'total_amount_bdt': 0,
+                    'contribution_count': 0,
+                    'order_count': item['order_count'],
+                    'is_podium': idx <= 3,
+                })
+
+            podium = entries[:3]
+            rankings = entries[3:]
+
+            payload = {
+                'tab': 'orders',
+                'timeframe': timeframe,
+                'total_count': len(entries),
+                'total_contributors': len(entries),
+                'total_verified_amount_bdt': 0,
+                'podium': podium,
+                'rankings': rankings,
+            }
+            serializer = LeaderboardResponseSerializer(payload)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+
+        else:
+            # tab == 'contributions'
+            qs = Contribution.objects.filter(
+                status='VERIFIED',
+                consent_leaderboard=True
+            )
+
+            if timeframe == 'month':
+                qs = qs.filter(
+                    verified_at__year=now_dhaka.year,
+                    verified_at__month=now_dhaka.month
+                )
+
+            aggregated = (
+                qs.values('participant_hash')
+                .annotate(
+                    total_bdt=Sum('amount_bdt'),
+                    contrib_count=Count('id'),
+                    earliest_verified=Min('verified_at'),
+                    latest_name=Max('public_name')
+                )
+                .order_by('-total_bdt', 'earliest_verified')
+            )
+
+            entries = []
+            for idx, item in enumerate(aggregated, start=1):
+                name = (item['latest_name'] or '').strip()
+                if not name:
+                    name = 'Anonymous'
+                entries.append({
+                    'rank': idx,
+                    'display_name': name,
+                    'total_amount_bdt': item['total_bdt'],
+                    'contribution_count': item['contrib_count'],
+                    'order_count': item['contrib_count'],
+                    'is_podium': idx <= 3,
+                })
+
+            podium = entries[:3]
+            rankings = entries[3:]
+
+            payload = {
+                'tab': 'contributions',
+                'timeframe': timeframe,
+                'total_count': len(entries),
+                'total_contributors': len(entries),
+                'total_verified_amount_bdt': sum(e['total_amount_bdt'] for e in entries),
+                'podium': podium,
+                'rankings': rankings,
+            }
+
+            serializer = LeaderboardResponseSerializer(payload)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class TransparencyDashboardView(APIView):
+    """
+    GET /api/v1/contributions/transparency/
+    Calculates total collected (from verified contributions),
+    total donated (from published donation records), and remaining to donate.
+    """
+    authentication_classes = []
+    permission_classes = []
+
+    def get(self, request):
+        total_collected = Contribution.objects.filter(status='VERIFIED').aggregate(
+            total=Sum('amount_bdt')
+        )['total'] or 0
+
+        donations_qs = DonationRecord.objects.filter(
+            is_published=True
+        ).order_by('-donation_date', '-created_at')
+
+        total_donated = donations_qs.aggregate(
+            total=Sum('amount_bdt')
+        )['total'] or 0
+
+        remaining = max(0, total_collected - total_donated)
+        verified_count = Contribution.objects.filter(status='VERIFIED').count()
+
+        payload = {
+            'total_collected_bdt': total_collected,
+            'total_donated_bdt': total_donated,
+            'remaining_to_donate_bdt': remaining,
+            'total_verified_contributions_count': verified_count,
+            'donations': donations_qs,
+        }
+
+        serializer = TransparencyDashboardSerializer(payload)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+

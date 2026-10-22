@@ -126,17 +126,26 @@ export interface OrderItemInput {
 }
 
 export interface CreateOrderPayload {
-  customer_name: string;
-  customer_phone: string;
-  district: string;
-  area: string;
-  consent_given: boolean;
+  customer_name?: string;
+  customer_phone?: string;
+  district?: string;
+  area?: string;
+  consent_given?: boolean;
   anonymous_session_id?: string;
   items: OrderItemInput[];
+  contribution_option?: 'zero' | 'one' | 'custom';
+  contribution_amount?: number;
+  consent_leaderboard?: boolean;
+  public_name?: string;
+  is_anonymous?: boolean;
+  payment_method_code?: string;
+  transaction_id?: string;
+  donor_note?: string;
 }
 
 export interface CreateOrderResponse {
   public_order_code: string;
+  pseudonym?: string;
   status: string;
   status_display_bn: string;
   display_total_bdt: number;
@@ -151,6 +160,7 @@ export interface CreateOrderResponse {
   track_url: string;
   is_simulator: boolean;
   disclaimer_bn: string;
+  contribution?: ContributionSummary | null;
   created_at: string;
 }
 
@@ -181,6 +191,7 @@ export interface OrderStatusItem {
 
 export interface OrderStatusResponse {
   public_order_code: string;
+  pseudonym?: string;
   status: string;
   status_display_bn: string;
   display_total_bdt: number;
@@ -189,4 +200,91 @@ export interface OrderStatusResponse {
   timeline: OrderStatusTimelineStep[];
   rider_jokes: RiderJokeItem[];
   disclaimer_bn: string;
+  contribution?: ContributionSummary | null;
 }
+
+export type ContributionStatus =
+  | 'AWAITING_PAYMENT'
+  | 'PENDING_VERIFICATION'
+  | 'VERIFIED'
+  | 'REJECTED'
+  | 'CANCELLED';
+
+export interface PaymentMethod {
+  code: string;
+  name_bn: string;
+  recipient_number: string;
+  instructions_bn: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface ContributionSummary {
+  public_code: string;
+  order_code?: string;
+  amount_bdt: number;
+  status: ContributionStatus;
+  status_display_bn: string;
+  payment_method_code?: string;
+  payment_method_name?: string;
+  transaction_id?: string;
+  rejection_reason_bn?: string;
+  consent_leaderboard: boolean;
+  public_name?: string;
+  submitted_at?: string | null;
+  verified_at?: string | null;
+  created_at?: string;
+}
+
+export interface SubmitPaymentPayload {
+  payment_method: string;
+  transaction_id: string;
+  sender_phone?: string;
+  public_name?: string;
+  is_anonymous?: boolean;
+  donor_note?: string;
+  consent_leaderboard?: boolean;
+}
+
+export interface SubmitPaymentResponse {
+  message_bn: string;
+  contribution: ContributionSummary;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  display_name: string;
+  total_amount_bdt: number;
+  contribution_count: number;
+  order_count?: number;
+  is_podium: boolean;
+}
+
+export interface LeaderboardResponse {
+  tab?: 'orders' | 'contributions';
+  timeframe: 'all' | 'month';
+  total_count?: number;
+  total_contributors: number;
+  total_verified_amount_bdt: number;
+  podium: LeaderboardEntry[];
+  rankings: LeaderboardEntry[];
+}
+
+export interface DonationRecord {
+  id: number;
+  amount_bdt: number;
+  donation_date: string;
+  recipient_organization_bn: string;
+  purpose_bn: string;
+  description_bn: string;
+  evidence_url?: string;
+}
+
+export interface TransparencyStats {
+  total_collected_bdt: number;
+  total_donated_bdt: number;
+  remaining_to_donate_bdt: number;
+  total_verified_contributions_count: number;
+  donations: DonationRecord[];
+}
+

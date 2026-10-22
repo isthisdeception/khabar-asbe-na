@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router-dom';
-import { Utensils, HelpCircle, BookOpen, Newspaper, Info, Clock, X, ShoppingBag } from 'lucide-react';
+import { Utensils, HelpCircle, BookOpen, Newspaper, Info, Clock, X, ShoppingBag, Trophy, ShieldCheck } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { toBengaliNumber } from '../../utils/formatters';
 
@@ -38,6 +38,8 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
   const navItems = [
     { to: '/food', label: 'খাবার মেনু', icon: Utensils },
     { to: '/anything', label: 'কি খাব বুঝতে পারছি না', icon: HelpCircle },
+    { to: '/leaderboard', label: 'অবদানের লিডারবোর্ড', icon: Trophy },
+    { to: '/transparency', label: 'দানের হিসাব ও স্বচ্ছতা', icon: ShieldCheck },
     { to: '/recipes', label: 'বাঙালি রেসিপি', icon: BookOpen },
     { to: '/blog', label: 'গল্প ও ব্লগ', icon: Newspaper },
     { to: '/orders', label: 'আমার অর্ডার ইতিহাস', icon: Clock },

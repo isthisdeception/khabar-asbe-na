@@ -31,6 +31,7 @@ import { FoodCard } from '../components/food/FoodCard';
 import { DealCard } from '../components/deals/DealCard';
 import { CategoryStrip } from '../components/food/CategoryStrip';
 import { HomeFAQ } from '../components/home/HomeFAQ';
+import { HomeTransparencySection } from '../components/home/HomeTransparencySection';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 
@@ -570,7 +571,10 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* 8. FAQ ACCORDION SECTION */}
+      {/* 8. DONATION TRANSPARENCY DASHBOARD SECTION */}
+      <HomeTransparencySection />
+
+      {/* 9. FAQ ACCORDION SECTION */}
       <HomeFAQ />
 
       {/* 9. SAFETY & TRANSPARENCY NOTICE */}

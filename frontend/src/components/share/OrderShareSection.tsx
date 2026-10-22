@@ -2,10 +2,11 @@ import React, { useRef, useState, useEffect } from 'react';
 import {
   Download,
   Share2,
-  Copy,
   Check,
   Loader2,
   RefreshCw,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import {
   OrderSharePoster,
@@ -61,8 +62,8 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
   // Action states
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportError, setExportError] = useState<string | null>(null);
-  const [hasCopiedCaption, setHasCopiedCaption] = useState<boolean>(false);
   const [hasDownloaded, setHasDownloaded] = useState<boolean>(false);
+  const [hideAmount, setHideAmount] = useState<boolean>(false);
   const hasAutoDownloadedRef = useRef<boolean>(false);
 
   const firstItemName = items[0]?.food_name_bn || 'খাবার';
@@ -181,17 +182,6 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
     }
   };
 
-  // 3. Copy Caption Action
-  const handleCopyCaption = async () => {
-    const success = await copyCaptionToClipboard(caption);
-    if (success) {
-      setHasCopiedCaption(true);
-      showToast('ক্যাপশন কপি করা হয়েছে!', 'success');
-      setTimeout(() => setHasCopiedCaption(false), 2500);
-    } else {
-      showToast('ক্যাপশন কপি করা সম্ভব হয়নি।', 'error');
-    }
-  };
 
   return (
     <div className={`space-y-6 ${className}`}>
@@ -226,6 +216,7 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
               customerName={customerName}
               contributionAmount={contributionAmount}
               verifiedContributionAmount={verifiedContributionAmount}
+              hideAmount={hideAmount}
               id="order-share-poster-preview"
             />
           </div>
@@ -257,16 +248,52 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
       )}
 
       {/* ============================================================== */}
-      {/* 2. Direct Sharing Actions (Three Clear Prominent Buttons)       */}
+      {/* 2. Direct Sharing Actions & Privacy Toggle                     */}
       {/* ============================================================== */}
-      <div className="max-w-xl mx-auto space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+      <div className="max-w-md mx-auto space-y-3">
+        {/* Privacy Toggle: Hide donation amount */}
+        <div className="flex items-center justify-center pt-1">
+          <label className="inline-flex items-center gap-2.5 cursor-pointer select-none px-4 py-2 rounded-full bg-card-surface border border-border-muted hover:border-brand-primary/40 transition-all shadow-2xs">
+            <input
+              type="checkbox"
+              checked={hideAmount}
+              onChange={(e) => setHideAmount(e.target.checked)}
+              className="sr-only"
+            />
+            <div
+              className={`w-9 h-5 rounded-full transition-colors relative flex items-center p-0.5 ${
+                hideAmount ? 'bg-emerald-600' : 'bg-gray-300'
+              }`}
+            >
+              <div
+                className={`w-4 h-4 rounded-full bg-white shadow-xs transition-transform transform ${
+                  hideAmount ? 'translate-x-4' : 'translate-x-0'
+                }`}
+              />
+            </div>
+            <span className="text-xs sm:text-sm font-bold text-main-text flex items-center gap-1.5">
+              {hideAmount ? (
+                <>
+                  <EyeOff className="w-4 h-4 text-emerald-600" />
+                  <span>অনুদানের পরিমাণ লুকানো হয়েছে (৳***)</span>
+                </>
+              ) : (
+                <>
+                  <Eye className="w-4 h-4 text-main-text-muted" />
+                  <span>অনুদানের পরিমাণ গোপন রাখুন</span>
+                </>
+              )}
+            </span>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Action 1: Download Image */}
           <button
             type="button"
             onClick={handleDownload}
             disabled={isExporting}
-            className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-bold text-sm sm:text-base text-white bg-brand-primary hover:bg-brand-primary-hover transition-all shadow-warm-sm active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+            className="flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base text-white bg-brand-primary hover:bg-brand-primary-hover transition-all shadow-warm-sm active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
           >
             {isExporting ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -283,7 +310,7 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
             type="button"
             onClick={handleShare}
             disabled={isExporting}
-            className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-bold text-sm sm:text-base text-main-text bg-brand-accent hover:bg-brand-accent-hover transition-all shadow-warm-sm active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+            className="flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base text-main-text bg-brand-accent hover:bg-brand-accent-hover transition-all shadow-warm-sm active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
           >
             {isExporting ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -292,26 +319,11 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
             )}
             <span>শেয়ার করুন</span>
           </button>
-
-          {/* Action 3: Copy Caption */}
-          <button
-            type="button"
-            onClick={handleCopyCaption}
-            disabled={isExporting}
-            className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-bold text-sm sm:text-base text-main-text bg-card-surface hover:bg-page-bg border border-border-muted transition-all shadow-xs active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
-          >
-            {hasCopiedCaption ? (
-              <Check className="w-5 h-5 text-emerald-600" />
-            ) : (
-              <Copy className="w-5 h-5 text-main-text/70" />
-            )}
-            <span>{hasCopiedCaption ? 'ক্যাপশন কপি হয়েছে!' : 'ক্যাপশন কপি করুন'}</span>
-          </button>
         </div>
 
         {/* Facebook Sharing Guide Tip */}
         <p className="text-center text-xs text-main-text-muted">
-          💡 ফেসবুকে শেয়ার করতে <strong>ছবি ডাউনলোড করুন</strong> এবং <strong>ক্যাপশন কপি</strong> করে পোস্টে যুক্ত করুন!
+          💡 ফেসবুকে শেয়ার করতে <strong>ছবি ডাউনলোড করুন</strong> অথবা সরাসরি <strong>শেয়ার</strong> করুন!
         </p>
       </div>
 
@@ -333,6 +345,7 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
             customerName={customerName}
             contributionAmount={contributionAmount}
             verifiedContributionAmount={verifiedContributionAmount}
+            hideAmount={hideAmount}
             id="order-share-poster-export-node"
           />
         </div>

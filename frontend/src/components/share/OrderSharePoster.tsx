@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UtensilsCrossed, AlertCircle } from 'lucide-react';
+import { UtensilsCrossed } from 'lucide-react';
 import { toBengaliNumber, formatPrice } from '../../utils/formatters';
 import { formatShortOrderCode } from '../../utils/posterExport';
 
@@ -15,12 +15,13 @@ export interface OrderSharePosterProps {
   orderCode: string;
   items: PosterOrderItem[];
   totalBdt: number;
-  riderJoke: string;
+  riderJoke?: string;
   headlineLine1?: string;
   headlineLine2?: string;
   customerName?: string;
   contributionAmount?: number;
   verifiedContributionAmount?: number;
+  hideAmount?: boolean;
   id?: string;
 }
 
@@ -28,12 +29,12 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
   orderCode,
   items,
   totalBdt,
-  riderJoke,
   headlineLine1 = 'অর্ডার কনফার্ম!',
   headlineLine2 = 'কিন্তু খাবার আসবে না! 💀',
   customerName,
   contributionAmount,
   verifiedContributionAmount,
+  hideAmount = false,
   id = 'order-share-poster-export',
 }) => {
   const [imageError, setImageError] = useState(false);
@@ -102,13 +103,13 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
         </div>
 
         <div className="flex flex-col items-end gap-1.5">
-          <span
-            className="px-4 py-1.5 rounded-full text-base font-bold tracking-wide shadow-2xs"
-            style={{ backgroundColor: '#F5C85B', color: '#1D2520' }}
-          >
-            ১০০% কাল্পনিক ফুড ডেলিভারি
-          </span>
-          <span className="text-sm font-bold text-[#E85D3F] font-mono tracking-wider">
+          <div className="flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#E8DFD5] shadow-2xs">
+            <span className="text-xs font-bold text-[#1D2520]/60">অর্ডার আইডি:</span>
+            <span className="text-sm font-mono font-black text-[#1D2520]">
+              #{shortCode}
+            </span>
+          </div>
+          <span className="text-xl font-black text-[#E85D3F] font-mono tracking-tight">
             khabarasbena.com
           </span>
         </div>
@@ -119,10 +120,14 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
       {/* ============================================================== */}
       <section className="relative z-10 my-2 text-center space-y-1">
         {displayName && (
-          <div className="inline-flex items-center gap-2.5 px-6 py-2 rounded-full bg-white border-2 border-[#1D2520] shadow-sm mb-2 text-sm font-extrabold text-[#1D2520]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#E85D3F] animate-pulse" />
-            <span className="text-[#1D2520]/75 font-bold">অর্ডার করেছেন:</span>
-            <span className="text-[#E85D3F] font-black text-lg">{displayName}</span>
+          <div className="inline-flex items-center gap-3 px-8 py-2.5 rounded-full bg-white border-[3px] border-[#1D2520] shadow-warm-sm mb-3">
+            <span className="w-3 h-3 rounded-full bg-[#E85D3F] animate-pulse shrink-0" />
+            <span className="text-lg font-black text-[#1D2520]/80 tracking-tight">
+              অর্ডার করেছেন:
+            </span>
+            <span className="text-2xl font-black text-[#E85D3F] tracking-tight">
+              {displayName}
+            </span>
           </div>
         )}
 
@@ -245,131 +250,51 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
                 <span className="text-[#1D2520]/60 font-semibold block">ডেলিভারির সম্ভাবনা:</span>
                 <span className="font-extrabold text-[#E85D3F]">০% (অনন্তকাল অপেক্ষা)</span>
               </div>
-              {effectiveContribution > 0 ? (
-                <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs">
-                  <span className="text-emerald-900/80 font-bold block">মানবতায় অনুদান:</span>
-                  <span className="font-black text-emerald-700 text-sm">
-                    ৳{toBengaliNumber(effectiveContribution)} 💚
-                  </span>
-                </div>
-              ) : (
-                <div className="p-2.5 rounded-xl bg-[#FFF9F2] border border-[#E8DFD5] text-xs">
-                  <span className="text-[#1D2520]/60 font-semibold block">পরিশোধিত অর্থ:</span>
-                  <span className="font-extrabold text-[#1D2520]">৳০ (সম্পূর্ণ ফ্রি)</span>
-                </div>
-              )}
+              <div className="p-2.5 rounded-xl bg-[#FFF9F2] border border-[#E8DFD5] text-xs">
+                <span className="text-[#1D2520]/60 font-semibold block">পরিশোধিত অর্থ:</span>
+                <span className="font-extrabold text-[#1D2520]">৳০ (সম্পূর্ণ ফ্রি)</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* ============================================================== */}
-      {/* SECTION D: Relatable Funny Delivery Excuse & Motifs             */}
+      {/* SECTION D: Inspiring Proud Donor Banner or Free Order Badge     */}
       {/* ============================================================== */}
-      <section
-        className="relative z-10 rounded-3xl p-5 shadow-sm"
-        style={{
-          backgroundColor: '#FFFFFF',
-          border: '2px solid #1D2520',
-        }}
-      >
-        <div className="grid grid-cols-12 gap-5 items-center">
-          {/* Stylized Dhaka Delivery Detour Route Illustration */}
-          <div className="col-span-4 flex items-center justify-center">
-            <svg
-              viewBox="0 0 240 130"
-              className="w-full h-24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              {/* Dotted Detour Route */}
-              <path
-                d="M 20 90 Q 60 30 100 70 T 170 50 Q 210 100 220 40"
-                stroke="#E85D3F"
-                strokeWidth="4"
-                strokeDasharray="6 6"
-              />
-
-              {/* Start: Kitchen */}
-              <circle cx="20" cy="90" r="10" fill="#1D2520" />
-              <text x="20" y="115" fontSize="11" fontWeight="bold" fill="#1D2520" textAnchor="middle">
-                রান্নাঘর
-              </text>
-
-              {/* Detour: Tea Stall */}
-              <circle cx="100" cy="70" r="14" fill="#F5C85B" />
-              <text x="100" y="75" fontSize="14" textAnchor="middle">☕</text>
-              <text x="100" y="98" fontSize="10" fontWeight="bold" fill="#1D2520" textAnchor="middle">
-                টং দোকান
-              </text>
-
-              {/* Traffic Jam Signal */}
-              <rect x="155" y="25" width="16" height="34" rx="4" fill="#1D2520" />
-              <circle cx="163" cy="35" r="4" fill="#E85D3F" />
-              <circle cx="163" cy="47" r="4" fill="#F5C85B" opacity="0.4" />
-              <text x="163" y="72" fontSize="10" fontWeight="bold" fill="#E85D3F" textAnchor="middle">
-                জ্যাম ৯৯৯ মি.
-              </text>
-
-              {/* Rider on Bike */}
-              <g transform="translate(60, 38)">
-                <circle cx="12" cy="14" r="12" fill="#E85D3F" />
-                <text x="12" y="19" fontSize="14" textAnchor="middle">🛵</text>
-              </g>
-
-              {/* Destination Point */}
-              <circle cx="220" cy="40" r="12" fill="#E8DFD5" stroke="#1D2520" strokeWidth="2" />
-              <text x="220" y="45" fontSize="12" fontWeight="bold" fill="#1D2520" textAnchor="middle">
-                ?
-              </text>
-              <text x="220" y="66" fontSize="10" fontWeight="bold" fill="#1D2520" textAnchor="middle">
-                আপনার বাসা
-              </text>
-            </svg>
-          </div>
-
-          {/* Delivery Excuse Speech Callout */}
-          <div className="col-span-8 flex flex-col justify-center">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xl">🛵</span>
-              <span className="text-xs font-black uppercase tracking-wider text-[#E85D3F]">
-                রাইডারের লাইভ বার্তা
-              </span>
+      {effectiveContribution > 0 || hideAmount ? (
+        <div
+          className="relative z-10 flex items-center justify-between p-8 px-10 rounded-[36px]"
+          style={{
+            background: 'linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 50%, #DCFCE7 100%)',
+            border: '2.5px solid #86EFAC',
+            boxShadow: '0 16px 36px -10px rgba(16, 185, 129, 0.22), 0 6px 14px -4px rgba(16, 185, 129, 0.12)',
+            color: '#1D2520',
+          }}
+        >
+          <div className="flex items-center gap-6">
+            <div className="w-20 h-20 rounded-3xl bg-white border-2 border-[#86EFAC] flex items-center justify-center text-4xl shrink-0 shadow-sm">
+              💚
             </div>
-            <p className="text-2xl font-black text-[#1D2520] leading-snug">
-              “{riderJoke}”
-            </p>
-            <p className="text-xs font-semibold text-[#1D2520]/60 mt-1">
-              ম্যাপে দেখাচ্ছে ২ মিনিট • কিন্তু বাস্তব দূরত্ব অনন্তকাল!
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* SECTION E: Inspiring Proud Donor Banner or Free Order Badge     */}
-      {/* ============================================================== */}
-      {effectiveContribution > 0 ? (
-        <div className="relative z-10 flex items-center justify-between p-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-emerald-500/10 to-amber-500/15 border-2 border-emerald-600/40 shadow-xs">
-          <div className="flex items-center gap-3.5">
-            <span className="text-3xl">💚</span>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-emerald-800 uppercase tracking-wider">
-                  {verifiedContributionAmount ? 'যাচাইকৃত অনুদান' : 'মানবিক সহায়তায় অবদান'}
+            <div className="space-y-1">
+              <p className="text-2xl font-black text-[#1D2520] leading-snug tracking-tight">
+                এই অর্ডারের সাথে আপনি মানুষের খাবারের জন্য
+              </p>
+              <div className="flex items-center gap-2.5 pt-0.5">
+                <span className="text-[#047857] text-3xl font-black bg-[#DCFCE7] px-4 py-0.5 rounded-2xl border-2 border-[#86EFAC] shadow-2xs font-mono">
+                  {hideAmount ? '৳***' : `৳${toBengaliNumber(effectiveContribution)}`}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black shadow-2xs">
-                  গর্বিত দাতা 🌟
+                <span className="text-2xl font-black text-[#1D2520]">
+                  অবদান রেখেছেন!
                 </span>
               </div>
-              <p className="text-base font-black text-[#1D2520] mt-0.5">
-                {displayName ? `${displayName} ` : ''}অনাহারীদের খাবারের তহবিলে <span className="text-emerald-700 font-black text-lg">৳{toBengaliNumber(effectiveContribution)}</span> অনুদান দিয়েছেন!
-              </p>
             </div>
           </div>
-          <div className="text-right text-xs font-bold text-[#1D2520]/75 pl-4 border-l border-emerald-600/30 shrink-0">
-            <span className="block text-[#1D2520]/60">খাবার কাল্পনিক হলেও</span>
-            <strong className="text-emerald-800 text-sm font-black">পাশে দাঁড়ানো বাস্তব!</strong>
+          <div className="text-right text-xs font-bold text-[#1D2520] pl-7 border-l-2 border-[#86EFAC] shrink-0 hidden sm:block">
+            <span className="block text-[#065F46]/80 text-xs font-medium">খাবার কাল্পনিক হলেও</span>
+            <strong className="text-[#047857] text-xl font-black tracking-wide block mt-1">
+              পাশে দাঁড়ানো বাস্তব!
+            </strong>
           </div>
         </div>
       ) : (
@@ -387,33 +312,13 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
       {/* ============================================================== */}
       {/* SECTION F: Footer                                              */}
       {/* ============================================================== */}
-      <footer className="relative z-10 flex items-center justify-between pt-4 border-t border-[#E8DFD5]">
-        <div>
-          <p className="text-2xl font-black text-[#1D2520] leading-none mb-1">
-            “ক্ষুধা সত্যি, অর্ডার কাল্পনিক!”
-          </p>
-          <p className="text-base font-bold text-[#E85D3F] font-mono">
-            khabarasbena.com
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-mono font-bold text-[#1D2520]/60 bg-white px-3 py-1 rounded-xl border border-[#E8DFD5]">
-            #{shortCode}
-          </span>
-
-          <div
-            className="flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-bold"
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E8DFD5',
-              color: '#1D2520',
-            }}
-          >
-            <AlertCircle className="w-4 h-4 text-[#E85D3F]" />
-            <span>শুধুই মজা · বাস্তবে খাবার ডেলিভারি হয় না</span>
-          </div>
-        </div>
+      <footer className="relative z-10 flex flex-col items-center justify-center text-center pt-4 border-t border-[#E8DFD5]">
+        <p className="text-2xl font-black text-[#1D2520] leading-none mb-1">
+          “ক্ষুধা সত্যি, অর্ডার কাল্পনিক!”
+        </p>
+        <p className="text-base font-bold text-[#E85D3F] font-mono">
+          khabarasbena.com
+        </p>
       </footer>
     </div>
   );

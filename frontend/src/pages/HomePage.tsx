@@ -183,22 +183,21 @@ export const HomePage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Text Column */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="primary" size="md">
-                <span>১০০% বিনোদনমূলক বাংলাদেশি ফুড সিমুলেটর</span>
-              </Badge>
-
-              {/* Live Public Simulator Counter */}
-              {stats && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card-surface/90 border border-border-muted text-xs font-bold text-main-text shadow-xs">
-                  <Flame className="w-3.5 h-3.5 text-rose-500" />
-                  <span>
-                    {stats.total_simulated_orders > 0
-                      ? `ইতিমধ্যে ${toBengaliNumber(stats.total_simulated_orders)}টি অর্ডার সম্পন্ন!`
-                      : 'এখনো প্রথম গণনা শুরু হয়নি — আপনিই প্রথম অর্ডার দিন!'}
-                  </span>
+            {/* Live Social Proof Counter (Food Never Comes Signature Style) */}
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                <span className="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-primary tracking-tight">
+                  {toBengaliNumber(stats?.total_simulated_orders || 0)}টি
                 </span>
-              )}
+                <span className="text-sm sm:text-base font-bold text-main-text/80">
+                  কাল্পনিক অর্ডার সম্পন্ন <span className="text-main-text-muted/60">·</span> ০টি খাবার ডেলিভারি <span className="text-main-text-muted/60">·</span> এবং কাউন্টিং চলছে... 🧠
+                </span>
+              </div>
+
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-primary/10 border border-brand-primary/20 text-xs font-bold text-brand-primary">
+                <span className="w-2 h-2 rounded-full bg-brand-primary animate-pulse shrink-0" />
+                <span>১০০% বিনোদনমূলক — কোনো টাকা লাগবে না, খাবার না আসার গ্যারান্টি! 😂</span>
+              </div>
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-main-text tracking-tight leading-[1.18]">

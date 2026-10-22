@@ -2,13 +2,11 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Utensils,
-  HelpCircle,
   Flame,
   Search,
   ArrowRight,
   ShieldAlert,
   Clock,
-  ChefHat,
   ShoppingBag,
 } from 'lucide-react';
 
@@ -186,11 +184,16 @@ export const HomePage: React.FC = () => {
             {/* Live Social Proof Counter (Food Never Comes Signature Style) */}
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                <span className="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-primary tracking-tight">
-                  {toBengaliNumber(stats?.total_simulated_orders || 0)}টি
-                </span>
+                <div className="flex items-baseline text-brand-primary">
+                  <span className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-none">
+                    {toBengaliNumber(stats?.total_simulated_orders || 20)}
+                  </span>
+                  <span className="text-base sm:text-lg lg:text-xl font-bold ml-1 leading-none">
+                    টি
+                  </span>
+                </div>
                 <span className="text-sm sm:text-base font-bold text-main-text/80">
-                  কাল্পনিক অর্ডার সম্পন্ন <span className="text-main-text-muted/60">·</span> ০টি খাবার ডেলিভারি <span className="text-main-text-muted/60">·</span> এবং কাউন্টিং চলছে... 🧠
+                  কাল্পনিক অর্ডার সম্পন্ন <span className="text-main-text-muted/60">·</span> ০টি খাবার ডেলিভারি
                 </span>
               </div>
 
@@ -200,49 +203,37 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-main-text tracking-tight leading-[1.18]">
-              খাবার আসবে না, <br />
-              <span className="text-brand-primary">কিন্তু আনন্দ কখনো কমবে না!</span>
+            {/* Main Headline */}
+            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.18] text-main-text">
+              <span className="block text-main-text">খাবার আসবে না।</span>
+              <span className="block text-brand-primary mt-1">মজা কিন্তু আসবেই!</span>
             </h1>
 
+            {/* Supporting Text */}
             <p className="text-base sm:text-lg text-main-text/80 leading-relaxed max-w-xl">
-              বিরিয়ানি থেকে কালাভুনা, ফুচকা থেকে চা — আপনার পছন্দের খাবারের অর্ডার দিন, রাইডারের নাটক দেখুন এবং শেষ পর্যন্ত আবিষ্কার করুন যে খাবার আসলে কোনোদিনই আসবে না!
+              বিরিয়ানি থেকে ফুচকা, পছন্দের খাবার অর্ডার করুন, ডেলিভারি ট্র্যাক করুন আর শেষ পর্যন্ত অপেক্ষার মজাটা উপভোগ করুন!
             </p>
 
-            {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            {/* CTA */}
+            <div className="pt-1">
               <Button
                 variant="primary"
                 size="lg"
                 onClick={scrollToMenu}
-                className="gap-2 shadow-warm-sm"
+                className="gap-2 shadow-warm-sm px-6"
               >
                 <Utensils className="w-5 h-5" />
-                <span>খাবার খুঁজুন</span>
+                <span>খাবার খুঁজুন →</span>
               </Button>
-
-              <Link to="/anything">
-                <Button variant="outline" size="lg" className="gap-2 bg-card-surface">
-                  <HelpCircle className="w-5 h-5" />
-                  <span>কি খাব বুঝতে পারছি না?</span>
-                </Button>
-              </Link>
-
-              <Link to="/recipes">
-                <Button variant="ghost" size="lg" className="gap-2 text-main-text/80">
-                  <ChefHat className="w-5 h-5 text-brand-secondary" />
-                  <span>আসল রেসিপি দেখুন</span>
-                </Button>
-              </Link>
             </div>
           </div>
 
           {/* Right Column: Featured Dish Spotlight Card */}
           {featuredSpotlight && (
             <div className="lg:col-span-5">
-              <div className="relative rounded-3xl bg-card-surface border-2 border-brand-primary/20 p-5 sm:p-6 shadow-warm-md space-y-4">
+              <div className="relative rounded-3xl bg-card-surface border border-border-muted p-5 shadow-warm-sm space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-700 text-xs font-bold">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-800 text-xs font-bold">
                     <span>আজকের সেরা পছন্দ</span>
                   </span>
                   <span className="text-xs font-semibold text-main-text/60">
@@ -250,20 +241,28 @@ export const HomePage: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="h-44 sm:h-52 rounded-2xl overflow-hidden bg-gradient-to-br from-amber-500/10 via-orange-500/10 to-amber-600/15 flex items-center justify-center relative">
-                  <span className="text-6xl sm:text-7xl select-none filter drop-shadow">
-                    🍛
-                  </span>
-                  <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-xl bg-card-surface/95 backdrop-blur-xs border border-border-muted text-xs font-extrabold text-main-text shadow-xs">
-                    {formatPrice(featuredSpotlight.price_bdt)}
+                {/* High-quality food image */}
+                <div className="h-48 sm:h-56 rounded-2xl overflow-hidden relative group bg-page-bg">
+                  <img
+                    src={featuredSpotlight.image_url || '/dhaka_kacchi_biryani.jpg'}
+                    alt={featuredSpotlight.name_bn}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="eager"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-card-surface/95 backdrop-blur-md border border-border-muted text-right shadow-xs">
+                    <div className="text-[10px] font-bold text-main-text-muted leading-none">কাল্পনিক মূল্য</div>
+                    <div className="text-sm font-black text-main-text mt-0.5">
+                      {formatPrice(featuredSpotlight.price_bdt)}
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <h3 className="font-extrabold text-lg sm:text-xl text-main-text">
+                <div className="space-y-1">
+                  <h3 className="font-extrabold text-lg text-main-text">
                     {featuredSpotlight.name_bn}
                   </h3>
-                  <p className="text-xs sm:text-sm text-main-text/75 line-clamp-2 mt-1">
+                  <p className="text-xs sm:text-sm text-main-text/75 line-clamp-2 leading-relaxed">
                     {featuredSpotlight.short_description_bn}
                   </p>
                 </div>
@@ -271,7 +270,7 @@ export const HomePage: React.FC = () => {
                 <div className="pt-2 flex items-center justify-between gap-3 border-t border-border-muted/60">
                   <Link
                     to={`/food/${featuredSpotlight.slug}`}
-                    className="text-sm font-bold text-brand-primary hover:underline"
+                    className="text-xs sm:text-sm font-bold text-main-text/80 hover:text-brand-primary transition-colors"
                   >
                     বিস্তারিত দেখুন →
                   </Link>
@@ -283,7 +282,7 @@ export const HomePage: React.FC = () => {
                     className="gap-1.5 shadow-xs"
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    <span>এখনই অর্ডার করুন</span>
+                    <span>অর্ডার করুন</span>
                   </Button>
                 </div>
               </div>

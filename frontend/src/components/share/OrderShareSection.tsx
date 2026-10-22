@@ -31,6 +31,7 @@ export interface OrderShareSectionProps {
   items: PosterOrderItem[];
   totalBdt: number;
   riderJoke?: string;
+  autoDownload?: boolean;
   className?: string;
 }
 
@@ -39,6 +40,7 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
   items,
   totalBdt,
   riderJoke: providedRiderJoke,
+  autoDownload = false,
   className = '',
 }) => {
   const { showToast } = useToast();
@@ -90,6 +92,7 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
   const [exportError, setExportError] = useState<string | null>(null);
   const [hasCopiedCaption, setHasCopiedCaption] = useState<boolean>(false);
   const [hasDownloaded, setHasDownloaded] = useState<boolean>(false);
+  const hasAutoDownloadedRef = useRef<boolean>(false);
 
   // Calculate responsive scale factor for the preview
   useEffect(() => {
@@ -106,6 +109,50 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
     window.addEventListener('resize', updateScale);
     return () => window.removeEventListener('resize', updateScale);
   }, []);
+
+  // Automatic download on order placement
+  useEffect(() => {
+    let triggerAuto = autoDownload;
+    try {
+      const pending = sessionStorage.getItem('pending_poster_autodownload');
+      if (pending === orderCode) {
+        triggerAuto = true;
+        sessionStorage.removeItem('pending_poster_autodownload');
+      }
+    } catch {}
+
+    // Guard against repeated downloads on reload
+    const sessionKey = `khabar_poster_autodownloaded_${orderCode}`;
+    try {
+      if (sessionStorage.getItem(sessionKey)) {
+        triggerAuto = false;
+      }
+    } catch {}
+
+    if (!triggerAuto || hasAutoDownloadedRef.current) return;
+    hasAutoDownloadedRef.current = true;
+    try {
+      sessionStorage.setItem(sessionKey, 'true');
+    } catch {}
+
+    // Short delay to allow fonts and offscreen DOM to mount cleanly
+    const timer = setTimeout(async () => {
+      if (!exportPosterRef.current) return;
+      setIsExporting(true);
+      try {
+        await downloadPosterPng(exportPosterRef.current, orderCode);
+        setHasDownloaded(true);
+        showToast('আপনার অর্ডার পোস্টারটি স্বয়ংক্রিয়ভাবে ডাউনলোড হয়েছে!', 'success', 'স্বয়ংক্রিয় ডাউনলোড');
+        setTimeout(() => setHasDownloaded(false), 3500);
+      } catch (err) {
+        console.error('Auto download failed:', err);
+      } finally {
+        setIsExporting(false);
+      }
+    }, 800);
+
+    return () => clearTimeout(timer);
+  }, [autoDownload, orderCode, showToast]);
 
   // 1. Download PNG
   const handleDownload = async () => {

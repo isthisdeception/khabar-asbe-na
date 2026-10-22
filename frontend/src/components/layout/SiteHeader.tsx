@@ -37,7 +37,7 @@ export const SiteHeader: React.FC = () => {
                 খাবার আসবে না
               </span>
               <span className="text-xs font-medium text-main-text-muted hidden sm:block">
-                ফুড ডেলিভারি সিমুলেটর
+                অর্ডার আপনার, হতাশা আমাদের!
               </span>
             </div>
           </Link>

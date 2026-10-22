@@ -13,9 +13,14 @@ export const SiteFooter: React.FC = () => {
               <div className="w-10 h-10 rounded-2xl bg-brand-primary flex items-center justify-center text-white">
                 <UtensilsCrossed className="w-5 h-5" />
               </div>
-              <span className="font-bold text-2xl text-main-text tracking-tight">
-                খাবার আসবে না
-              </span>
+              <div className="flex flex-col">
+                <span className="font-bold text-2xl text-main-text tracking-tight">
+                  খাবার আসবে না
+                </span>
+                <span className="text-xs font-medium text-main-text-muted">
+                  অর্ডার আপনার, হতাশা আমাদের!
+                </span>
+              </div>
             </Link>
             <p className="text-base text-main-text/85 leading-relaxed max-w-sm">
               বাংলাদেশি ভোজনরসিকদের জন্য একটি সম্পূর্ণ বিনোদনমূলক ফুড-ডেলিভারি সিমুলেটর। অর্ডার করুন, রাইডার ট্র্যাকিংয়ের নাটক দেখুন এবং বন্ধুদের সাথে শেয়ার করুন!

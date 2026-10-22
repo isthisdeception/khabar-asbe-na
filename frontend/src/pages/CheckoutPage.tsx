@@ -168,11 +168,12 @@ export const CheckoutPage: React.FC = () => {
         'অর্ডার সফলভাবে সম্পন্ন হয়েছে!'
       );
 
-      // Save customer details for viral poster personalization
+      // Save customer details for viral poster personalization and auto-download
       try {
         sessionStorage.setItem('last_customer_name', customerName.trim());
         if (district) sessionStorage.setItem('last_customer_district', district.trim());
         if (area) sessionStorage.setItem('last_customer_area', area.trim());
+        sessionStorage.setItem('pending_poster_autodownload', res.public_order_code);
       } catch {}
 
       // Navigate to tracking page with poster celebration state

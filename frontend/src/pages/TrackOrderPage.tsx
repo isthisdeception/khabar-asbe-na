@@ -455,6 +455,7 @@ export const TrackOrderPage: React.FC = () => {
           items={orderStatus.items}
           totalBdt={orderStatus.display_total_bdt}
           riderJoke={currentJokeDialogue}
+          autoDownload={Boolean(justOrdered)}
         />
       </section>
 

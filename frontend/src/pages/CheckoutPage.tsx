@@ -11,8 +11,6 @@ import {
   CreditCard,
   CheckCircle2,
   MapPin,
-  EyeOff,
-  UserX,
   ChevronDown,
 } from 'lucide-react';
 
@@ -332,74 +330,41 @@ export const CheckoutPage: React.FC = () => {
                 </h3>
               </div>
 
-              {/* 1. Name Input & Anonymous Button */}
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label htmlFor="customerName" className="block text-xs font-bold text-main-text flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-brand-primary" />
-                    <span>আপনার নাম বা ছদ্মনাম</span>
-                    <span className="text-main-text-muted font-normal">(ঐচ্ছিক)</span>
-                  </label>
+              {/* 1. Name Input & Anonymous Checkbox */}
+              <div className="space-y-1.5">
+                <label htmlFor="customerName" className="block text-xs font-bold text-main-text flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-brand-primary" />
+                  <span>আপনার নাম বা ছদ্মনাম</span>
+                  <span className="text-main-text-muted font-normal">(ঐচ্ছিক)</span>
+                </label>
 
-                  {/* Anonymous Toggle Button */}
-                  <button
-                    type="button"
-                    id="toggle-anonymous-btn"
-                    onClick={() => {
-                      const next = !isAnonymous;
-                      setIsAnonymous(next);
-                      if (next) setDisplayName('');
-                    }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer select-none active:scale-95 ${
-                      isAnonymous
-                        ? 'bg-brand-primary text-white border-brand-primary shadow-xs hover:bg-brand-primary-hover'
-                        : 'bg-page-bg border-border-muted text-main-text hover:border-brand-primary/60 hover:text-brand-primary'
-                    }`}
-                    title={isAnonymous ? 'বেনামী মোড বন্ধ করে নাম লিখুন' : 'বেনামী হিসেবে থাকতে ক্লিক করুন'}
-                  >
-                    {isAnonymous ? (
-                      <>
-                        <EyeOff className="w-3.5 h-3.5" />
-                        <span>✓ বেনামী মোড সক্রিয় (Anonymous)</span>
-                      </>
-                    ) : (
-                      <>
-                        <UserX className="w-3.5 h-3.5 text-main-text-muted" />
-                        <span>বেনামী থাকুন (Anonymous)</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                <input
+                  id="customerName"
+                  type="text"
+                  maxLength={30}
+                  disabled={isAnonymous}
+                  value={isAnonymous ? 'Anonymous' : displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder="যেমন: আসাদুজ্জামান / Anonymous"
+                  className={`w-full h-11 px-4 rounded-xl border text-sm font-semibold transition-all ${
+                    isAnonymous
+                      ? 'bg-border-muted/20 border-border-muted text-main-text-muted cursor-not-allowed select-none'
+                      : 'bg-page-bg border-border-muted text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary placeholder:font-normal placeholder:text-main-text-muted/70'
+                  }`}
+                />
 
-                <div className="relative">
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm font-bold text-main-text pt-0.5">
                   <input
-                    id="customerName"
-                    type="text"
-                    maxLength={30}
-                    disabled={isAnonymous}
-                    value={isAnonymous ? '' : displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder={
-                      isAnonymous
-                        ? '🕶️ বেনামী (Anonymous) মোড সক্রিয় — আপনার আসল নাম প্রকাশ পাবে না'
-                        : 'যেমন: তানভীর আহমেদ বা বিরিয়ানি প্রেমিক'
-                    }
-                    className={`w-full h-11 px-4 rounded-xl border text-sm font-semibold transition-all ${
-                      isAnonymous
-                        ? 'bg-border-muted/20 border-border-muted text-main-text-muted/80 cursor-not-allowed select-none'
-                        : 'bg-page-bg border-border-muted text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary placeholder:font-normal placeholder:text-main-text-muted/70'
-                    }`}
+                    type="checkbox"
+                    id="anonymousCheckbox"
+                    checked={isAnonymous}
+                    onChange={(e) => {
+                      setIsAnonymous(e.target.checked);
+                    }}
+                    className="w-4 h-4 rounded text-brand-primary focus:ring-brand-primary border-border-muted cursor-pointer"
                   />
-                  {isAnonymous && (
-                    <button
-                      type="button"
-                      onClick={() => setIsAnonymous(false)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-brand-primary hover:underline px-2 py-0.5 rounded cursor-pointer"
-                    >
-                      নাম লিখুন
-                    </button>
-                  )}
-                </div>
+                  <span>Anonymous থাকুন</span>
+                </label>
               </div>
 
               {/* 2. District Selection (জেলা) */}
@@ -455,14 +420,14 @@ export const CheckoutPage: React.FC = () => {
                   maxLength={120}
                   value={donorNote}
                   onChange={(e) => setDonorNote(e.target.value)}
-                  placeholder="যেমন: তাড়াতাড়ি খাওয়ান ভাই, পেটে ইঁদুর নাচতেছে!"
+                  placeholder="যেমন: খাবার আসবে না জেনেও অর্ডার দিলাম, মন তো মানলো না!"
                   className="w-full h-11 px-4 rounded-xl bg-page-bg border border-border-muted text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all placeholder:font-normal placeholder:text-main-text-muted/70"
                 />
               </div>
             </div>
 
             {/* Submit Action Button */}
-            <div className="space-y-2">
+            <div className="pt-2">
               <Button
                 type="submit"
                 variant="primary"
@@ -473,18 +438,12 @@ export const CheckoutPage: React.FC = () => {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>কাল্পনিক অর্ডার প্রসেস হচ্ছে…</span>
+                    <span>অর্ডার প্রসেস হচ্ছে…</span>
                   </>
                 ) : (
-                  <span>কাল্পনিক অর্ডার নিশ্চিত করুন (খাবার আসবে না!) 🚀</span>
+                  <span>অর্ডার নিশ্চিত করুন</span>
                 )}
               </Button>
-
-              <div className="flex items-center justify-center gap-4 text-xs text-main-text-muted">
-                <span>🔒 কোনো আসল টাকা কাটা হবে না</span>
-                <span>•</span>
-                <span>✨ ১০০% কাল্পনিক ফুড সিমুলেটর</span>
-              </div>
             </div>
           </form>
         </div>
@@ -545,11 +504,6 @@ export const CheckoutPage: React.FC = () => {
                   ৳০
                 </span>
               </div>
-            </div>
-
-            {/* Explanatory Clean Fun Note */}
-            <div className="p-3.5 rounded-xl bg-page-bg border border-border-muted/60 text-xs text-main-text-muted leading-relaxed text-center">
-              স্মরণ রাখবেন: এটি একটি প্যারোডি ফুড সিমুলেটর। খাবারের মূল্য সম্পূর্ণ কাল্পনিক এবং আপনার পকেট থেকে কোনো টাকা কাটা হবে না। খাবার কখনো আসবে না—শুধুই বিশুদ্ধ বিনোদন! 🍔😜
             </div>
           </div>
         </div>

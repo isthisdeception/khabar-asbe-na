@@ -735,6 +735,7 @@ class LeaderboardEntrySerializer(serializers.Serializer):
     order_count = serializers.IntegerField(default=0)
     is_podium = serializers.BooleanField(default=False)
     donor_note = serializers.CharField(required=False, allow_blank=True, default='')
+    district = serializers.CharField(required=False, allow_blank=True, default='')
     verified_at = serializers.DateTimeField(required=False, allow_null=True)
 
 

@@ -270,6 +270,7 @@ export interface LeaderboardEntry {
   order_count?: number;
   is_podium: boolean;
   donor_note?: string;
+  district?: string;
   verified_at?: string | null;
 }
 

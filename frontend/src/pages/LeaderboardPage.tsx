@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   Heart,
   ShieldCheck,
-  Share2,
   Utensils,
   ShoppingBag,
   Clock,
@@ -14,6 +13,7 @@ import {
   UserCheck,
   ChevronLeft,
   ChevronRight,
+  MapPin,
 } from 'lucide-react';
 import { api } from '../api/client';
 import type { LeaderboardResponse, LeaderboardEntry } from '../types/api';
@@ -82,25 +82,6 @@ export const LeaderboardPage: React.FC = () => {
     fetchLeaderboard(sortOption, timeframe, true);
   };
 
-  const handleShare = async () => {
-    const text =
-      'খাবার আসবে না — অর্ডার ও অনুদানের লাইভ বোর্ড! আপনার প্রতিটি কাল্পনিক অর্ডারে ৫ পয়সা খাদ্য সহায়তায় জমা হয়! 🍛❤️\nhttps://khabarasbena.com/leaderboard';
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'অর্ডার ও অনুদানের লাইভ বোর্ড — খাবার আসবে না',
-          text,
-          url: window.location.href,
-        });
-        showToast('লিডারবোর্ড লিঙ্ক শেয়ার করা হয়েছে!', 'success');
-      } catch {
-        // User dismissed
-      }
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-      showToast('লিডারবোর্ডের লিঙ্ক কপি করা হয়েছে!', 'success');
-    }
-  };
 
   const PAGE_SIZE = 20;
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -321,8 +302,16 @@ export const LeaderboardPage: React.FC = () => {
                           )}
                         </div>
 
-                        <div className="font-extrabold text-sm sm:text-base text-main-text truncate">
-                          {entry.display_name}
+                        <div className="flex items-center gap-2 flex-wrap min-w-0">
+                          <div className="font-extrabold text-sm sm:text-base text-main-text truncate">
+                            {entry.display_name}
+                          </div>
+                          {entry.district && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-main-text-muted px-2 py-0.5 rounded-md bg-page-bg border border-border-muted/70 shrink-0">
+                              <MapPin className="w-3 h-3 text-brand-primary" />
+                              <span>{entry.district}</span>
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -446,26 +435,7 @@ export const LeaderboardPage: React.FC = () => {
             </a>
           </div>
 
-          {/* Privacy Guarantee & Share Footer */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-page-bg/70 border border-border-muted text-xs leading-relaxed">
-            <div className="flex items-center gap-2 text-main-text/80">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>
-                <strong>স্বচ্ছতার অঙ্গীকার:</strong> কোনো ব্যক্তিগত তথ্য বা ফোন নম্বর সংগ্রহ করা হয় না। প্রতিটি অর্ডারের বিপরীতে
-                ৫ পয়সা স্বয়ংক্রিয়ভাবে অনুদান তহবিলে গণনা করা হয়।
-              </span>
-            </div>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleShare}
-              className="gap-2 bg-card-surface shrink-0"
-            >
-              <Share2 className="w-4 h-4" />
-              <span>লিডারবোর্ড শেয়ার করুন</span>
-            </Button>
-          </div>
         </div>
       )}
     </div>

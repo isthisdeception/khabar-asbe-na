@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ShoppingBag,
@@ -10,6 +10,10 @@ import {
   MessageSquareQuote,
   CreditCard,
   CheckCircle2,
+  MapPin,
+  EyeOff,
+  UserX,
+  ChevronDown,
 } from 'lucide-react';
 
 import { api, ApiError } from '../api/client';
@@ -18,6 +22,7 @@ import { useToast } from '../context/ToastContext';
 import { formatPrice, toBengaliNumber } from '../utils/formatters';
 import { recordLocalOrder } from '../utils/streakManager';
 import { formatOptionLabel } from '../utils/cartCalculations';
+import { BANGLADESH_DIVISIONS, getDistrictsByDivision } from '../utils/districts';
 import { Button } from '../components/ui/Button';
 import type { CreateOrderPayload } from '../types/api';
 
@@ -39,10 +44,13 @@ export const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  // User input states: Name, Anonymous toggle & Note
+  // User input states: Name, Anonymous toggle, District & Note
   const [displayName, setDisplayName] = useState<string>('');
   const [isAnonymous, setIsAnonymous] = useState<boolean>(false);
+  const [district, setDistrict] = useState<string>('ঢাকা');
   const [donorNote, setDonorNote] = useState<string>('');
+
+  const districtsByDivision = useMemo(() => getDistrictsByDivision(), []);
 
   // Anti-bot states
   const [honeypot, setHoneypot] = useState<string>('');
@@ -71,7 +79,7 @@ export const CheckoutPage: React.FC = () => {
       const payload: CreateOrderPayload = {
         customer_name: finalCustomerName,
         donor_note: donorNote.trim() || undefined,
-        district: 'ঢাকা',
+        district: district.trim() || 'ঢাকা',
         area: 'কাল্পনিক ডেলিভারি এরিনা',
         anonymous_session_id: getAnonymousSessionId(),
         website: honeypot.trim() || undefined,
@@ -115,6 +123,7 @@ export const CheckoutPage: React.FC = () => {
 
       try {
         sessionStorage.setItem('last_customer_name', storedName);
+        sessionStorage.setItem('last_customer_district', district.trim() || 'ঢাকা');
       } catch {}
 
       // Clear cart
@@ -134,6 +143,7 @@ export const CheckoutPage: React.FC = () => {
         state: {
           justOrdered: true,
           customerName: storedName,
+          district: district.trim() || 'ঢাকা',
           isDonationEligible: res.is_donation_eligible,
           donationAmount: res.donation_amount_bdt,
           donationMessage: res.donation_message_bn,
@@ -313,7 +323,7 @@ export const CheckoutPage: React.FC = () => {
               </div>
             </div>
 
-            {/* SECTION 3: Name, Anonymous Toggle & Optional Note */}
+            {/* SECTION 3: Name, District & Note with Anonymous Button */}
             <div className="rounded-2xl bg-card-surface border border-border-muted p-5 sm:p-6 shadow-warm-sm space-y-4">
               <div className="border-b border-border-muted/60 pb-3">
                 <h3 className="text-base font-bold text-main-text flex items-center gap-2">
@@ -321,53 +331,139 @@ export const CheckoutPage: React.FC = () => {
                   অর্ডারকারী তথ্য (সম্পূর্ণ ঐচ্ছিক)
                 </h3>
                 <p className="text-xs text-main-text-muted mt-0.5">
-                  আপনার নাম দিন অথবা এক ক্লিকে বেনামী (Anonymous) থাকুন!
+                  আপনার নাম, জেলা ও মনের কথা নোট দিন অথবা এক ক্লিকে বেনামী (Anonymous) থাকুন!
                 </p>
               </div>
 
-              {/* 1. Name Input */}
-              <div className="space-y-1.5">
-                <label htmlFor="customerName" className="block text-xs font-bold text-main-text">
-                  আপনার নাম বা ছদ্মনাম <span className="text-main-text-muted font-normal">(ঐচ্ছিক)</span>
-                </label>
-                <input
-                  id="customerName"
-                  type="text"
-                  maxLength={30}
-                  disabled={isAnonymous}
-                  value={isAnonymous ? '' : displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder={
-                    isAnonymous
-                      ? 'বেনামী (Anonymous) মোড সক্রিয়'
-                      : 'যেমন: তানভীর আহমেদ বা বিরিয়ানি প্রেমিক'
-                  }
-                  className="w-full h-11 px-4 rounded-xl bg-page-bg border border-border-muted text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all disabled:opacity-50 disabled:bg-border-muted/30 placeholder:font-normal placeholder:text-main-text-muted/70"
-                />
+              {/* 1. Name Input & Anonymous Button */}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="customerName" className="block text-xs font-bold text-main-text flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-brand-primary" />
+                    <span>আপনার নাম বা ছদ্মনাম</span>
+                    <span className="text-main-text-muted font-normal">(ঐচ্ছিক)</span>
+                  </label>
+
+                  {/* Anonymous Toggle Button */}
+                  <button
+                    type="button"
+                    id="toggle-anonymous-btn"
+                    onClick={() => {
+                      const next = !isAnonymous;
+                      setIsAnonymous(next);
+                      if (next) setDisplayName('');
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer select-none active:scale-95 ${
+                      isAnonymous
+                        ? 'bg-brand-primary text-white border-brand-primary shadow-xs hover:bg-brand-primary-hover'
+                        : 'bg-page-bg border-border-muted text-main-text hover:border-brand-primary/60 hover:text-brand-primary'
+                    }`}
+                    title={isAnonymous ? 'বেনামী মোড বন্ধ করে নাম লিখুন' : 'বেনামী হিসেবে থাকতে ক্লিক করুন'}
+                  >
+                    {isAnonymous ? (
+                      <>
+                        <EyeOff className="w-3.5 h-3.5" />
+                        <span>✓ বেনামী মোড সক্রিয় (Anonymous)</span>
+                      </>
+                    ) : (
+                      <>
+                        <UserX className="w-3.5 h-3.5 text-main-text-muted" />
+                        <span>বেনামী থাকুন (Anonymous)</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="relative">
+                  <input
+                    id="customerName"
+                    type="text"
+                    maxLength={30}
+                    disabled={isAnonymous}
+                    value={isAnonymous ? '' : displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    placeholder={
+                      isAnonymous
+                        ? '🕶️ বেনামী (Anonymous) মোড সক্রিয় — আপনার আসল নাম প্রকাশ পাবে না'
+                        : 'যেমন: তানভীর আহমেদ বা বিরিয়ানি প্রেমিক'
+                    }
+                    className={`w-full h-11 px-4 rounded-xl border text-sm font-semibold transition-all ${
+                      isAnonymous
+                        ? 'bg-border-muted/20 border-border-muted text-main-text-muted/80 cursor-not-allowed select-none'
+                        : 'bg-page-bg border-border-muted text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary placeholder:font-normal placeholder:text-main-text-muted/70'
+                    }`}
+                  />
+                  {isAnonymous && (
+                    <button
+                      type="button"
+                      onClick={() => setIsAnonymous(false)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-brand-primary hover:underline px-2 py-0.5 rounded cursor-pointer"
+                    >
+                      নাম লিখুন
+                    </button>
+                  )}
+                </div>
+
+                {isAnonymous ? (
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+                    <span>✓</span> নাম গোপন থাকবে এবং একটি মজার কাল্পনিক ছদ্মনাম নির্ধারণ হবে।
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-main-text-muted">
+                    নাম খালি রাখলেও স্বয়ংক্রিয়ভাবে একটি মজাদার কাল্পনিক ছদ্মনাম যুক্ত হবে।
+                  </p>
+                )}
               </div>
 
-              {/* 2. Anonymous Checkbox Toggle */}
-              <label className="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs sm:text-sm font-bold text-main-text p-1">
-                <input
-                  type="checkbox"
-                  checked={isAnonymous}
-                  onChange={(e) => {
-                    setIsAnonymous(e.target.checked);
-                    if (e.target.checked) setDisplayName('');
-                  }}
-                  className="w-4 h-4 rounded text-brand-primary focus:ring-brand-primary border-border-muted"
-                />
-                <span>নাম প্রকাশে অনিচ্ছুক থাকতে চাই (Anonymous)</span>
-              </label>
+              {/* 2. District Selection (জেলা) */}
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="customerDistrict" className="block text-xs font-bold text-main-text flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-brand-primary" />
+                    <span>জেলা</span>
+                    <span className="text-main-text-muted font-normal">(ঐচ্ছিক)</span>
+                  </label>
+                  <span className="text-[11px] text-main-text-muted font-medium">৬৪ জেলা উপলব্ধ</span>
+                </div>
 
-              {/* 3. Note / Message Input */}
+                <div className="relative">
+                  <select
+                    id="customerDistrict"
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                    className="w-full h-11 px-4 pr-10 rounded-xl bg-page-bg border border-border-muted text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all cursor-pointer appearance-none"
+                  >
+                    <option value="ঢাকা">ঢাকা (ডিফল্ট)</option>
+                    {BANGLADESH_DIVISIONS.map((division) => (
+                      <optgroup key={division} label={`── ${division} বিভাগ ──`}>
+                        {districtsByDivision[division]
+                          ?.filter((d) => d.nameBn !== 'ঢাকা')
+                          .map((d) => (
+                            <option key={d.nameBn} value={d.nameBn}>
+                              {d.nameBn} ({d.nameEn})
+                            </option>
+                          ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-main-text-muted">
+                    <ChevronDown className="w-4 h-4" />
+                  </div>
+                </div>
+                <p className="text-[11px] text-main-text-muted">
+                  কাল্পনিক ডেলিভারি এই জেলায় পাঠানো হবে (খাবার যদিও কখনো আসবে না 😜)।
+                </p>
+              </div>
+
+              {/* 3. Note / Message Input (নোট) */}
               <div className="space-y-1.5 pt-1">
                 <label
                   htmlFor="customerNote"
                   className="block text-xs font-bold text-main-text flex items-center gap-1.5"
                 >
                   <MessageSquareQuote className="w-3.5 h-3.5 text-brand-primary" />
-                  বার্তা / মনের কথা <span className="text-main-text-muted font-normal">(ঐচ্ছিক)</span>
+                  <span>নোট / মনের কথা</span>
+                  <span className="text-main-text-muted font-normal">(ঐচ্ছিক)</span>
                 </label>
                 <input
                   id="customerNote"
@@ -379,7 +475,7 @@ export const CheckoutPage: React.FC = () => {
                   className="w-full h-11 px-4 rounded-xl bg-page-bg border border-border-muted text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all placeholder:font-normal placeholder:text-main-text-muted/70"
                 />
                 <p className="text-[11px] text-main-text-muted">
-                  আপনার মজার মন্তব্যটি লিডারবোর্ডের সাম্প্রতিক অর্ডারের লাইভ ফিডে দেখাবে।
+                  আপনার মজার নোটটি লিডারবোর্ডের সাম্প্রতিক অর্ডারের লাইভ ফিডে দেখাবে।
                 </p>
               </div>
             </div>

@@ -361,6 +361,7 @@ class LeaderboardView(APIView):
                     'order_count': item['order_count'],
                     'is_podium': idx <= 3,
                     'donor_note': '',
+                    'district': '',
                     'verified_at': None,
                 })
 
@@ -419,6 +420,7 @@ class LeaderboardView(APIView):
                 if not name or name.lower() == 'anonymous':
                     name = 'কাচ্চি প্রেমিক'
                 v_date = c.verified_at or c.created_at
+                c_dist = c.order.district if c.order and c.order.district else ''
                 items.append({
                     'display_name': name,
                     'total_amount_bdt': c.amount_bdt,
@@ -426,6 +428,7 @@ class LeaderboardView(APIView):
                     'is_donation_eligible': True,
                     'items_summary': '',
                     'donor_note': c.donor_note.strip() if c.donor_note else '',
+                    'district': c_dist,
                     'verified_at': v_date,
                     'timestamp': v_date.timestamp() if v_date else 0,
                 })
@@ -444,6 +447,7 @@ class LeaderboardView(APIView):
                     'is_donation_eligible': o.is_donation_eligible,
                     'items_summary': items_summary,
                     'donor_note': o.customer_note.strip() if o.customer_note else '',
+                    'district': o.district or '',
                     'verified_at': o.created_at,
                     'timestamp': o.created_at.timestamp() if o.created_at else 0,
                 })
@@ -467,6 +471,7 @@ class LeaderboardView(APIView):
                     'order_count': 1,
                     'is_podium': idx <= 3,
                     'donor_note': item['donor_note'],
+                    'district': item.get('district', ''),
                     'verified_at': item['verified_at'],
                 })
 

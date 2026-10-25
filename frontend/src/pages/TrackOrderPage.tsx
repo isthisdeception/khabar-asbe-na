@@ -10,6 +10,11 @@ import {
   RotateCcw,
   Play,
   Pause,
+  Heart,
+  Sparkles,
+  ExternalLink,
+  ShieldCheck,
+  CheckCircle2,
 } from 'lucide-react';
 
 import { api, ApiError } from '../api/client';
@@ -267,8 +272,8 @@ export const TrackOrderPage: React.FC = () => {
         <h1 className="text-2xl sm:text-4xl font-extrabold text-main-text tracking-tight">
           অর্ডার আপনার, হতাশা আমাদের!
         </h1>
-        <p className="text-sm sm:text-base text-main-text/80 max-w-lg mx-auto leading-relaxed font-medium">
-          এবার বন্ধুরাও দেখুক আপনার কাল্পনিক অর্ডার।
+        <p className="text-sm sm:text-base text-main-text/85 max-w-xl mx-auto leading-relaxed font-medium">
+          প্রতিটি ইউনিক অর্ডারে সুবিধাবঞ্চিত মানুষের খাদ্য তহবিলে জমা হচ্ছে <strong className="text-brand-primary font-bold">০.০৫ টাকা</strong>!
         </p>
 
         {/* Unobtrusive Reference Line with Copy */}
@@ -298,33 +303,84 @@ export const TrackOrderPage: React.FC = () => {
       {/* ============================================================== */}
       {/* CREATOR DONATION & FACEBOOK FOLLOWER BANNER                    */}
       {/* ============================================================== */}
-      <section className="rounded-2xl bg-gradient-to-br from-brand-primary/10 via-amber-500/5 to-rose-500/10 border border-brand-primary/20 p-5 sm:p-6 shadow-warm-xs text-left">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-2 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-brand-primary text-white text-sm shadow-2xs">
-                ❤️
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-card-surface via-card-surface/95 to-brand-primary/[0.05] border border-brand-primary/20 p-5 sm:p-7 shadow-warm-md text-left transition-all backdrop-blur-xs">
+        {/* Ambient decorative glowing orbs */}
+        <div className="absolute -top-12 -right-12 w-44 h-44 bg-brand-primary/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-12 -left-12 w-44 h-44 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
+          {/* Main Info */}
+          <div className="space-y-3.5 flex-1 min-w-0">
+            {/* Top Badges */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold shadow-2xs">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+                </span>
+                <Heart className="w-3.5 h-3.5 fill-current" />
+                <span>স্বচ্ছ মানবিক উদ্যোগ</span>
               </span>
-              <h3 className="font-extrabold text-base sm:text-lg text-main-text leading-snug">
-                প্রতিটি ইউনিক অর্ডারে তহবিলে জমা হচ্ছে ০.০৫ টাকা!
-              </h3>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-semibold">
+                <Sparkles className="w-3 h-3" />
+                <span>কাল্পনিক অর্ডার • বাস্তব প্রভাব</span>
+              </span>
             </div>
-            <p className="text-xs sm:text-sm text-main-text-muted leading-relaxed">
-              আপনার প্রতিটি কাল্পনিক অর্ডারের বিপরীতে উদ্যোক্তার নিজস্ব অর্থ থেকে <strong className="text-brand-primary font-bold">০.০৫ ৳ (৫ পয়সা)</strong> সুবিধাবঞ্চিত মানুষের খাদ্য তহবিলে জমা হচ্ছে। মানুষের মাঝে খাবার বিতরণের লাইভ আপডেট, ভিডিও ও স্বচ্ছ হিসাব দেখতে আমাদের ফেসবুক পেজ ফলো করুন!
-            </p>
+
+            {/* Headline with Highlighting */}
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-baseline gap-2">
+                <h3 className="font-extrabold text-base sm:text-xl text-main-text leading-snug">
+                  প্রতিটি ইউনিক অর্ডারে তহবিলে জমা হচ্ছে
+                </h3>
+                <span className="inline-flex items-baseline px-2.5 py-0.5 rounded-lg bg-brand-primary/10 text-brand-primary border border-brand-primary/20 font-black text-base sm:text-lg shadow-2xs">
+                  ০.০৫ ৳ <span className="text-xs font-semibold ml-1 text-main-text-muted">(৫ পয়সা)</span>
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-main-text-muted leading-relaxed">
+                আপনার প্রতিটি কাল্পনিক অর্ডারের বিপরীতে উদ্যোক্তার নিজস্ব অর্থ থেকে এই অনুদান সুবিধাবঞ্চিত মানুষের খাদ্য তহবিলে জমা হচ্ছে।
+              </p>
+            </div>
+
+            {/* Trust & Transparency Badges */}
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-page-bg/80 border border-border-muted/80 text-xs text-main-text/90 font-medium shadow-2xs">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>উদ্যোক্তার নিজস্ব অর্থায়ন</span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-page-bg/80 border border-border-muted/80 text-xs text-main-text/90 font-medium shadow-2xs">
+                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                <span>লাইভ বিতরণ ভিডিও ও স্বচ্ছ হিসাব</span>
+              </div>
+            </div>
           </div>
 
-          <a
-            href="https://www.facebook.com/me.assaduzzaman"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all shrink-0 hover:scale-[1.02]"
-          >
-            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-            </svg>
-            <span>ফেসবুক পেজ ফলো করুন</span>
-          </a>
+          {/* Facebook CTA Card Area */}
+          <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-center gap-3 shrink-0 lg:border-l lg:border-border-muted/80 lg:pl-6 pt-2 lg:pt-0">
+            <div className="text-left sm:text-left lg:text-right">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-main-text-muted block">
+                লাইভ আপডেট ও ভিডিও দেখতে
+              </span>
+              <span className="text-xs font-semibold text-main-text">
+                উদ্যোগে: <strong className="text-brand-primary font-bold">Assaduzzaman</strong>
+              </span>
+            </div>
+
+            <a
+              href="https://www.facebook.com/me.assaduzzaman"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/fb inline-flex items-center justify-center gap-2.5 px-5 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-[#1877F2] to-[#0D65D9] hover:from-[#166fe5] hover:to-[#0b58be] text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-xl hover:shadow-[#1877F2]/25 transition-all duration-200 active:scale-[0.98] shrink-0"
+            >
+              <div className="w-5 h-5 rounded-md bg-white/20 flex items-center justify-center group-hover/fb:scale-110 transition-transform">
+                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+              </div>
+              <span>ফেসবুক পেজ ফলো করুন</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-80 group-hover/fb:opacity-100 group-hover/fb:translate-x-0.5 transition-all" />
+            </a>
+          </div>
         </div>
       </section>
 

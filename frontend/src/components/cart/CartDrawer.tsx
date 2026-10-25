@@ -289,7 +289,7 @@ export const CartDrawer: React.FC = () => {
               <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-xs text-amber-950 leading-relaxed">
                 <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                 <span>
-                  <strong>সিমুলেটর নোট:</strong> এটি বিনোদনমূলক প্রজেক্ট। কোনো টাকা চার্জ হবে না এবং খাবার কোনোদিনই আসবে না!
+                  <strong>নোট:</strong> এটি বিনোদনমূলক প্রজেক্ট। কোনো টাকা চার্জ হবে না এবং খাবার কোনোদিনই আসবে না!
                 </span>
               </div>
 

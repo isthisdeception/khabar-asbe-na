@@ -12,7 +12,6 @@ import {
   ExternalLink,
   User,
   UserCheck,
-  Trophy,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -45,8 +44,8 @@ function formatRelativeBengali(isoString?: string | null): string {
 }
 
 export const LeaderboardPage: React.FC = () => {
-  const [sortOption, setSortOption] = useState<'recent' | 'highest'>('recent');
-  const [timeframe, setTimeframe] = useState<'all' | 'month'>('all');
+  const sortOption = 'recent';
+  const timeframe = 'all';
   const [data, setData] = useState<LeaderboardResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
@@ -222,75 +221,18 @@ export const LeaderboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Filter Controls & Live Actions */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-        {/* Toggle between Recent Orders vs Highest Orders */}
-        <div className="inline-flex p-1.5 rounded-2xl bg-card-surface border border-border-muted shadow-2xs w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => setSortOption('recent')}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
-              sortOption === 'recent'
-                ? 'bg-brand-primary text-white shadow-xs'
-                : 'text-main-text-muted hover:text-main-text'
-            }`}
-          >
-            <Clock className="w-4 h-4" />
-            <span>সর্বশেষ অর্ডারসমূহ</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSortOption('highest')}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
-              sortOption === 'highest'
-                ? 'bg-brand-primary text-white shadow-xs'
-                : 'text-main-text-muted hover:text-main-text'
-            }`}
-          >
-            <Trophy className="w-4 h-4" />
-            <span>শীর্ষ ফান অর্ডার</span>
-          </button>
-        </div>
-
-        {/* Right Action Buttons: Refresh & Share */}
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <button
-            type="button"
-            onClick={handleManualRefresh}
-            disabled={isRefreshing || isLoading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card-surface border border-border-muted text-xs font-bold text-main-text-muted hover:text-main-text transition-colors disabled:opacity-50"
-            title="লাইভ রিফ্রেশ করুন"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-brand-primary' : ''}`} />
-            <span>রিফ্রেশ</span>
-          </button>
-
-          {/* Timeframe Filter */}
-          <div className="inline-flex p-1 rounded-xl bg-card-surface border border-border-muted text-xs">
-            <button
-              type="button"
-              onClick={() => setTimeframe('all')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
-                timeframe === 'all'
-                  ? 'bg-main-text text-page-bg shadow-2xs'
-                  : 'text-main-text-muted hover:text-main-text'
-              }`}
-            >
-              সর্বকালের
-            </button>
-            <button
-              type="button"
-              onClick={() => setTimeframe('month')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
-                timeframe === 'month'
-                  ? 'bg-main-text text-page-bg shadow-2xs'
-                  : 'text-main-text-muted hover:text-main-text'
-              }`}
-            >
-              এই মাসে
-            </button>
-          </div>
-        </div>
+      {/* 3. Live Actions */}
+      <div className="flex items-center justify-end pt-1">
+        <button
+          type="button"
+          onClick={handleManualRefresh}
+          disabled={isRefreshing || isLoading}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card-surface border border-border-muted text-xs font-bold text-main-text-muted hover:text-main-text hover:border-border-muted shadow-2xs hover:shadow-xs transition-all disabled:opacity-50"
+          title="লাইভ রিফ্রেশ করুন"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-brand-primary' : ''}`} />
+          <span>রিফ্রেশ</span>
+        </button>
       </div>
 
       {/* Loading state */}

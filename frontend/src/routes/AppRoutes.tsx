@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { RootLayout } from '../components/layout/RootLayout';
 import { HomePage } from '../pages/HomePage';
 import { FoodMenuPage } from '../pages/FoodMenuPage';
@@ -20,7 +20,6 @@ import { PhotoCreditsPage } from '../pages/PhotoCreditsPage';
 import { ContactPage } from '../pages/ContactPage';
 import { SponsorPage } from '../pages/SponsorPage';
 import { LeaderboardPage } from '../pages/LeaderboardPage';
-import { TransparencyPage } from '../pages/TransparencyPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 export const AppRoutes: React.FC = () => {
@@ -47,7 +46,7 @@ export const AppRoutes: React.FC = () => {
           <Route path="contact" element={<ContactPage />} />
           <Route path="sponsor" element={<SponsorPage />} />
           <Route path="leaderboard" element={<LeaderboardPage />} />
-          <Route path="transparency" element={<TransparencyPage />} />
+          <Route path="transparency" element={<Navigate to="/leaderboard?tab=transparency" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

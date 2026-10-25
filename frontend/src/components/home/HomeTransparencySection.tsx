@@ -40,9 +40,9 @@ export const HomeTransparencySection: React.FC = () => {
           </p>
         </div>
 
-        <Link to="/transparency" className="shrink-0">
+        <Link to="/leaderboard?tab=transparency" className="shrink-0">
           <Button variant="outline" size="md" className="gap-2 bg-card-surface shadow-2xs">
-            <span>বিস্তারিত দানের হিসাব দেখুন</span>
+            <span>বিস্তারিত স্বচ্ছতার হিসাব দেখুন</span>
             <ArrowRight className="w-4 h-4" />
           </Button>
         </Link>

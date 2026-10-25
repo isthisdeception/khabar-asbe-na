@@ -330,9 +330,6 @@ export const CheckoutPage: React.FC = () => {
                   <User className="w-4 h-4 text-brand-primary" />
                   অর্ডারকারী তথ্য (সম্পূর্ণ ঐচ্ছিক)
                 </h3>
-                <p className="text-xs text-main-text-muted mt-0.5">
-                  আপনার নাম, জেলা ও মনের কথা নোট দিন অথবা এক ক্লিকে বেনামী (Anonymous) থাকুন!
-                </p>
               </div>
 
               {/* 1. Name Input & Anonymous Button */}
@@ -403,16 +400,6 @@ export const CheckoutPage: React.FC = () => {
                     </button>
                   )}
                 </div>
-
-                {isAnonymous ? (
-                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
-                    <span>✓</span> নাম গোপন থাকবে এবং একটি মজার কাল্পনিক ছদ্মনাম নির্ধারণ হবে।
-                  </p>
-                ) : (
-                  <p className="text-[11px] text-main-text-muted">
-                    নাম খালি রাখলেও স্বয়ংক্রিয়ভাবে একটি মজাদার কাল্পনিক ছদ্মনাম যুক্ত হবে।
-                  </p>
-                )}
               </div>
 
               {/* 2. District Selection (জেলা) */}
@@ -450,9 +437,6 @@ export const CheckoutPage: React.FC = () => {
                     <ChevronDown className="w-4 h-4" />
                   </div>
                 </div>
-                <p className="text-[11px] text-main-text-muted">
-                  কাল্পনিক ডেলিভারি এই জেলায় পাঠানো হবে (খাবার যদিও কখনো আসবে না 😜)।
-                </p>
               </div>
 
               {/* 3. Note / Message Input (নোট) */}
@@ -474,9 +458,6 @@ export const CheckoutPage: React.FC = () => {
                   placeholder="যেমন: তাড়াতাড়ি খাওয়ান ভাই, পেটে ইঁদুর নাচতেছে!"
                   className="w-full h-11 px-4 rounded-xl bg-page-bg border border-border-muted text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all placeholder:font-normal placeholder:text-main-text-muted/70"
                 />
-                <p className="text-[11px] text-main-text-muted">
-                  আপনার মজার নোটটি লিডারবোর্ডের সাম্প্রতিক অর্ডারের লাইভ ফিডে দেখাবে।
-                </p>
               </div>
             </div>
 

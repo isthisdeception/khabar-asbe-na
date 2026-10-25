@@ -14,7 +14,7 @@ export const SiteHeader: React.FC = () => {
     { to: '/anything', label: 'কি খাব?' },
     { to: '/recipes', label: 'রেসিপি' },
     { to: '/orders', label: 'অর্ডার ইতিহাস' },
-    { to: '/leaderboard', label: 'লিডারবোর্ড ও স্বচ্ছতা' },
+    { to: '/leaderboard', label: 'লাইভ বোর্ড' },
   ];
 
   return (

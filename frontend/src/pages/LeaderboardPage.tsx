@@ -147,11 +147,6 @@ export const LeaderboardPage: React.FC = () => {
         <p className="text-base sm:text-lg font-bold text-brand-primary">
           আপনার প্রতিটি কাল্পনিক অর্ডারে আমাদের পক্ষ থেকে ৫ পয়সা দান!
         </p>
-
-        <p className="text-xs sm:text-sm text-main-text-muted leading-relaxed">
-          খাবার যথারীতি আসবে না, কিন্তু আপনার প্রতিটি ইউনিক ফান অর্ডারের বিপরীতে অসহায় মানুষের খাদ্য তহবিলে
-          উদ্যোক্তার পক্ষ থেকে বাস্তব অর্থ জমা হচ্ছে এবং এর পুঙ্খানুপুঙ্খ হিসাব সবার জন্য উন্মুক্ত।
-        </p>
       </div>
 
       {/* 2. Top Summary Stat Cards: 4 Key Metric Cards */}

@@ -51,7 +51,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
     { to: '/recipes', label: 'বাঙালি রেসিপি', icon: BookOpen },
     { to: '/blog', label: 'গল্প ও ব্লগ', icon: Newspaper },
     { to: '/orders', label: 'আমার অর্ডার ইতিহাস', icon: Clock },
-    { to: '/leaderboard', label: 'লিডারবোর্ড ও স্বচ্ছতা', icon: Trophy },
+    { to: '/leaderboard', label: 'লাইভ বোর্ড', icon: Trophy },
     { to: '/about', label: 'আমাদের সম্পর্কে', icon: Info },
   ];
 

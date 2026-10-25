@@ -53,7 +53,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link to="/leaderboard" className="hover:text-brand-primary transition-colors">
-                  লিডারবোর্ড ও স্বচ্ছতা
+                  লাইভ বোর্ড
                 </Link>
               </li>
               <li>

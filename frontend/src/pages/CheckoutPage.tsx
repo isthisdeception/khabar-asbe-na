@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   AlertCircle,
   Loader2,
-  ShieldCheck,
   User,
   MessageSquareQuote,
   CreditCard,
@@ -172,7 +171,7 @@ export const CheckoutPage: React.FC = () => {
           </div>
           <h2 className="text-xl font-extrabold text-main-text">আপনার ট্রলি খালি!</h2>
           <p className="text-xs sm:text-sm text-main-text-muted leading-relaxed">
-            কোনো খাবার যোগ না করে চেকআউট করা সম্ভব নয়। মেনু থেকে আপনার পছন্দের কাল্পনিক খাবার যোগ করুন।
+            কোনো খাবার যোগ না করে চেকআউট করা সম্ভব নয়। মেনু থেকে আপনার পছন্দের খাবার যোগ করুন।
           </p>
           <div className="pt-2">
             <Link to="/menu">
@@ -198,26 +197,16 @@ export const CheckoutPage: React.FC = () => {
           <span>মেনুতে ফিরে যান</span>
         </Link>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-muted pb-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-main-text tracking-tight">
-              চেকআউট — খাবার আসবে না!
-            </h1>
-            <p className="text-xs sm:text-sm text-main-text-muted mt-1">
-              ১০০% ফ্রি ও ফান ফুড সিমুলেটর • আপনার কোনো আসল টাকা লাগবে না
-            </p>
-          </div>
-
-          <span className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-xs font-bold">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            বিনামূল্যে সিমুলেশন
-          </span>
+        <div className="border-b border-border-muted pb-4">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-main-text tracking-tight">
+            চেকআউট — খাবার আসবে না!
+          </h1>
         </div>
       </div>
 
       {/* Global Error Banner */}
       {serverError && (
-        <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm flex items-start gap-2.5">
+        <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm flex items-start gap-2.5">
           <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <span className="font-semibold">{serverError}</span>
         </div>
@@ -242,64 +231,61 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {/* SECTION 1: 0 Taka Payment Method Selection */}
-            <div className="rounded-2xl bg-card-surface border border-border-muted p-5 sm:p-6 shadow-warm-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-border-muted/60 pb-3">
-                <h3 className="text-base font-bold text-main-text flex items-center gap-2">
+            <div className="rounded-2xl bg-card-surface border border-border-muted p-4 sm:p-6 shadow-warm-sm space-y-3.5 sm:space-y-4">
+              <div className="border-b border-border-muted/60 pb-3">
+                <h3 className="text-sm sm:text-base font-bold text-main-text flex items-center gap-2">
                   <CreditCard className="w-4 h-4 text-brand-primary" />
                   পেমেন্ট পদ্ধতি নির্বাচন করুন
                 </h3>
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300">
-                  ১০০% ফ্রি
-                </span>
               </div>
 
               {/* 0 Taka Mock Payment Option (Selected) */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-brand-primary/5 to-amber-500/5 border-2 border-brand-primary/60 shadow-xs flex items-center justify-between transition-all">
-                <div className="flex items-center gap-3.5">
-                  <div className="w-6 h-6 rounded-full border-2 border-brand-primary flex items-center justify-center bg-brand-primary text-white shadow-2xs">
-                    <CheckCircle2 className="w-4 h-4" />
+              <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-brand-primary/5 to-amber-500/5 border-2 border-brand-primary/60 shadow-xs flex items-center justify-between gap-2.5 transition-all">
+                <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                  <div className="w-6 h-6 rounded-full border-2 border-brand-primary flex items-center justify-center bg-brand-primary text-white shadow-2xs shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </div>
-                  <div>
-                    <div className="text-sm font-black text-main-text">
-                      কাল্পনিক ক্রেডিট কার্ড (৳০ পে)
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-black text-main-text truncate sm:whitespace-normal">
+                      ক্রেডিট কার্ড (৳০ পে)
                     </div>
-                    <div className="text-xs text-main-text-muted">
+                    <div className="text-[11px] sm:text-xs text-main-text-muted leading-tight sm:leading-normal truncate sm:whitespace-normal">
                       কোনো আসল টাকা বা ব্যাংক কার্ড লাগবে না
                     </div>
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <span className="text-lg font-black text-emerald-600 font-mono">
+                <div className="text-right shrink-0 pl-1">
+                  <span className="text-base sm:text-lg font-black text-emerald-600 font-mono">
                     ৳০
                   </span>
-                  <span className="block text-[10px] font-semibold text-main-text-muted">
+                  <span className="block text-[10px] sm:text-[11px] font-semibold text-main-text-muted">
                     বিনামূল্যে
                   </span>
                 </div>
               </div>
 
               {/* Imaginary Card Widget in Bengali (Pay with •••• 4242) */}
-              <div className="rounded-2xl bg-page-bg border border-border-muted p-4 sm:p-4.5 shadow-2xs transition-all hover:border-brand-primary/40">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3.5 min-w-0">
+              <div className="rounded-xl sm:rounded-2xl bg-page-bg border border-border-muted p-3 sm:p-4 shadow-2xs transition-all hover:border-brand-primary/40">
+                <div className="flex items-center justify-between gap-2 sm:gap-3">
+                  <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                     {/* Blue Mini Card Graphic */}
-                    <div className="w-9 h-6.5 sm:w-10 sm:h-7 rounded-md bg-gradient-to-r from-sky-400 to-blue-500 shadow-2xs border border-blue-300 flex flex-col justify-between p-1 shrink-0">
-                      <div className="w-full h-1.5 bg-blue-900/60 rounded-xs" />
+                    <div className="w-8 h-5.5 sm:w-10 sm:h-7 rounded-md bg-gradient-to-r from-sky-400 to-blue-500 shadow-2xs border border-blue-300 flex flex-col justify-between p-0.5 sm:p-1 shrink-0">
+                      <div className="w-full h-1 sm:h-1.5 bg-blue-900/60 rounded-xs" />
                       <div className="flex justify-between items-center px-0.5">
-                        <div className="w-2 h-1 bg-amber-300 rounded-2xs" />
-                        <div className="text-[6px] font-mono font-black text-white leading-none">VISA</div>
+                        <div className="w-1.5 sm:w-2 h-0.5 sm:h-1 bg-amber-300 rounded-2xs" />
+                        <div className="text-[5.5px] sm:text-[6px] font-mono font-black text-white leading-none">VISA</div>
                       </div>
                     </div>
 
                     {/* Card Title & Security Subtext in Bengali */}
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-sm sm:text-base font-extrabold text-main-text tracking-tight">
+                    <div className="min-w-0">
+                      <div className="text-xs sm:text-sm font-bold sm:font-extrabold text-main-text tracking-tight truncate sm:whitespace-normal">
                         •••• ৪২৪২ দিয়ে পে করুন
                       </div>
-                      <div className="text-xs text-main-text-muted flex items-center gap-1.5">
-                        <span>🔒</span>
-                        <span>কাল্পনিক কার্ড · কোনো চার্জ কাটা হবে না</span>
+                      <div className="text-[11px] sm:text-xs text-main-text-muted flex items-center gap-1">
+                        <span className="shrink-0 text-[10px] sm:text-xs">🔒</span>
+                        <span className="truncate sm:whitespace-normal">কার্ড · কোনো চার্জ কাটা হবে না</span>
                       </div>
                     </div>
                   </div>
@@ -309,11 +295,11 @@ export const CheckoutPage: React.FC = () => {
                     type="button"
                     onClick={() =>
                       showToast(
-                        'আরে ভাই, সবই তো কাল্পনিক ও সম্পূর্ণ ফ্রি! অন্য কার্ড লাগবে না 😜',
+                        'আরে ভাই, সম্পূর্ণ ফ্রি! অন্য কার্ড লাগবে না 😜',
                         'info'
                       )
                     }
-                    className="text-xs sm:text-sm font-bold text-brand-primary hover:text-brand-primary-hover hover:underline shrink-0 px-2 py-1 transition-colors"
+                    className="text-xs sm:text-sm font-bold text-brand-primary hover:text-brand-primary-hover hover:underline shrink-0 px-1 sm:px-2 py-1 transition-colors"
                   >
                     পরিবর্তন
                   </button>
@@ -322,9 +308,9 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {/* SECTION 3: Name, District & Note with Anonymous Button */}
-            <div className="rounded-2xl bg-card-surface border border-border-muted p-5 sm:p-6 shadow-warm-sm space-y-4">
+            <div className="rounded-2xl bg-card-surface border border-border-muted p-4 sm:p-6 shadow-warm-sm space-y-4">
               <div className="border-b border-border-muted/60 pb-3">
-                <h3 className="text-base font-bold text-main-text flex items-center gap-2">
+                <h3 className="text-sm sm:text-base font-bold text-main-text flex items-center gap-2">
                   <User className="w-4 h-4 text-brand-primary" />
                   অর্ডারকারী তথ্য (সম্পূর্ণ ঐচ্ছিক)
                 </h3>
@@ -346,10 +332,10 @@ export const CheckoutPage: React.FC = () => {
                   value={isAnonymous ? 'Anonymous' : displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="যেমন: আসাদুজ্জামান / Anonymous"
-                  className={`w-full h-11 px-4 rounded-xl border text-sm font-semibold transition-all ${
+                  className={`w-full h-10 sm:h-11 px-3 sm:px-4 rounded-xl border text-xs sm:text-sm font-semibold transition-all ${
                     isAnonymous
                       ? 'bg-border-muted/20 border-border-muted text-main-text-muted cursor-not-allowed select-none'
-                      : 'bg-page-bg border-border-muted text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary placeholder:font-normal placeholder:text-main-text-muted/70'
+                      : 'bg-page-bg border-border-muted text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary placeholder:font-normal placeholder:text-xs sm:placeholder:text-sm placeholder:text-main-text-muted/70'
                   }`}
                 />
 
@@ -375,7 +361,7 @@ export const CheckoutPage: React.FC = () => {
                     <span>জেলা</span>
                     <span className="text-main-text-muted font-normal">(ঐচ্ছিক)</span>
                   </label>
-                  <span className="text-[11px] text-main-text-muted font-medium">৬৪ জেলা উপলব্ধ</span>
+                  <span className="text-[10px] sm:text-[11px] text-main-text-muted font-medium">৬৪ জেলা উপলব্ধ</span>
                 </div>
 
                 <div className="relative">
@@ -383,7 +369,7 @@ export const CheckoutPage: React.FC = () => {
                     id="customerDistrict"
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
-                    className="w-full h-11 px-4 pr-10 rounded-xl bg-page-bg border border-border-muted text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all cursor-pointer appearance-none"
+                    className="w-full h-10 sm:h-11 px-3 sm:px-4 pr-10 rounded-xl bg-page-bg border border-border-muted text-xs sm:text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all cursor-pointer appearance-none"
                   >
                     <option value="ঢাকা">ঢাকা (ডিফল্ট)</option>
                     {BANGLADESH_DIVISIONS.map((division) => (
@@ -421,7 +407,7 @@ export const CheckoutPage: React.FC = () => {
                   value={donorNote}
                   onChange={(e) => setDonorNote(e.target.value)}
                   placeholder="যেমন: খাবার আসবে না জেনেও অর্ডার দিলাম, মন তো মানলো না!"
-                  className="w-full h-11 px-4 rounded-xl bg-page-bg border border-border-muted text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all placeholder:font-normal placeholder:text-main-text-muted/70"
+                  className="w-full h-10 sm:h-11 px-3 sm:px-4 rounded-xl bg-page-bg border border-border-muted text-xs sm:text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all placeholder:font-normal placeholder:text-xs sm:placeholder:text-sm placeholder:text-main-text-muted/70"
                 />
               </div>
             </div>
@@ -433,7 +419,7 @@ export const CheckoutPage: React.FC = () => {
                 variant="primary"
                 size="lg"
                 disabled={isSubmitting}
-                className="w-full justify-center py-4 text-base font-black rounded-xl shadow-warm-md hover:scale-[1.01] transition-transform"
+                className="w-full justify-center py-3.5 sm:py-4 text-sm sm:text-base font-black rounded-xl shadow-warm-md hover:scale-[1.01] transition-transform"
               >
                 {isSubmitting ? (
                   <>
@@ -441,7 +427,10 @@ export const CheckoutPage: React.FC = () => {
                     <span>অর্ডার প্রসেস হচ্ছে…</span>
                   </>
                 ) : (
-                  <span>অর্ডার নিশ্চিত করুন</span>
+                  <>
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span>অর্ডার নিশ্চিত করুন</span>
+                  </>
                 )}
               </Button>
             </div>
@@ -450,7 +439,7 @@ export const CheckoutPage: React.FC = () => {
 
         {/* Right Column: Order Summary (col-span-5) */}
         <div className="lg:col-span-5 lg:sticky lg:top-24">
-          <div className="rounded-2xl bg-card-surface border border-border-muted p-5 sm:p-6 shadow-warm-sm space-y-5">
+          <div className="rounded-2xl bg-card-surface border border-border-muted p-4 sm:p-6 shadow-warm-sm space-y-4 sm:space-y-5">
             <div className="flex items-center justify-between border-b border-border-muted/60 pb-3">
               <h3 className="font-bold text-base sm:text-lg text-main-text">অর্ডারের সারাংশ</h3>
               <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-page-bg border border-border-muted text-main-text-muted">
@@ -486,19 +475,18 @@ export const CheckoutPage: React.FC = () => {
             {/* Calculations Breakdown */}
             <div className="space-y-2.5 pt-3 border-t border-border-muted/60 text-xs sm:text-sm">
               <div className="flex justify-between items-center text-main-text-muted">
-                <span>কাল্পনিক খাবারের দাম</span>
+                <span>খাবারের দাম</span>
                 <span className="font-semibold text-main-text">{formatPrice(subtotalBdt)}</span>
               </div>
 
               <div className="flex justify-between items-center text-main-text-muted">
-                <span>ডেলিভারি ফি (কাল্পনিক)</span>
+                <span>ডেলিভারি ফি</span>
                 <span className="font-semibold text-emerald-700">বিনামূল্যে (৳০)</span>
               </div>
 
               <div className="pt-3 flex justify-between items-baseline border-t border-border-muted">
                 <div>
                   <span className="font-bold text-main-text text-base block">আপনার প্রদেয় মোট</span>
-                  <span className="text-[11px] text-emerald-700 font-semibold">১০০% ফ্রি সিমুলেটর</span>
                 </div>
                 <span className="text-2xl font-black text-emerald-700">
                   ৳০

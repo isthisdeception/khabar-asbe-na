@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Download, Share2, Check, Loader2, Sparkles, Heart } from 'lucide-react';
+import { Download, Share2, Check, Loader2, Heart } from 'lucide-react';
 import { toPng, toBlob } from 'html-to-image';
 import type { ContributionSummary } from '../../types/api';
 import { formatPrice } from '../../utils/formatters';
@@ -93,7 +93,7 @@ export const ContributionAchievementCard: React.FC<ContributionAchievementCardPr
     <div className={`space-y-4 ${className}`}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-amber-500" />
+          <Heart className="w-5 h-5 text-brand-primary fill-brand-primary/20" />
           <h4 className="font-extrabold text-base sm:text-lg text-main-text">
             আপনার অবদানের অ্যাচিভমেন্ট কার্ড
           </h4>

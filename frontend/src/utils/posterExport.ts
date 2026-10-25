@@ -82,8 +82,10 @@ export function generatePosterCaption(
 ${titleLine}রাইডারের বার্তা: "${riderJoke}"
 
 অর্ডার #${shortCode} | অর্ডার আপনার, হতাশা আমাদের!
+খাবার আসবে না, তবে ৫ পয়সা খাদ্য তহবিলে জমা হয়েছে! ❤️
+উদ্যোগে: fb.com/me.assaduzzaman
 👉 khabarasbena.com
-#খাবারআসবেনা #KhabarAsbeNa #FakeFoodBD`;
+#খাবারআসবেনা #KhabarAsbeNa #Assaduzzaman`;
 }
 
 /**

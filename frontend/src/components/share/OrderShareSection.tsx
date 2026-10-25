@@ -5,8 +5,6 @@ import {
   Check,
   Loader2,
   RefreshCw,
-  Eye,
-  EyeOff,
 } from 'lucide-react';
 import {
   OrderSharePoster,
@@ -63,7 +61,6 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [hasDownloaded, setHasDownloaded] = useState<boolean>(false);
-  const [hideAmount, setHideAmount] = useState<boolean>(false);
   const hasAutoDownloadedRef = useRef<boolean>(false);
 
   const firstItemName = items[0]?.food_name_bn || 'খাবার';
@@ -216,7 +213,7 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
               customerName={customerName}
               contributionAmount={contributionAmount}
               verifiedContributionAmount={verifiedContributionAmount}
-              hideAmount={hideAmount}
+              hideAmount={false}
               id="order-share-poster-preview"
             />
           </div>
@@ -251,42 +248,6 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
       {/* 2. Direct Sharing Actions & Privacy Toggle                     */}
       {/* ============================================================== */}
       <div className="max-w-md mx-auto space-y-3">
-        {/* Privacy Toggle: Hide donation amount */}
-        <div className="flex items-center justify-center pt-1">
-          <label className="inline-flex items-center gap-2.5 cursor-pointer select-none px-4 py-2 rounded-full bg-card-surface border border-border-muted hover:border-brand-primary/40 transition-all shadow-2xs">
-            <input
-              type="checkbox"
-              checked={hideAmount}
-              onChange={(e) => setHideAmount(e.target.checked)}
-              className="sr-only"
-            />
-            <div
-              className={`w-9 h-5 rounded-full transition-colors relative flex items-center p-0.5 ${
-                hideAmount ? 'bg-emerald-600' : 'bg-gray-300'
-              }`}
-            >
-              <div
-                className={`w-4 h-4 rounded-full bg-white shadow-xs transition-transform transform ${
-                  hideAmount ? 'translate-x-4' : 'translate-x-0'
-                }`}
-              />
-            </div>
-            <span className="text-xs sm:text-sm font-bold text-main-text flex items-center gap-1.5">
-              {hideAmount ? (
-                <>
-                  <EyeOff className="w-4 h-4 text-emerald-600" />
-                  <span>অনুদানের পরিমাণ লুকানো হয়েছে (৳***)</span>
-                </>
-              ) : (
-                <>
-                  <Eye className="w-4 h-4 text-main-text-muted" />
-                  <span>অনুদানের পরিমাণ গোপন রাখুন</span>
-                </>
-              )}
-            </span>
-          </label>
-        </div>
-
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Action 1: Download Image */}
           <button
@@ -345,7 +306,7 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
             customerName={customerName}
             contributionAmount={contributionAmount}
             verifiedContributionAmount={verifiedContributionAmount}
-            hideAmount={hideAmount}
+            hideAmount={false}
             id="order-share-poster-export-node"
           />
         </div>

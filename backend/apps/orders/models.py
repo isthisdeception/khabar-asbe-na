@@ -64,10 +64,15 @@ class SimulatedOrder(models.Model):
     division = models.CharField(max_length=100, blank=True, default='', verbose_name='বিভাগ')
     district = models.CharField(max_length=100, blank=True, default='ঢাকা', verbose_name='জেলা')
     area = models.CharField(max_length=255, blank=True, default='কাল্পনিক ডেলিভারি এরিনা', verbose_name='এলাকা / থানা')
+    customer_note = models.CharField(max_length=255, blank=True, default='', verbose_name='গ্রাহকের বার্তা / মনের কথা')
     pseudonym = models.CharField(max_length=100, blank=True, default='', db_index=True, verbose_name='কাল্পনিক প্রদর্শন নাম')
     consent_given = models.BooleanField(default=True, verbose_name='সম্মতি প্রদান করা হয়েছে')
     consent_timestamp = models.DateTimeField(null=True, blank=True, verbose_name='সম্মতির সময়')
     anonymous_session_id = models.CharField(max_length=100, blank=True, db_index=True, verbose_name='অ্যানোনিমাস সেশন আইডি')
+    client_ip_hash = models.CharField(max_length=64, blank=True, db_index=True, verbose_name='ক্লায়েন্ট আইপি হ্যাশ')
+    is_donation_eligible = models.BooleanField(default=False, db_index=True, verbose_name='অনুদানযোগ্য অর্ডার')
+    donation_amount_bdt = models.DecimalField(max_digits=8, decimal_places=2, default=0.00, verbose_name='অনুদানের পরিমাণ (টাকা)')
+    donation_credited_reason = models.CharField(max_length=100, blank=True, default='', verbose_name='অনুদানের অবস্থা বা কারণ')
     items_total_bdt = models.PositiveIntegerField(default=0, verbose_name='আইটেমের মোট মূল্য (টাকা)')
     display_total_bdt = models.PositiveIntegerField(default=0, verbose_name='প্রদর্শিত মোট মূল্য (টাকা)')
     simulation_status = models.CharField(
@@ -87,6 +92,9 @@ class SimulatedOrder(models.Model):
             models.Index(fields=['public_order_code']),
             models.Index(fields=['created_at']),
             models.Index(fields=['district']),
+            models.Index(fields=['client_ip_hash', 'created_at']),
+            models.Index(fields=['anonymous_session_id', 'created_at']),
+            models.Index(fields=['is_donation_eligible', 'created_at']),
         ]
 
     def __str__(self):

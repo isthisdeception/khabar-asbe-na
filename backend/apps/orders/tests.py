@@ -690,3 +690,82 @@ class ContributionAndTransparencyTests(TestCase):
         self.assertTrue(len(top['display_name']) > 0)
 
 
+class SecurityAndDonationRateLimitTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.cat = FoodCategory.objects.create(name_bn="খিচুড়ি", slug="khichuri")
+        self.food = Food.objects.create(
+            category=self.cat,
+            name_bn="ভুনা খিচুড়ি",
+            slug="bhuna-khichuri",
+            price_bdt=220,
+            is_active=True
+        )
+
+    def test_first_order_is_donation_eligible_and_credits_0_05_bdt(self):
+        payload = {
+            "items": [{"food_id": self.food.id, "quantity": 1}],
+            "anonymous_session_id": "user-sess-1",
+        }
+        resp = self.client.post('/api/v1/orders/', data=payload, format='json', HTTP_X_FORWARDED_FOR='103.20.10.1')
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+        data = resp.json()
+        self.assertTrue(data['is_donation_eligible'])
+        self.assertEqual(float(data['donation_amount_bdt']), 0.05)
+        self.assertEqual(data['donation_credited_reason'], 'credited')
+        self.assertIn('৫ পয়সা', data['donation_message_bn'])
+
+    def test_second_order_within_60_minutes_is_not_donation_eligible(self):
+        payload = {
+            "items": [{"food_id": self.food.id, "quantity": 1}],
+            "anonymous_session_id": "user-sess-2",
+        }
+        # Order 1
+        r1 = self.client.post('/api/v1/orders/', data=payload, format='json', HTTP_X_FORWARDED_FOR='103.20.10.2')
+        self.assertEqual(r1.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(r1.json()['is_donation_eligible'])
+
+        # Order 2 from same IP 1 minute later
+        r2 = self.client.post('/api/v1/orders/', data=payload, format='json', HTTP_X_FORWARDED_FOR='103.20.10.2')
+        self.assertEqual(r2.status_code, status.HTTP_201_CREATED)
+        d2 = r2.json()
+        self.assertFalse(d2['is_donation_eligible'])
+        self.assertEqual(float(d2['donation_amount_bdt']), 0.0)
+        self.assertEqual(d2['donation_credited_reason'], 'already_credited_recent')
+        self.assertIn('৬০ মিনিটে ১ বার', d2['donation_message_bn'])
+        self.assertGreater(d2['next_donation_available_in_seconds'], 0)
+
+    def test_different_ip_is_donation_eligible(self):
+        p1 = {"items": [{"food_id": self.food.id, "quantity": 1}], "anonymous_session_id": "s-a"}
+        p2 = {"items": [{"food_id": self.food.id, "quantity": 1}], "anonymous_session_id": "s-b"}
+
+        r1 = self.client.post('/api/v1/orders/', data=p1, format='json', HTTP_X_FORWARDED_FOR='103.20.10.3')
+        r2 = self.client.post('/api/v1/orders/', data=p2, format='json', HTTP_X_FORWARDED_FOR='103.20.10.4')
+        self.assertEqual(r1.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(r2.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(r1.json()['is_donation_eligible'])
+        self.assertTrue(r2.json()['is_donation_eligible'])
+
+    def test_honeypot_rejection(self):
+        payload = {
+            "items": [{"food_id": self.food.id, "quantity": 1}],
+            "website": "https://evil-bot-spam.com",
+        }
+        resp = self.client.post('/api/v1/orders/', data=payload, format='json')
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("বট", resp.json()['error'])
+
+    def test_transparency_dashboard_returns_creator_pledged_and_orders_counts(self):
+        self.client.post('/api/v1/orders/', data={"items": [{"food_id": self.food.id, "quantity": 1}], "anonymous_session_id": "ip-5"}, format='json', HTTP_X_FORWARDED_FOR='103.20.10.5')
+        self.client.post('/api/v1/orders/', data={"items": [{"food_id": self.food.id, "quantity": 1}], "anonymous_session_id": "ip-6"}, format='json', HTTP_X_FORWARDED_FOR='103.20.10.6')
+
+        resp = self.client.get('/api/v1/contributions/transparency/')
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        data = resp.json()
+        self.assertGreaterEqual(data['total_orders_count'], 2)
+        self.assertGreaterEqual(data['total_credited_orders_count'], 2)
+        self.assertEqual(data['donation_per_order_bdt'], 0.05)
+        self.assertGreaterEqual(data['total_creator_pledged_bdt'], 0.10)
+
+
+

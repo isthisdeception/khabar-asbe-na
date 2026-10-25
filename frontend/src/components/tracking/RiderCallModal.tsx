@@ -56,11 +56,30 @@ export const RiderCallModal: React.FC<RiderCallModalProps> = ({
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
 
+    // Auto connect call to rider after brief ringing (700ms)
+    const connectTimer = setTimeout(() => {
+      setIsAnswered(true);
+      if (!isMuted && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(
+            dialogueText.replace(/[“”"']/g, '')
+          );
+          utterance.lang = 'bn-BD';
+          utterance.rate = 0.95;
+          window.speechSynthesis.speak(utterance);
+        } catch {
+          // Fallback gracefully
+        }
+      }
+    }, 700);
+
     return () => {
+      clearTimeout(connectTimer);
       document.body.style.overflow = originalOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, dialogueText, isMuted]);
 
   if (!isOpen) return null;
 

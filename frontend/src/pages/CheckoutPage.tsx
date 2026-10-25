@@ -1,12 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ShoppingBag,
   ArrowLeft,
-  Copy,
-  Check,
   AlertCircle,
   Loader2,
+  ShieldCheck,
+  User,
+  MessageSquareQuote,
+  CreditCard,
+  CheckCircle2,
 } from 'lucide-react';
 
 import { api, ApiError } from '../api/client';
@@ -16,38 +19,7 @@ import { formatPrice, toBengaliNumber } from '../utils/formatters';
 import { recordLocalOrder } from '../utils/streakManager';
 import { formatOptionLabel } from '../utils/cartCalculations';
 import { Button } from '../components/ui/Button';
-import type { PaymentMethod } from '../types/api';
-
-const QUICK_AMOUNTS = [10, 20, 50, 100, 500];
-const MAX_AMOUNT = 100000;
-const RECIPIENT_NUMBER_FALLBACK = '01783532285';
-
-const DEFAULT_METHODS: PaymentMethod[] = [
-  {
-    code: 'bkash',
-    name_bn: 'বিকাশ (bKash)',
-    recipient_number: RECIPIENT_NUMBER_FALLBACK,
-    instructions_bn: '১. bKash অ্যাপ খুলুন।\n২. Send Money নির্বাচন করুন।\n৩. উপরের নম্বরে নির্বাচিত অবদানের পরিমাণ পাঠান।\n৪. সফল লেনদেনের পর Transaction ID সংগ্রহ করুন।',
-    is_active: true,
-    sort_order: 1,
-  },
-  {
-    code: 'nagad',
-    name_bn: 'নগদ (Nagad)',
-    recipient_number: RECIPIENT_NUMBER_FALLBACK,
-    instructions_bn: '১. Nagad অ্যাপ খুলুন।\n২. Send Money নির্বাচন করুন।\n৩. উপরের নম্বরে নির্বাচিত অবদানের পরিমাণ পাঠান।\n৪. সফল লেনদেনের পর Transaction ID সংগ্রহ করুন।',
-    is_active: true,
-    sort_order: 2,
-  },
-  {
-    code: 'rocket',
-    name_bn: 'রকেট (Rocket)',
-    recipient_number: RECIPIENT_NUMBER_FALLBACK,
-    instructions_bn: '১. Rocket অ্যাপ খুলুন।\n২. Send Money নির্বাচন করুন।\n৩. উপরের নম্বরে নির্বাচিত অবদানের পরিমাণ পাঠান।\n৪. সফল লেনদেনের পর Transaction ID সংগ্রহ করুন।',
-    is_active: true,
-    sort_order: 3,
-  },
-];
+import type { CreateOrderPayload } from '../types/api';
 
 function getAnonymousSessionId(): string {
   try {
@@ -67,82 +39,18 @@ export const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  // Contribution option states: 'zero' (default), 'one', 'custom'
-  const [contributionOption, setContributionOption] = useState<'zero' | 'one' | 'custom'>('zero');
-  const [customAmount, setCustomAmount] = useState<number>(50);
-
-  // Payment states (conditional for ৳১ and custom amount)
-  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(DEFAULT_METHODS);
-  const [selectedMethodCode, setSelectedMethodCode] = useState<string>('');
-  const [transactionId, setTransactionId] = useState<string>('');
+  // User input states: Name, Anonymous toggle & Note
   const [displayName, setDisplayName] = useState<string>('');
+  const [isAnonymous, setIsAnonymous] = useState<boolean>(false);
   const [donorNote, setDonorNote] = useState<string>('');
-  const [hasCopiedNumber, setHasCopiedNumber] = useState<boolean>(false);
+
+  // Anti-bot states
+  const [honeypot, setHoneypot] = useState<string>('');
+  const renderTimestampRef = useRef<number>(Date.now());
 
   // Form submitting & validation states
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
-
-  // Load configured payment methods on mount
-  useEffect(() => {
-    let isMounted = true;
-    api
-      .getPaymentMethods()
-      .then((methods) => {
-        if (isMounted && methods && methods.length > 0) {
-          setPaymentMethods(methods);
-        }
-      })
-      .catch(() => {
-        // Fallback to DEFAULT_METHODS if API call fails
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const activeMethod = paymentMethods.find((m) => m.code === selectedMethodCode);
-  const recipientNumber = activeMethod?.recipient_number || RECIPIENT_NUMBER_FALLBACK;
-
-  const currentContributionBdt =
-    contributionOption === 'zero' ? 0 : contributionOption === 'one' ? 1 : customAmount;
-
-  const handleCopyNumber = (num: string) => {
-    if (!num) return;
-    navigator.clipboard.writeText(num);
-    setHasCopiedNumber(true);
-    showToast('প্রাপকের নম্বর কপি করা হয়েছে!', 'success');
-    setTimeout(() => setHasCopiedNumber(false), 2500);
-  };
-
-  const validate = (): boolean => {
-    const errs: Record<string, string> = {};
-
-    if (contributionOption === 'custom') {
-      if (!customAmount || customAmount < 1) {
-        errs.customAmount = 'অবদানের পরিমাণ অন্তত ১ টাকা হতে হবে।';
-      } else if (customAmount > MAX_AMOUNT) {
-        errs.customAmount = `একবারে সর্বোচ্চ ${formatPrice(MAX_AMOUNT)} অবদান রাখা সম্ভব।`;
-      }
-    }
-
-    if (contributionOption !== 'zero') {
-      if (!selectedMethodCode) {
-        errs.paymentMethod = 'অনুগ্রহ করে একটি পেমেন্ট মাধ্যম (bKash, Nagad বা Rocket) নির্বাচন করুন।';
-      }
-
-      const cleanTx = transactionId.trim();
-      if (!cleanTx) {
-        errs.transactionId = 'Send Money করার পর পাওয়া Transaction ID লিখুন।';
-      } else if (cleanTx.length < 4) {
-        errs.transactionId = 'সঠিক Transaction ID লিখুন (কমপক্ষে ৪ অক্ষর)।';
-      }
-    }
-
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,27 +61,23 @@ export const CheckoutPage: React.FC = () => {
       return;
     }
 
-    if (!validate()) {
-      return;
-    }
-
     setIsSubmitting(true);
 
     try {
-      const finalAmount =
-        contributionOption === 'zero' ? 0 : contributionOption === 'one' ? 1 : customAmount;
+      const finalCustomerName = isAnonymous
+        ? 'Anonymous'
+        : displayName.trim() || undefined;
 
-      const isAnon = !displayName.trim() || displayName.trim().toLowerCase() === 'anonymous';
-
-      const payload = {
+      const payload: CreateOrderPayload = {
+        customer_name: finalCustomerName,
+        donor_note: donorNote.trim() || undefined,
+        district: 'ঢাকা',
+        area: 'কাল্পনিক ডেলিভারি এরিনা',
         anonymous_session_id: getAnonymousSessionId(),
-        contribution_option: contributionOption,
-        contribution_amount: finalAmount,
-        payment_method_code: contributionOption !== 'zero' ? selectedMethodCode : undefined,
-        transaction_id: contributionOption !== 'zero' ? transactionId.trim().toUpperCase() : undefined,
-        donor_note: contributionOption !== 'zero' && donorNote.trim() ? donorNote.trim() : undefined,
-        is_anonymous: isAnon,
-        public_name: !isAnon && displayName.trim() ? displayName.trim() : undefined,
+        website: honeypot.trim() || undefined,
+        client_render_time: String(renderTimestampRef.current),
+        contribution_option: 'zero',
+        contribution_amount: 0,
         items: items.map((item) => ({
           food_id: item.foodId,
           quantity: item.quantity,
@@ -187,7 +91,7 @@ export const CheckoutPage: React.FC = () => {
 
       const res = await api.createOrder(payload);
 
-      // Record in local order history
+      // Record in local order history for streak & badges
       const itemsSummary = items
         .map((i) => `${i.nameBn} × ${toBengaliNumber(i.quantity)}`)
         .join(', ');
@@ -204,56 +108,39 @@ export const CheckoutPage: React.FC = () => {
         items.map((i) => ({ nameBn: i.nameBn, slug: i.slug }))
       );
 
-      // Store pseudonym for poster personalization
-      const finalDisplayName = displayName.trim() || res.pseudonym || 'খাদক';
+      // Store display pseudonym for share card personalization
+      const storedName = isAnonymous
+        ? 'নাম প্রকাশে অনিচ্ছুক'
+        : displayName.trim() || res.pseudonym || 'কাচ্চি প্রেমিক';
+
       try {
-        sessionStorage.setItem('last_customer_name', finalDisplayName);
+        sessionStorage.setItem('last_customer_name', storedName);
       } catch {}
 
       // Clear cart
       clearCart();
 
-      // Show success toast
-      if (contributionOption !== 'zero') {
-        showToast(
-          'আপনার লেনদেনের তথ্য জমা হয়েছে। যাচাই সম্পন্ন হলে অবদান লিডারবোর্ডে যোগ হবে।',
-          'success',
-          'অর্ডার কনফার্ম হয়েছে!'
-        );
-      } else {
-        showToast(`অর্ডার কোড: ${res.public_order_code}`, 'success', 'অর্ডার সফল হয়েছে!');
-      }
+      // Show toast
+      showToast(
+        res.is_donation_eligible
+          ? 'আপনার ফান অর্ডারের জন্য তহবিলে ৫ পয়সা যোগ হয়েছে!'
+          : 'অর্ডার সফল হয়েছে! (খাবার যথারীতি আসবে না 😜)',
+        'success',
+        'অর্ডার গৃহীত হয়েছে!'
+      );
 
       // Navigate to tracking page
       navigate(`/track/${res.public_order_code}`, {
         state: {
           justOrdered: true,
-          contribution: res.contribution,
-          customerName: finalDisplayName,
+          customerName: storedName,
+          isDonationEligible: res.is_donation_eligible,
+          donationAmount: res.donation_amount_bdt,
+          donationMessage: res.donation_message_bn,
         },
       });
     } catch (err) {
       if (err instanceof ApiError && err.data && typeof err.data === 'object') {
-        const details = (err.data as Record<string, unknown>).details;
-        if (details && typeof details === 'object') {
-          const mapped: Record<string, string> = {};
-          if ('transaction_id' in details) {
-            mapped.transactionId = Array.isArray(details.transaction_id)
-              ? details.transaction_id[0]
-              : String(details.transaction_id);
-          }
-          if ('contribution_amount' in details) {
-            mapped.customAmount = Array.isArray(details.contribution_amount)
-              ? details.contribution_amount[0]
-              : String(details.contribution_amount);
-          }
-          if ('payment_method_code' in details) {
-            mapped.paymentMethod = Array.isArray(details.payment_method_code)
-              ? details.payment_method_code[0]
-              : String(details.payment_method_code);
-          }
-          setErrors(mapped);
-        }
         setServerError(err.message);
       } else {
         setServerError(
@@ -267,13 +154,6 @@ export const CheckoutPage: React.FC = () => {
     }
   };
 
-  const getMethodBrand = (code: string) => {
-    if (code === 'bkash') return 'bKash';
-    if (code === 'nagad') return 'Nagad';
-    if (code === 'rocket') return 'Rocket';
-    return activeMethod?.name_bn || 'পেমেন্ট';
-  };
-
   // Empty cart view
   if (items.length === 0) {
     return (
@@ -282,14 +162,14 @@ export const CheckoutPage: React.FC = () => {
           <div className="w-16 h-16 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center mx-auto">
             <ShoppingBag className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-extrabold text-main-text">আপনার কার্ট খালি!</h2>
-          <p className="text-sm text-main-text-muted">
-            কাল্পনিক অর্ডার তৈরি করতে মেনু থেকে আপনার পছন্দের খাবার বেছে নিন।
+          <h2 className="text-xl font-extrabold text-main-text">আপনার ট্রলি খালি!</h2>
+          <p className="text-xs sm:text-sm text-main-text-muted leading-relaxed">
+            কোনো খাবার যোগ না করে চেকআউট করা সম্ভব নয়। মেনু থেকে আপনার পছন্দের কাল্পনিক খাবার যোগ করুন।
           </p>
           <div className="pt-2">
             <Link to="/menu">
-              <Button variant="primary" size="lg" className="w-full justify-center">
-                মেনু দেখুন
+              <Button variant="primary" size="md">
+                মেনু ব্রাউজ করুন
               </Button>
             </Link>
           </div>
@@ -299,25 +179,31 @@ export const CheckoutPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      {/* Header & Back Link */}
-      <div className="mb-8 space-y-2">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+      {/* Top Breadcrumb & Page Heading */}
+      <div className="space-y-3">
         <Link
           to="/menu"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-main-text-muted hover:text-brand-primary transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-main-text-muted hover:text-brand-primary transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>মেনুতে ফিরে যান</span>
         </Link>
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-border-muted pb-4">
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-muted pb-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-main-text tracking-tight">
-              চেকআউট
+            <h1 className="text-2xl sm:text-3xl font-black text-main-text tracking-tight">
+              চেকআউট — খাবার আসবে না!
             </h1>
-            <p className="text-sm text-main-text-muted mt-1">
-              কোনো ব্যক্তিগত তথ্য ছাড়াই তাৎক্ষণিক কাল্পনিক অর্ডার সম্পন্ন করুন
+            <p className="text-xs sm:text-sm text-main-text-muted mt-1">
+              ১০০% ফ্রি ও ফান ফুড সিমুলেটর • আপনার কোনো আসল টাকা লাগবে না
             </p>
           </div>
+
+          <span className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-xs font-bold">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            বিনামূল্যে সিমুলেশন
+          </span>
         </div>
       </div>
 
@@ -331,471 +217,202 @@ export const CheckoutPage: React.FC = () => {
 
       {/* Responsive Two-Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        {/* Left Column: ~60% on desktop (col-span-7) */}
+        {/* Left Column: 0 Taka Selection, Imaginary Card & Form (col-span-7) */}
         <div className="lg:col-span-7 space-y-6">
+          {/* Simple 1-Click Order Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* 1. Order & Contribution Selector */}
+            {/* Hidden honeypot field for bot trap */}
+            <div className="hidden" aria-hidden="true">
+              <input
+                type="text"
+                name="website"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
+
+            {/* SECTION 1: 0 Taka Payment Method Selection */}
+            <div className="rounded-2xl bg-card-surface border border-border-muted p-5 sm:p-6 shadow-warm-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-border-muted/60 pb-3">
+                <h3 className="text-base font-bold text-main-text flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-brand-primary" />
+                  পেমেন্ট পদ্ধতি নির্বাচন করুন
+                </h3>
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300">
+                  ১০০% ফ্রি
+                </span>
+              </div>
+
+              {/* 0 Taka Mock Payment Option (Selected) */}
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-brand-primary/5 to-amber-500/5 border-2 border-brand-primary/60 shadow-xs flex items-center justify-between transition-all">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-6 h-6 rounded-full border-2 border-brand-primary flex items-center justify-center bg-brand-primary text-white shadow-2xs">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-black text-main-text">
+                      কাল্পনিক ক্রেডিট কার্ড (৳০ পে)
+                    </div>
+                    <div className="text-xs text-main-text-muted">
+                      কোনো আসল টাকা বা ব্যাংক কার্ড লাগবে না
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-right">
+                  <span className="text-lg font-black text-emerald-600 font-mono">
+                    ৳০
+                  </span>
+                  <span className="block text-[10px] font-semibold text-main-text-muted">
+                    বিনামূল্যে
+                  </span>
+                </div>
+              </div>
+
+              {/* Imaginary Card Widget in Bengali (Pay with •••• 4242) */}
+              <div className="rounded-2xl bg-page-bg border border-border-muted p-4 sm:p-4.5 shadow-2xs transition-all hover:border-brand-primary/40">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    {/* Blue Mini Card Graphic */}
+                    <div className="w-9 h-6.5 sm:w-10 sm:h-7 rounded-md bg-gradient-to-r from-sky-400 to-blue-500 shadow-2xs border border-blue-300 flex flex-col justify-between p-1 shrink-0">
+                      <div className="w-full h-1.5 bg-blue-900/60 rounded-xs" />
+                      <div className="flex justify-between items-center px-0.5">
+                        <div className="w-2 h-1 bg-amber-300 rounded-2xs" />
+                        <div className="text-[6px] font-mono font-black text-white leading-none">VISA</div>
+                      </div>
+                    </div>
+
+                    {/* Card Title & Security Subtext in Bengali */}
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-sm sm:text-base font-extrabold text-main-text tracking-tight">
+                        •••• ৪২৪২ দিয়ে পে করুন
+                      </div>
+                      <div className="text-xs text-main-text-muted flex items-center gap-1.5">
+                        <span>🔒</span>
+                        <span>কাল্পনিক কার্ড · কোনো চার্জ কাটা হবে না</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Change Action Button in Bengali */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      showToast(
+                        'আরে ভাই, সবই তো কাল্পনিক ও সম্পূর্ণ ফ্রি! অন্য কার্ড লাগবে না 😜',
+                        'info'
+                      )
+                    }
+                    className="text-xs sm:text-sm font-bold text-brand-primary hover:text-brand-primary-hover hover:underline shrink-0 px-2 py-1 transition-colors"
+                  >
+                    পরিবর্তন
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* SECTION 3: Name, Anonymous Toggle & Optional Note */}
             <div className="rounded-2xl bg-card-surface border border-border-muted p-5 sm:p-6 shadow-warm-sm space-y-4">
               <div className="border-b border-border-muted/60 pb-3">
-                <h2 className="text-lg font-bold text-main-text">
-                  অর্ডার ও অবদানের ধরন
-                </h2>
-                <p className="text-xs sm:text-sm text-main-text-muted mt-0.5">
-                  খাবার কাল্পনিক হলেও মানুষের জন্য আপনার অবদান হতে পারে বাস্তব
+                <h3 className="text-base font-bold text-main-text flex items-center gap-2">
+                  <User className="w-4 h-4 text-brand-primary" />
+                  অর্ডারকারী তথ্য (সম্পূর্ণ ঐচ্ছিক)
+                </h3>
+                <p className="text-xs text-main-text-muted mt-0.5">
+                  আপনার নাম দিন অথবা এক ক্লিকে বেনামী (Anonymous) থাকুন!
                 </p>
               </div>
 
-              {/* Three Clean Selectable Options */}
-              <div className="space-y-3">
-                {/* Option A: ৳০ (Default) */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setContributionOption('zero');
-                    setErrors({});
-                  }}
-                  className={`w-full flex items-start justify-between p-4 rounded-xl border text-left transition-all ${
-                    contributionOption === 'zero'
-                      ? 'border-brand-primary bg-brand-primary/5 ring-1 ring-brand-primary'
-                      : 'border-border-muted bg-card-surface hover:border-brand-primary/40'
-                  }`}
-                >
-                  <div className="space-y-1 pr-3">
-                    <div className="font-bold text-base sm:text-lg text-main-text">
-                      ৳০ দিয়ে অর্ডার করুন
-                    </div>
-                    <p className="text-xs sm:text-sm text-main-text-muted leading-relaxed">
-                      “শুধুই মজার জন্য। কোনো টাকা লাগবে না!”
-                    </p>
-                  </div>
-                  <div className="mt-0.5 shrink-0">
-                    <div
-                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                        contributionOption === 'zero'
-                          ? 'border-brand-primary bg-brand-primary text-white'
-                          : 'border-border-muted bg-card-surface'
-                      }`}
-                    >
-                      {contributionOption === 'zero' && <Check className="w-3 h-3 stroke-[3]" />}
-                    </div>
-                  </div>
-                </button>
-
-                {/* Option B: ৳১ */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setContributionOption('one');
-                    setErrors({});
-                  }}
-                  className={`w-full flex items-start justify-between p-4 rounded-xl border text-left transition-all ${
-                    contributionOption === 'one'
-                      ? 'border-brand-primary bg-brand-primary/5 ring-1 ring-brand-primary'
-                      : 'border-border-muted bg-card-surface hover:border-brand-primary/40'
-                  }`}
-                >
-                  <div className="space-y-1 pr-3">
-                    <div className="font-bold text-base sm:text-lg text-main-text">
-                      ৳১ দিয়ে খাবার দানে অংশ নিন
-                    </div>
-                    <p className="text-xs sm:text-sm text-main-text-muted leading-relaxed">
-                      “আপনার অবদান মানুষের খাবারের জন্য দান করা হবে।”
-                    </p>
-                  </div>
-                  <div className="mt-0.5 shrink-0">
-                    <div
-                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                        contributionOption === 'one'
-                          ? 'border-brand-primary bg-brand-primary text-white'
-                          : 'border-border-muted bg-card-surface'
-                      }`}
-                    >
-                      {contributionOption === 'one' && <Check className="w-3 h-3 stroke-[3]" />}
-                    </div>
-                  </div>
-                </button>
-
-                {/* Option C: Custom Amount */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setContributionOption('custom');
-                    setErrors({});
-                  }}
-                  className={`w-full flex items-start justify-between p-4 rounded-xl border text-left transition-all ${
-                    contributionOption === 'custom'
-                      ? 'border-brand-primary bg-brand-primary/5 ring-1 ring-brand-primary'
-                      : 'border-border-muted bg-card-surface hover:border-brand-primary/40'
-                  }`}
-                >
-                  <div className="space-y-1 pr-3">
-                    <div className="font-bold text-base sm:text-lg text-main-text">
-                      নিজের পরিমাণ বেছে নিন
-                    </div>
-                    <p className="text-xs sm:text-sm text-main-text-muted leading-relaxed">
-                      “আপনি যতটুকু অবদান রাখতে চান।”
-                    </p>
-                  </div>
-                  <div className="mt-0.5 shrink-0">
-                    <div
-                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                        contributionOption === 'custom'
-                          ? 'border-brand-primary bg-brand-primary text-white'
-                          : 'border-border-muted bg-card-surface'
-                      }`}
-                    >
-                      {contributionOption === 'custom' && <Check className="w-3 h-3 stroke-[3]" />}
-                    </div>
-                  </div>
-                </button>
+              {/* 1. Name Input */}
+              <div className="space-y-1.5">
+                <label htmlFor="customerName" className="block text-xs font-bold text-main-text">
+                  আপনার নাম বা ছদ্মনাম <span className="text-main-text-muted font-normal">(ঐচ্ছিক)</span>
+                </label>
+                <input
+                  id="customerName"
+                  type="text"
+                  maxLength={30}
+                  disabled={isAnonymous}
+                  value={isAnonymous ? '' : displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder={
+                    isAnonymous
+                      ? 'বেনামী (Anonymous) মোড সক্রিয়'
+                      : 'যেমন: তানভীর আহমেদ বা বিরিয়ানি প্রেমিক'
+                  }
+                  className="w-full h-11 px-4 rounded-xl bg-page-bg border border-border-muted text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all disabled:opacity-50 disabled:bg-border-muted/30 placeholder:font-normal placeholder:text-main-text-muted/70"
+                />
               </div>
 
-              {/* Custom Amount Sub-section */}
-              {contributionOption === 'custom' && (
-                <div className="pt-4 border-t border-border-muted/60 space-y-3">
-                  <div className="flex items-center justify-between text-xs font-bold text-main-text-muted">
-                    <span>পরিমাণ নির্বাচন করুন (টাকা)</span>
-                    <span className="text-brand-primary font-mono">সর্বোচ্চ ১,০০,০০০ ৳</span>
-                  </div>
+              {/* 2. Anonymous Checkbox Toggle */}
+              <label className="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs sm:text-sm font-bold text-main-text p-1">
+                <input
+                  type="checkbox"
+                  checked={isAnonymous}
+                  onChange={(e) => {
+                    setIsAnonymous(e.target.checked);
+                    if (e.target.checked) setDisplayName('');
+                  }}
+                  className="w-4 h-4 rounded text-brand-primary focus:ring-brand-primary border-border-muted"
+                />
+                <span>নাম প্রকাশে অনিচ্ছুক থাকতে চাই (Anonymous)</span>
+              </label>
 
-                  {/* Quick Select Chips */}
-                  <div className="flex flex-wrap gap-2">
-                    {QUICK_AMOUNTS.map((amt) => (
-                      <button
-                        key={amt}
-                        type="button"
-                        onClick={() => {
-                          setCustomAmount(amt);
-                          if (errors.customAmount) {
-                            setErrors((prev) => ({ ...prev, customAmount: '' }));
-                          }
-                        }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                          customAmount === amt
-                            ? 'bg-brand-primary text-white shadow-2xs'
-                            : 'bg-page-bg border border-border-muted text-main-text hover:border-brand-primary/40'
-                        }`}
-                      >
-                        ৳{toBengaliNumber(amt)}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Custom Number Input */}
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-main-text-muted font-bold text-sm">
-                      ৳
-                    </div>
-                    <input
-                      type="number"
-                      min={1}
-                      max={MAX_AMOUNT}
-                      value={customAmount || ''}
-                      onChange={(e) => {
-                        const val = parseInt(e.target.value, 10);
-                        setCustomAmount(isNaN(val) ? 0 : val);
-                        if (errors.customAmount) {
-                          setErrors((prev) => ({ ...prev, customAmount: '' }));
-                        }
-                      }}
-                      placeholder="পরিমাণ লিখুন"
-                      className={`w-full h-11 pl-8 pr-4 rounded-xl bg-card-surface border text-sm font-bold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all ${
-                        errors.customAmount ? 'border-red-400 bg-red-50/20' : 'border-border-muted'
-                      }`}
-                    />
-                  </div>
-                  {errors.customAmount && (
-                    <p className="text-xs text-red-600 font-semibold">{errors.customAmount}</p>
-                  )}
-                </div>
-              )}
+              {/* 3. Note / Message Input */}
+              <div className="space-y-1.5 pt-1">
+                <label
+                  htmlFor="customerNote"
+                  className="block text-xs font-bold text-main-text flex items-center gap-1.5"
+                >
+                  <MessageSquareQuote className="w-3.5 h-3.5 text-brand-primary" />
+                  বার্তা / মনের কথা <span className="text-main-text-muted font-normal">(ঐচ্ছিক)</span>
+                </label>
+                <input
+                  id="customerNote"
+                  type="text"
+                  maxLength={120}
+                  value={donorNote}
+                  onChange={(e) => setDonorNote(e.target.value)}
+                  placeholder="যেমন: তাড়াতাড়ি খাওয়ান ভাই, পেটে ইঁদুর নাচতেছে!"
+                  className="w-full h-11 px-4 rounded-xl bg-page-bg border border-border-muted text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all placeholder:font-normal placeholder:text-main-text-muted/70"
+                />
+                <p className="text-[11px] text-main-text-muted">
+                  আপনার মজার মন্তব্যটি লিডারবোর্ডের সাম্প্রতিক অর্ডারের লাইভ ফিডে দেখাবে।
+                </p>
+              </div>
             </div>
 
-            {/* Clear Donation Promise Notice (Shown when contributing) */}
-            {contributionOption !== 'zero' && (
-              <div className="p-4 rounded-2xl bg-brand-primary/5 border border-brand-primary/15 text-main-text space-y-1">
-                <div className="flex items-start gap-2.5">
-                  <span className="text-base shrink-0 mt-0.5" role="img" aria-label="heart">❤️</span>
-                  <div className="space-y-1">
-                    <p className="text-xs sm:text-sm font-bold text-main-text leading-snug">
-                      আপনাদের অবদানের পুরো অর্থ মানুষের খাবারের জন্য দান করা হবে। আমরা এই অর্থ থেকে নিজেদের জন্য কোনো টাকা রাখব না।
-                    </p>
-                    <p className="text-xs text-main-text-muted leading-relaxed">
-                      কত টাকা সংগৃহীত হয়েছে এবং কত টাকা বাস্তবে দান করা হয়েছে, তার হিসাব স্বচ্ছভাবে প্রকাশ করা হবে।
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Zero-Taka Action Button & Name Input (Shown ONLY when ৳০ is selected) */}
-            {contributionOption === 'zero' && (
-              <div className="space-y-4">
-                <div className="rounded-2xl bg-card-surface border border-border-muted p-4 shadow-xs space-y-2 text-left">
-                  <label htmlFor="zeroDisplayName" className="block text-xs font-bold text-main-text">
-                    পোস্টারে আপনার কোন নাম দেখাবে? <span className="text-main-text-muted font-normal">(ঐচ্ছিক)</span>
-                  </label>
-                  <input
-                    id="zeroDisplayName"
-                    type="text"
-                    maxLength={30}
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="যেমন: তানভীর আহমেদ বা ফুচকাখোর রিয়াদ"
-                    className="w-full h-11 px-4 rounded-xl bg-page-bg border border-border-muted text-sm font-semibold text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all placeholder:font-normal placeholder:text-main-text-muted/70"
-                  />
-                  <p className="text-[11px] text-main-text-muted leading-relaxed">
-                    পোস্টারে নিজের নাম দেখতে চাইলে লিখুন। খালি রাখলে মজাদার কাল্পনিক নাম (যেমন: বিরিয়ানি সম্রাট) বসবে।
-                  </p>
-                </div>
-
-                <div className="space-y-2">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    disabled={isSubmitting}
-                    className="w-full justify-center py-3.5 text-base font-extrabold rounded-xl shadow-warm-sm"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        <span>অর্ডার প্রসেস হচ্ছে…</span>
-                      </>
-                    ) : (
-                      <span>কাল্পনিক অর্ডার নিশ্চিত করুন →</span>
-                    )}
-                  </Button>
-
-                  <p className="text-xs text-center text-main-text-muted leading-relaxed">
-                    শুধুই মজার জন্য। কোনো টাকা লাগবে না!
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Conditional Payment Section (Shown ONLY for ৳১ or Custom Contribution) */}
-            {contributionOption !== 'zero' && (
-              <div className="rounded-2xl bg-card-surface border border-border-muted p-5 sm:p-6 shadow-warm-sm space-y-5">
-                {/* Section Heading with selected amount */}
-                <div className="flex items-center justify-between border-b border-border-muted/60 pb-3">
-                  <h2 className="text-base sm:text-lg font-bold text-main-text">
-                    আপনার অবদান পাঠান
-                  </h2>
-                  <span className="font-extrabold text-base sm:text-lg text-brand-primary">
-                    {formatPrice(currentContributionBdt)}
-                  </span>
-                </div>
-
-                {/* Step 1: Choose payment method */}
-                <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-main-text-muted block">
-                    ১. পেমেন্ট মাধ্যম বেছে নিন <span className="text-brand-primary">*</span>
-                  </label>
-                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                    {paymentMethods
-                      .filter((m) => m.is_active)
-                      .map((m) => {
-                        const isSelected = selectedMethodCode === m.code;
-                        const label =
-                          m.code === 'bkash'
-                            ? 'bKash'
-                            : m.code === 'nagad'
-                            ? 'Nagad'
-                            : m.code === 'rocket'
-                            ? 'Rocket'
-                            : m.name_bn;
-
-                        return (
-                          <button
-                            key={m.code}
-                            type="button"
-                            onClick={() => {
-                              setSelectedMethodCode(m.code);
-                              if (errors.paymentMethod) {
-                                setErrors((prev) => ({ ...prev, paymentMethod: '' }));
-                              }
-                            }}
-                            className={`flex items-center justify-center py-3 px-2 sm:px-3 rounded-xl border text-center transition-all ${
-                              isSelected
-                                ? 'border-brand-primary bg-brand-primary/10 text-brand-primary font-bold shadow-xs ring-1 ring-brand-primary'
-                                : 'border-border-muted bg-card-surface text-main-text hover:border-brand-primary/40 font-medium'
-                            }`}
-                          >
-                            <span className="text-sm sm:text-base font-bold">{label}</span>
-                          </button>
-                        );
-                      })}
-                  </div>
-                  {errors.paymentMethod && (
-                    <p className="text-xs text-red-600 font-semibold">{errors.paymentMethod}</p>
-                  )}
-                </div>
-
-                {/* Prompt when no method selected yet */}
-                {!selectedMethodCode && (
-                  <div className="p-4 rounded-xl bg-page-bg border border-dashed border-border-muted text-center text-xs sm:text-sm text-main-text-muted leading-relaxed">
-                    Send Money করতে উপরের তালিকা থেকে <strong>bKash</strong>, <strong>Nagad</strong> অথবা <strong>Rocket</strong> নির্বাচন করুন।
-                  </div>
+            {/* Submit Action Button */}
+            <div className="space-y-2">
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                disabled={isSubmitting}
+                className="w-full justify-center py-4 text-base font-black rounded-xl shadow-warm-md hover:scale-[1.01] transition-transform"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>কাল্পনিক অর্ডার প্রসেস হচ্ছে…</span>
+                  </>
+                ) : (
+                  <span>কাল্পনিক অর্ডার নিশ্চিত করুন (খাবার আসবে না!) 🚀</span>
                 )}
+              </Button>
 
-                {/* When method IS selected: Step 2 & Step 3 */}
-                {selectedMethodCode && (
-                  <div className="space-y-5 pt-1">
-                    {/* Step 2: Send Money Details in One Compact Area */}
-                    <div className="rounded-xl bg-page-bg/80 border border-border-muted p-4 space-y-3">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                        <div>
-                          <span className="text-xs font-bold text-main-text-muted block">
-                            Send Money করুন ({getMethodBrand(selectedMethodCode)}):
-                          </span>
-                          <span className="font-mono font-black text-xl sm:text-2xl text-main-text tracking-wider select-all mt-0.5 inline-block">
-                            {recipientNumber}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyNumber(recipientNumber)}
-                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-border-muted bg-card-surface hover:border-brand-primary/40 text-xs font-bold text-main-text transition-all self-start sm:self-auto shrink-0 shadow-2xs"
-                        >
-                          {hasCopiedNumber ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                              <span className="text-emerald-700">কপি হয়েছে!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5 text-main-text-muted" />
-                              <span>নম্বর কপি করুন</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2 border-t border-border-muted/60 text-xs sm:text-sm">
-                        <span className="text-main-text-muted font-medium">প্রদেয় অবদানের পরিমাণ:</span>
-                        <span className="font-black text-brand-primary text-base">
-                          পাঠাতে হবে: ৳{toBengaliNumber(currentContributionBdt)}
-                        </span>
-                      </div>
-
-                      {/* 3 Short Instructions */}
-                      <div className="pt-2 border-t border-border-muted/50 text-xs text-main-text-muted leading-relaxed">
-                        <ol className="list-decimal list-inside space-y-1">
-                          <li>উপরের নম্বরে নির্বাচিত পরিমাণ Send Money করুন।</li>
-                          <li>সফল লেনদেনের পর Transaction ID সংগ্রহ করুন।</li>
-                          <li>নিচের ঘরে Transaction ID লিখে অর্ডার নিশ্চিত করুন।</li>
-                        </ol>
-                      </div>
-                    </div>
-
-                    {/* Step 3: Submit Transaction Details */}
-                    <div className="space-y-4">
-                      {/* Transaction ID input */}
-                      <div className="space-y-1.5">
-                        <label
-                          htmlFor="transactionId"
-                          className="block text-xs font-bold uppercase tracking-wider text-main-text-muted"
-                        >
-                          Transaction ID <span className="text-brand-primary">*</span>
-                        </label>
-                        <input
-                          id="transactionId"
-                          type="text"
-                          value={transactionId}
-                          onChange={(e) => {
-                            setTransactionId(e.target.value.toUpperCase());
-                            if (errors.transactionId) {
-                              setErrors((prev) => ({ ...prev, transactionId: '' }));
-                            }
-                          }}
-                          placeholder="লেনদেনের আইডি লিখুন"
-                          className={`w-full h-12 px-4 rounded-xl bg-card-surface border text-sm font-mono font-bold text-main-text uppercase tracking-wide focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all ${
-                            errors.transactionId ? 'border-red-400 bg-red-50/20' : 'border-border-muted'
-                          }`}
-                        />
-                        {errors.transactionId && (
-                          <p className="text-xs text-red-600 font-semibold">{errors.transactionId}</p>
-                        )}
-                      </div>
-
-                      {/* Subtle divider & optional identity area */}
-                      <div className="pt-3 border-t border-border-muted/60 space-y-3">
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between">
-                            <label htmlFor="displayName" className="block text-xs font-bold text-main-text">
-                              লিডারবোর্ডে দেখানোর নাম (ঐচ্ছিক)
-                            </label>
-                            <button
-                              type="button"
-                              onClick={() => setDisplayName('Anonymous')}
-                              className="text-xs text-brand-primary hover:underline font-semibold"
-                            >
-                              Anonymous বেছে নিন
-                            </button>
-                          </div>
-                          <input
-                            id="displayName"
-                            type="text"
-                            value={displayName}
-                            onChange={(e) => setDisplayName(e.target.value)}
-                            placeholder="আপনার পছন্দের নাম"
-                            className="w-full h-11 px-4 rounded-xl bg-card-surface border border-border-muted text-sm text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all"
-                          />
-                          <p className="text-xs text-main-text-muted">
-                            নাম না দিতে চাইলে Anonymous বেছে নিন বা খালি রাখুন।
-                          </p>
-                        </div>
-
-                        {/* Optional donor note */}
-                        <div className="space-y-1.5">
-                          <label htmlFor="donorNote" className="block text-xs font-bold text-main-text">
-                            একটি ছোট্ট বার্তা (ঐচ্ছিক)
-                          </label>
-                          <input
-                            id="donorNote"
-                            type="text"
-                            maxLength={200}
-                            value={donorNote}
-                            onChange={(e) => setDonorNote(e.target.value)}
-                            placeholder="আপনার মনের কথা লিখুন..."
-                            className="w-full h-11 px-4 rounded-xl bg-card-surface border border-border-muted text-sm text-main-text focus:outline-none focus:ring-2 focus:ring-brand-primary transition-all"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Paid Flow Action Button */}
-                    <div className="pt-2 space-y-2">
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        size="lg"
-                        disabled={isSubmitting}
-                        className="w-full justify-center py-3.5 text-base font-extrabold rounded-xl shadow-warm-sm"
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <Loader2 className="w-5 h-5 animate-spin" />
-                            <span>অর্ডার প্রসেস হচ্ছে…</span>
-                          </>
-                        ) : (
-                          <span>অর্ডার নিশ্চিত করুন →</span>
-                        )}
-                      </Button>
-
-                      <p className="text-xs text-center text-main-text-muted leading-relaxed">
-                        লেনদেন যাচাই হওয়ার পর আপনার অবদান লিডারবোর্ডে গণনা হবে।
-                      </p>
-                    </div>
-                  </div>
-                )}
+              <div className="flex items-center justify-center gap-4 text-xs text-main-text-muted">
+                <span>🔒 কোনো আসল টাকা কাটা হবে না</span>
+                <span>•</span>
+                <span>✨ ১০০% কাল্পনিক ফুড সিমুলেটর</span>
               </div>
-            )}
+            </div>
           </form>
         </div>
 
-        {/* Right Column: Compact Order Summary (~38% on desktop, col-span-5) */}
+        {/* Right Column: Order Summary (col-span-5) */}
         <div className="lg:col-span-5 lg:sticky lg:top-24">
           <div className="rounded-2xl bg-card-surface border border-border-muted p-5 sm:p-6 shadow-warm-sm space-y-5">
             <div className="flex items-center justify-between border-b border-border-muted/60 pb-3">
@@ -830,10 +447,10 @@ export const CheckoutPage: React.FC = () => {
               ))}
             </div>
 
-            {/* Calculations */}
+            {/* Calculations Breakdown */}
             <div className="space-y-2.5 pt-3 border-t border-border-muted/60 text-xs sm:text-sm">
               <div className="flex justify-between items-center text-main-text-muted">
-                <span>কাল্পনিক খাবারের মোট মূল্য</span>
+                <span>কাল্পনিক খাবারের দাম</span>
                 <span className="font-semibold text-main-text">{formatPrice(subtotalBdt)}</span>
               </div>
 
@@ -842,28 +459,20 @@ export const CheckoutPage: React.FC = () => {
                 <span className="font-semibold text-emerald-700">বিনামূল্যে (৳০)</span>
               </div>
 
-              <div className="flex justify-between items-center pt-2 border-t border-border-muted/40">
-                <span className="text-main-text font-medium">আপনার অবদান</span>
-                <span
-                  className={`font-bold ${
-                    currentContributionBdt > 0 ? 'text-brand-primary' : 'text-main-text'
-                  }`}
-                >
-                  {formatPrice(currentContributionBdt)}
-                </span>
-              </div>
-
               <div className="pt-3 flex justify-between items-baseline border-t border-border-muted">
-                <span className="font-bold text-main-text text-base">এখন দিতে হবে</span>
-                <span className="text-xl font-black text-brand-primary">
-                  {formatPrice(currentContributionBdt)}
+                <div>
+                  <span className="font-bold text-main-text text-base block">আপনার প্রদেয় মোট</span>
+                  <span className="text-[11px] text-emerald-700 font-semibold">১০০% ফ্রি সিমুলেটর</span>
+                </div>
+                <span className="text-2xl font-black text-emerald-700">
+                  ৳০
                 </span>
               </div>
             </div>
 
-            {/* Separating Fictional Food Prices from Real Contributions */}
-            <div className="p-3 rounded-xl bg-page-bg border border-border-muted/60 text-xs text-main-text-muted leading-relaxed text-center">
-              খাবারের মূল্য পুরোপুরি কাল্পনিক। শুধুমাত্র আপনার নির্বাচিত অবদানের অর্থই বাস্তবে অভাবী মানুষের জন্য দান করা হবে।
+            {/* Explanatory Clean Fun Note */}
+            <div className="p-3.5 rounded-xl bg-page-bg border border-border-muted/60 text-xs text-main-text-muted leading-relaxed text-center">
+              স্মরণ রাখবেন: এটি একটি প্যারোডি ফুড সিমুলেটর। খাবারের মূল্য সম্পূর্ণ কাল্পনিক এবং আপনার পকেট থেকে কোনো টাকা কাটা হবে না। খাবার কখনো আসবে না—শুধুই বিশুদ্ধ বিনোদন! 🍔😜
             </div>
           </div>
         </div>

@@ -12,6 +12,16 @@ from .models import (
     ContributionAttempt,
     DonationRecord,
 )
+from .security import (
+    get_client_ip,
+    hash_ip,
+    check_honeypot,
+    check_submission_speed,
+    verify_turnstile_token,
+    evaluate_donation_eligibility,
+    DEFAULT_DONATION_PER_ORDER,
+)
+from .throttling import OrderCreateRateThrottle
 from .serializers import (
     SimulatedOrderCreateSerializer,
     SimulatedOrderCreateResponseSerializer,
@@ -29,13 +39,57 @@ class OrderCreateView(APIView):
     POST /api/v1/orders/
     Validates customer input, consent, district, and items.
     Calculates total strictly server-side from database prices.
+    Enforces anti-bot defense (honeypot, timing, Cloudflare Turnstile).
+    Enforces 60-minute rate limit for creator-backed donation crediting (0.05 BDT per eligible order).
     CRITICAL: Returns public response WITHOUT echoing customer PII.
     """
     authentication_classes = []
     permission_classes = []
+    throttle_classes = [OrderCreateRateThrottle]
 
     def post(self, request):
-        serializer = SimulatedOrderCreateSerializer(data=request.data)
+        # 1. Anti-bot honeypot check
+        if check_honeypot(request.data):
+            return Response(
+                {"error": "স্বয়ংক্রিয় বট বা স্ক্রিপ্টের কারণে অনুরোধ বাতিল করা হয়েছে।"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # 2. Minimum human submission speed check
+        if check_submission_speed(request.data):
+            return Response(
+                {"error": "অতিরিক্ত দ্রুত অনুরোধ পাঠানো হয়েছে। অনুগ্রহ করে স্বাভাবিকভাবে চেষ্টা করুন।"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # 3. Extract and secure client IP
+        client_ip = get_client_ip(request)
+        turnstile_token = request.data.get('turnstile_token', '')
+        if not verify_turnstile_token(turnstile_token, client_ip):
+            return Response(
+                {"error": "বট ভেরিফিকেশন সম্পন্ন হয়নি। আবার চেষ্টা করুন।"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # 4. Hash IP and evaluate 60-minute donation eligibility
+        client_ip_hash = hash_ip(client_ip)
+        anon_sid = request.data.get('anonymous_session_id', '').strip()
+        is_eligible, donation_amount, reason, remaining_sec = evaluate_donation_eligibility(
+            client_ip_hash=client_ip_hash,
+            anonymous_session_id=anon_sid,
+        )
+
+        serializer = SimulatedOrderCreateSerializer(
+            data=request.data,
+            context={
+                'request': request,
+                'client_ip_hash': client_ip_hash,
+                'is_donation_eligible': is_eligible,
+                'donation_amount_bdt': donation_amount,
+                'donation_credited_reason': reason,
+                'remaining_seconds': remaining_sec,
+            }
+        )
         if not serializer.is_valid():
             return Response(
                 {
@@ -48,6 +102,7 @@ class OrderCreateView(APIView):
         order = serializer.save()
         response_serializer = SimulatedOrderCreateResponseSerializer(order)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
 
 
 class OrderStatusView(APIView):
@@ -255,9 +310,9 @@ class LeaderboardView(APIView):
         if tab not in ('orders', 'contributions'):
             tab = 'contributions'
 
-        sort_by = request.query_params.get('sort', 'highest')
+        sort_by = request.query_params.get('sort', 'recent')
         if sort_by not in ('highest', 'recent'):
-            sort_by = 'highest'
+            sort_by = 'recent'
 
         timeframe = request.query_params.get('timeframe', 'all')
         if timeframe not in ('all', 'month'):
@@ -267,6 +322,8 @@ class LeaderboardView(APIView):
         now_dhaka = timezone.now().astimezone(dhaka_tz)
 
         total_orders_count = SimulatedOrder.objects.count()
+        total_credited_orders_count = SimulatedOrder.objects.filter(is_donation_eligible=True).count()
+        total_creator_pledged = round(float(total_credited_orders_count) * float(DEFAULT_DONATION_PER_ORDER), 2)
         total_verified_amount_bdt = Contribution.objects.filter(status='VERIFIED').aggregate(s=Sum('amount_bdt'))['s'] or 0
         total_contributors = Contribution.objects.filter(status='VERIFIED').values('participant_hash').distinct().count()
 
@@ -297,6 +354,9 @@ class LeaderboardView(APIView):
                     'rank': idx,
                     'display_name': name,
                     'total_amount_bdt': 0,
+                    'donation_amount_bdt': 0.05,
+                    'is_donation_eligible': True,
+                    'items_summary': '',
                     'contribution_count': 0,
                     'order_count': item['order_count'],
                     'is_podium': idx <= 3,
@@ -315,6 +375,9 @@ class LeaderboardView(APIView):
                 'total_contributors': len(entries),
                 'total_verified_amount_bdt': 0,
                 'total_orders_count': total_orders_count,
+                'total_credited_orders_count': total_credited_orders_count,
+                'total_donation_amount_bdt': total_creator_pledged,
+                'donation_per_order_bdt': float(DEFAULT_DONATION_PER_ORDER),
                 'podium': podium,
                 'rankings': rankings,
             }
@@ -322,17 +385,18 @@ class LeaderboardView(APIView):
             return Response(serializer.data, status=status.HTTP_200_OK)
 
         else:
-            # tab == 'contributions'
-            # 1. Get verified contributions that consented to leaderboard (each order is an individual entry)
+            # tab == 'contributions' (Default Orders & Donation Feed)
             contrib_qs = Contribution.objects.filter(
                 status='VERIFIED',
                 consent_leaderboard=True
             ).select_related('order')
 
-            # 2. Get simulated orders with no contributions (৳০ orders)
-            zero_orders_qs = SimulatedOrder.objects.filter(
-                contributions__isnull=True,
-                is_test=False
+            zero_orders_qs = (
+                SimulatedOrder.objects.filter(
+                    contributions__isnull=True,
+                    is_test=False
+                )
+                .prefetch_related('items')
             )
 
             if timeframe == 'month':
@@ -345,28 +409,41 @@ class LeaderboardView(APIView):
                     created_at__month=now_dhaka.month
                 )
 
+            if sort_by == 'recent':
+                contrib_qs = contrib_qs.order_by('-verified_at', '-created_at')[:100]
+                zero_orders_qs = zero_orders_qs.order_by('-created_at')[:100]
+
             items = []
             for c in contrib_qs:
                 name = (c.public_name or '').strip()
                 if not name or name.lower() == 'anonymous':
-                    name = 'Anonymous'
+                    name = 'কাচ্চি প্রেমিক'
                 v_date = c.verified_at or c.created_at
                 items.append({
                     'display_name': name,
                     'total_amount_bdt': c.amount_bdt,
+                    'donation_amount_bdt': float(c.amount_bdt),
+                    'is_donation_eligible': True,
+                    'items_summary': '',
                     'donor_note': c.donor_note.strip() if c.donor_note else '',
                     'verified_at': v_date,
                     'timestamp': v_date.timestamp() if v_date else 0,
                 })
 
             for o in zero_orders_qs:
-                name = (o.customer_name or o.pseudonym or 'Anonymous').strip()
+                name = (o.customer_name or o.pseudonym or 'কাচ্চি প্রেমিক').strip()
                 if not name or name.lower() == 'anonymous':
-                    name = 'Anonymous'
+                    name = o.pseudonym or 'কাচ্চি প্রেমিক'
+                item_names = [f"{it.food_name_snapshot_bn} × {it.quantity}" for it in o.items.all()[:3]]
+                items_summary = ", ".join(item_names) if item_names else 'খাবার অর্ডার'
+
                 items.append({
                     'display_name': name,
-                    'total_amount_bdt': 0,
-                    'donor_note': '',
+                    'total_amount_bdt': o.display_total_bdt,
+                    'donation_amount_bdt': float(o.donation_amount_bdt),
+                    'is_donation_eligible': o.is_donation_eligible,
+                    'items_summary': items_summary,
+                    'donor_note': o.customer_note.strip() if o.customer_note else '',
                     'verified_at': o.created_at,
                     'timestamp': o.created_at.timestamp() if o.created_at else 0,
                 })
@@ -383,6 +460,9 @@ class LeaderboardView(APIView):
                     'rank': idx,
                     'display_name': item['display_name'],
                     'total_amount_bdt': item['total_amount_bdt'],
+                    'donation_amount_bdt': item.get('donation_amount_bdt', 0.05),
+                    'is_donation_eligible': item.get('is_donation_eligible', True),
+                    'items_summary': item.get('items_summary', ''),
                     'contribution_count': 1,
                     'order_count': 1,
                     'is_podium': idx <= 3,
@@ -401,6 +481,9 @@ class LeaderboardView(APIView):
                 'total_contributors': len(entries),
                 'total_verified_amount_bdt': sum(e['total_amount_bdt'] for e in entries),
                 'total_orders_count': total_orders_count,
+                'total_credited_orders_count': total_credited_orders_count,
+                'total_donation_amount_bdt': total_creator_pledged,
+                'donation_per_order_bdt': float(DEFAULT_DONATION_PER_ORDER),
                 'podium': podium,
                 'rankings': rankings,
             }
@@ -431,7 +514,11 @@ class TransparencyDashboardView(APIView):
             total=Sum('amount_bdt')
         )['total'] or 0
 
-        remaining = max(0, total_collected - total_donated)
+        total_orders_count = SimulatedOrder.objects.count()
+        total_credited_orders_count = SimulatedOrder.objects.filter(is_donation_eligible=True).count()
+        total_creator_pledged = round(float(total_credited_orders_count) * float(DEFAULT_DONATION_PER_ORDER), 2)
+        total_effective_pool = total_collected + int(total_creator_pledged)
+        remaining = max(0, total_effective_pool - total_donated)
         verified_count = Contribution.objects.filter(status='VERIFIED').count()
 
         payload = {
@@ -439,9 +526,14 @@ class TransparencyDashboardView(APIView):
             'total_donated_bdt': total_donated,
             'remaining_to_donate_bdt': remaining,
             'total_verified_contributions_count': verified_count,
+            'total_orders_count': total_orders_count,
+            'total_credited_orders_count': total_credited_orders_count,
+            'donation_per_order_bdt': float(DEFAULT_DONATION_PER_ORDER),
+            'total_creator_pledged_bdt': total_creator_pledged,
             'donations': donations_qs,
         }
 
         serializer = TransparencyDashboardSerializer(payload)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
 

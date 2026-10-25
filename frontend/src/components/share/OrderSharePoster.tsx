@@ -260,13 +260,11 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
       </section>
 
       {/* ============================================================== */}
-      {/* SECTION D: Inspiring Contribution Banner                        */}
+      {/* SECTION E: Creator Donation Badge                              */}
       {/* ============================================================== */}
       <div
-        className="relative z-10 flex items-center justify-between p-8 px-10 rounded-[36px]"
+        className="relative z-10 flex items-center p-7 rounded-[32px] border-2 border-[#86EFAC] bg-gradient-to-r from-[#F0FDF4] via-[#DCFCE7] to-[#F0FDF4]"
         style={{
-          background: 'linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 50%, #DCFCE7 100%)',
-          border: '2.5px solid #86EFAC',
           boxShadow: '0 16px 36px -10px rgba(16, 185, 129, 0.22), 0 6px 14px -4px rgba(16, 185, 129, 0.12)',
           color: '#1D2520',
         }}
@@ -277,23 +275,21 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
           </div>
           <div className="space-y-1">
             <p className="text-2xl font-black text-[#1D2520] leading-snug tracking-tight">
-              এই অর্ডারের সাথে আপনি মানুষের খাবারের জন্য
+              এই ফান অর্ডারের জন্য খাদ্য তহবিলে
             </p>
             <div className="flex items-center gap-2.5 pt-0.5">
               <span className="text-[#047857] text-3xl font-black bg-[#DCFCE7] px-4 py-0.5 rounded-2xl border-2 border-[#86EFAC] shadow-2xs font-mono">
-                {hideAmount ? '৳***' : `৳${toBengaliNumber(effectiveContribution)}`}
+                {hideAmount
+                  ? '৳***'
+                  : effectiveContribution > 0
+                  ? `+৳${toBengaliNumber(effectiveContribution)}`
+                  : '+০.০৫ ৳'}
               </span>
               <span className="text-2xl font-black text-[#1D2520]">
-                অবদান রেখেছেন!
+                অনুদান জমা হয়েছে!
               </span>
             </div>
           </div>
-        </div>
-        <div className="text-right text-xs font-bold text-[#1D2520] pl-7 border-l-2 border-[#86EFAC] shrink-0 hidden sm:block">
-          <span className="block text-[#065F46]/80 text-xs font-medium">খাবার কাল্পনিক হলেও</span>
-          <strong className="text-[#047857] text-xl font-black tracking-wide block mt-1">
-            পাশে দাঁড়ানো বাস্তব!
-          </strong>
         </div>
       </div>
 
@@ -304,9 +300,11 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
         <p className="text-2xl font-black text-[#1D2520] leading-none mb-1">
           “ক্ষুধা সত্যি, অর্ডার কাল্পনিক!”
         </p>
-        <p className="text-base font-bold text-[#E85D3F] font-mono">
-          khabarasbena.com
-        </p>
+        <div className="flex items-center gap-3 text-base font-bold font-mono">
+          <span className="text-[#E85D3F]">khabarasbena.com</span>
+          <span className="text-[#1D2520]/40">•</span>
+          <span className="text-[#1877F2]">fb.com/me.assaduzzaman</span>
+        </div>
       </footer>
     </div>
   );

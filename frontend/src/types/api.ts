@@ -141,6 +141,9 @@ export interface CreateOrderPayload {
   payment_method_code?: string;
   transaction_id?: string;
   donor_note?: string;
+  website?: string;
+  client_render_time?: string;
+  turnstile_token?: string;
 }
 
 export interface CreateOrderResponse {
@@ -161,6 +164,11 @@ export interface CreateOrderResponse {
   is_simulator: boolean;
   disclaimer_bn: string;
   contribution?: ContributionSummary | null;
+  is_donation_eligible?: boolean;
+  donation_amount_bdt?: number;
+  donation_credited_reason?: string;
+  donation_message_bn?: string;
+  next_donation_available_in_seconds?: number;
   created_at: string;
 }
 
@@ -255,6 +263,9 @@ export interface LeaderboardEntry {
   rank: number;
   display_name: string;
   total_amount_bdt: number;
+  donation_amount_bdt?: number;
+  is_donation_eligible?: boolean;
+  items_summary?: string;
   contribution_count: number;
   order_count?: number;
   is_podium: boolean;
@@ -270,6 +281,9 @@ export interface LeaderboardResponse {
   total_contributors: number;
   total_verified_amount_bdt: number;
   total_orders_count?: number;
+  total_credited_orders_count?: number;
+  total_donation_amount_bdt?: number;
+  donation_per_order_bdt?: number;
   podium: LeaderboardEntry[];
   rankings: LeaderboardEntry[];
 }
@@ -289,6 +303,10 @@ export interface TransparencyStats {
   total_donated_bdt: number;
   remaining_to_donate_bdt: number;
   total_verified_contributions_count: number;
+  total_orders_count?: number;
+  total_credited_orders_count?: number;
+  donation_per_order_bdt?: number;
+  total_creator_pledged_bdt?: number;
   donations: DonationRecord[];
 }
 

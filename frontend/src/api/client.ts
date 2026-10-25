@@ -251,7 +251,7 @@ export const api = {
    * Fetch public leaderboard data
    */
   async getLeaderboard(
-    sort: 'highest' | 'recent' = 'highest',
+    sort: 'highest' | 'recent' = 'recent',
     timeframe: 'all' | 'month' = 'all',
     tab: 'orders' | 'contributions' = 'contributions'
   ): Promise<LeaderboardResponse> {

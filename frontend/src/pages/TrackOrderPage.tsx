@@ -8,6 +8,8 @@ import {
   BookOpen,
   FastForward,
   RotateCcw,
+  Play,
+  Pause,
 } from 'lucide-react';
 
 import { api, ApiError } from '../api/client';
@@ -18,7 +20,6 @@ import { Button } from '../components/ui/Button';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
 import { ErrorState } from '../components/ui/ErrorState';
 import { OrderShareSection } from '../components/share/OrderShareSection';
-import { RiderMapIllustration } from '../components/tracking/RiderMapIllustration';
 import { RiderCallModal } from '../components/tracking/RiderCallModal';
 import { PaymentInstructionsPanel } from '../components/contribution/PaymentInstructionsPanel';
 import { ContributionAchievementCard } from '../components/contribution/ContributionAchievementCard';
@@ -73,6 +74,9 @@ export const TrackOrderPage: React.FC = () => {
     justOrdered?: boolean;
     contribution?: ContributionSummary;
     customerName?: string;
+    isDonationEligible?: boolean;
+    donationAmount?: number;
+    donationMessage?: string;
   } | null;
   const justOrdered = locationState?.justOrdered;
 
@@ -96,6 +100,7 @@ export const TrackOrderPage: React.FC = () => {
 
   // Simulation timeline state
   const [activeStepIndex, setActiveStepIndex] = useState<number>(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(true);
   const [isCallModalOpen, setIsCallModalOpen] = useState<boolean>(false);
   const [hasCopiedCode, setHasCopiedCode] = useState<boolean>(false);
 
@@ -114,6 +119,10 @@ export const TrackOrderPage: React.FC = () => {
       const foundIdx = TRACKING_STEPS.findIndex((s) => s.key === data.status);
       if (foundIdx >= 0) {
         setActiveStepIndex(foundIdx);
+        // If loaded already at punchline, don't auto play
+        if (foundIdx >= TRACKING_STEPS.length - 1) {
+          setIsAutoPlaying(false);
+        }
       }
     } catch (err) {
       setError(
@@ -129,6 +138,31 @@ export const TrackOrderPage: React.FC = () => {
   useEffect(() => {
     fetchStatus();
   }, [fetchStatus]);
+
+  // Auto-advance delivery drama every 4 seconds until the punchline
+  useEffect(() => {
+    if (!isAutoPlaying) return;
+    if (activeStepIndex >= TRACKING_STEPS.length - 1) {
+      setIsAutoPlaying(false);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setActiveStepIndex((prev) => {
+        if (prev >= TRACKING_STEPS.length - 1) return prev;
+        const next = prev + 1;
+        if (orderCode && TRACKING_STEPS[next]) {
+          api.updateOrderStatus(orderCode, TRACKING_STEPS[next].key).catch(() => {});
+        }
+        if (next >= TRACKING_STEPS.length - 1) {
+          setIsAutoPlaying(false);
+        }
+        return next;
+      });
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, [isAutoPlaying, activeStepIndex, orderCode]);
 
   const currentStep = TRACKING_STEPS[activeStepIndex] || TRACKING_STEPS[0];
   const isFinalPunchline = activeStepIndex === TRACKING_STEPS.length - 1;
@@ -152,18 +186,41 @@ export const TrackOrderPage: React.FC = () => {
     }
   };
 
+  const handleStepSelect = (idx: number) => {
+    setActiveStepIndex(idx);
+    setIsAutoPlaying(false);
+    if (orderCode && TRACKING_STEPS[idx]) {
+      api.updateOrderStatus(orderCode, TRACKING_STEPS[idx].key).catch(() => {});
+    }
+  };
+
   const handleNextStep = () => {
     if (activeStepIndex < TRACKING_STEPS.length - 1) {
       const next = activeStepIndex + 1;
       setActiveStepIndex(next);
-      if (next === 3) {
-        setIsCallModalOpen(true);
+      if (orderCode && TRACKING_STEPS[next]) {
+        api.updateOrderStatus(orderCode, TRACKING_STEPS[next].key).catch(() => {});
+      }
+      if (next >= TRACKING_STEPS.length - 1) {
+        setIsAutoPlaying(false);
       }
     }
   };
 
   const handleResetSimulation = () => {
     setActiveStepIndex(0);
+    setIsAutoPlaying(true);
+    if (orderCode) {
+      api.updateOrderStatus(orderCode, TRACKING_STEPS[0].key).catch(() => {});
+    }
+  };
+
+  const toggleAutoPlay = () => {
+    if (isFinalPunchline) {
+      handleResetSimulation();
+    } else {
+      setIsAutoPlaying((prev) => !prev);
+    }
   };
 
   if (isLoading) {
@@ -239,6 +296,39 @@ export const TrackOrderPage: React.FC = () => {
       </section>
 
       {/* ============================================================== */}
+      {/* CREATOR DONATION & FACEBOOK FOLLOWER BANNER                    */}
+      {/* ============================================================== */}
+      <section className="rounded-2xl bg-gradient-to-br from-brand-primary/10 via-amber-500/5 to-rose-500/10 border border-brand-primary/20 p-5 sm:p-6 shadow-warm-xs text-left">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-2 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-brand-primary text-white text-sm shadow-2xs">
+                ❤️
+              </span>
+              <h3 className="font-extrabold text-base sm:text-lg text-main-text leading-snug">
+                প্রতিটি ইউনিক অর্ডারে তহবিলে জমা হচ্ছে ০.০৫ টাকা!
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-main-text-muted leading-relaxed">
+              আপনার প্রতিটি কাল্পনিক অর্ডারের বিপরীতে উদ্যোক্তার নিজস্ব অর্থ থেকে <strong className="text-brand-primary font-bold">০.০৫ ৳ (৫ পয়সা)</strong> সুবিধাবঞ্চিত মানুষের খাদ্য তহবিলে জমা হচ্ছে। মানুষের মাঝে খাবার বিতরণের লাইভ আপডেট, ভিডিও ও স্বচ্ছ হিসাব দেখতে আমাদের ফেসবুক পেজ ফলো করুন!
+            </p>
+          </div>
+
+          <a
+            href="https://www.facebook.com/me.assaduzzaman"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all shrink-0 hover:scale-[1.02]"
+          >
+            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+            </svg>
+            <span>ফেসবুক পেজ ফলো করুন</span>
+          </a>
+        </div>
+      </section>
+
+      {/* ============================================================== */}
       {/* 2. THE MAIN ATTRACTION: LARGE SHAREABLE ORDER POSTER            */}
       {/* ============================================================== */}
       <section id="order-share-poster" className="pt-2">
@@ -255,158 +345,236 @@ export const TrackOrderPage: React.FC = () => {
       </section>
 
       {/* ============================================================== */}
-      {/* 3. ডেলিভারির কাল্পনিক গল্প (সম্পূর্ণ উন্মুক্ত)                    */}
+      {/* 3. ডেলিভারির কাল্পনিক গল্প (সম্পূর্ণ উন্মুক্ত ও ইন্টারঅ্যাক্টিভ) */}
       {/* ============================================================== */}
       <section className="rounded-3xl bg-card-surface border border-border-muted shadow-warm-xs overflow-hidden p-5 sm:p-6 space-y-6">
-        <div className="flex items-center justify-between pb-3 border-b border-border-muted/50">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border-muted/50">
           <div className="flex items-center gap-2.5">
             <span className="text-xl">🛵</span>
             <h2 className="font-extrabold text-base sm:text-lg text-main-text">
               ডেলিভারির কাল্পনিক গল্প
             </h2>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-lg bg-page-bg border border-border-muted text-main-text/70">
-              ৫টি পর্ব
-            </span>
           </div>
-          <span className="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">
-            বাস্তবে খাবার আসবে না 💀
-          </span>
+
+          {/* Live Drama / Auto-play status pill */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleAutoPlay}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all ${
+                isAutoPlaying
+                  ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/30'
+                  : 'bg-page-bg text-main-text-muted border border-border-muted hover:text-main-text'
+              }`}
+            >
+              {isAutoPlaying ? (
+                <>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                  <span>লাইভ ড্রামা চলছে</span>
+                  <Pause className="w-3 h-3 ml-1 opacity-70" />
+                </>
+              ) : isFinalPunchline ? (
+                <>
+                  <span>ড্রামা সমাপ্ত</span>
+                  <RotateCcw className="w-3 h-3 ml-1 text-brand-primary" />
+                </>
+              ) : (
+                <>
+                  <Play className="w-3 h-3 text-brand-primary" />
+                  <span>অটো-প্লে চালু করুন</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
-            {/* Route Map Illustration */}
-            <div className="pt-3">
-              <RiderMapIllustration
-                progressPercent={currentStep.progress}
-                isPunchline={isFinalPunchline}
-                statusNote={currentStep.mapLocation}
+
+        {/* Rider Identity, Progress Bar & Quick Actions */}
+        <div className="space-y-3 p-4 sm:p-5 rounded-2xl bg-page-bg border border-border-muted">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-brand-primary text-white flex items-center justify-center text-2xl shadow-xs shrink-0">
+                🛵
+              </div>
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-extrabold text-main-text">
+                    রফিক ভাই (বাঙালি জ্যাম যোদ্ধা)
+                  </span>
+                  <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-md">
+                    ★ ৪.৯
+                  </span>
+                </div>
+                <div className="text-xs text-main-text-muted flex items-center gap-1.5">
+                  <span>বর্তমান অবস্থা:</span>
+                  <strong className={isFinalPunchline ? 'text-rose-600 font-extrabold' : 'text-brand-primary font-bold'}>
+                    {currentStep.title}
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsCallModalOpen(true)}
+                className="gap-1.5 text-xs bg-card-surface border-brand-primary/40 text-brand-primary hover:bg-brand-primary hover:text-white"
+              >
+                <PhoneCall className="w-3.5 h-3.5" />
+                <span>রাইডারকে কল দিন</span>
+              </Button>
+
+              {!isFinalPunchline ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleNextStep}
+                  className="gap-1 text-xs"
+                >
+                  <span>পরবর্তী নাটক</span>
+                  <FastForward className="w-3.5 h-3.5" />
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleResetSimulation}
+                  className="gap-1 text-xs bg-amber-600 hover:bg-amber-700 text-white"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>পুনরায় শুরু</span>
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Smooth Progress Indicator Bar */}
+          <div className="space-y-1.5 pt-1">
+            <div className="flex justify-between text-[11px] font-semibold text-main-text-muted">
+              <span>অগ্রগতি: {toBengaliNumber(currentStep.progress)}%</span>
+              <span>{isFinalPunchline ? '⚠️ অনন্তকালের প্রতীক্ষা' : currentStep.mapLocation}</span>
+            </div>
+            <div className="w-full bg-border-muted/70 h-2 rounded-full overflow-hidden">
+              <div
+                className={`h-full transition-all duration-700 ease-out ${
+                  isFinalPunchline
+                    ? 'bg-gradient-to-r from-brand-primary via-amber-500 to-rose-600'
+                    : 'bg-gradient-to-r from-brand-primary to-amber-500'
+                }`}
+                style={{ width: `${currentStep.progress}%` }}
               />
             </div>
+          </div>
+        </div>
 
-            {/* Rider Identity & Call Button */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-page-bg border border-border-muted">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-brand-primary text-white flex items-center justify-center text-lg shadow-xs">
-                  🛵
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-main-text">
-                    <span>রফিক ভাই (বাঙালি জ্যাম যোদ্ধা)</span>
-                    <span className="text-[10px] text-amber-700 bg-amber-100 px-1 rounded">
-                      ★ ৪.৯
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-main-text-muted">
-                    বর্তমান অবস্থা: {currentStep.title}
-                  </div>
-                </div>
-              </div>
+        {/* 5-Step Interactive Clickable Timeline */}
+        <div className="space-y-2 pt-1">
+          <p className="text-[11px] font-bold text-main-text-muted uppercase tracking-wider mb-2">
+            👇 যেকোনো ধাপে ক্লিক করে গল্পের অবস্থা দেখুন:
+          </p>
+          {TRACKING_STEPS.map((step, idx) => {
+            const isCompleted = idx < activeStepIndex;
+            const isCurrent = idx === activeStepIndex;
+            const isLast = idx === TRACKING_STEPS.length - 1;
 
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsCallModalOpen(true)}
-                  className="gap-1.5 text-xs bg-card-surface border-brand-primary/40 text-brand-primary"
-                >
-                  <PhoneCall className="w-3.5 h-3.5" />
-                  <span>রাইডারকে কল দিন</span>
-                </Button>
-
-                <button
-                  type="button"
-                  onClick={handleNextStep}
-                  disabled={isFinalPunchline}
-                  className="p-2 rounded-xl text-xs font-bold text-brand-primary hover:bg-brand-primary/10 disabled:opacity-30"
-                  title="পরবর্তী নাটক"
-                >
-                  <FastForward className="w-4 h-4" />
-                </button>
-
-                {isFinalPunchline && (
-                  <button
-                    type="button"
-                    onClick={handleResetSimulation}
-                    className="p-2 rounded-xl text-xs font-bold text-amber-800 hover:bg-amber-100"
-                    title="পুনরায় শুরু"
+            return (
+              <div
+                key={step.key}
+                role="button"
+                tabIndex={0}
+                onClick={() => handleStepSelect(idx)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleStepSelect(idx);
+                  }
+                }}
+                className={`w-full flex items-start gap-3.5 p-3 sm:p-3.5 rounded-2xl transition-all cursor-pointer text-left border ${
+                  isCurrent
+                    ? isLast
+                      ? 'bg-rose-500/10 border-rose-500/40 shadow-xs ring-2 ring-rose-500/20'
+                      : 'bg-brand-primary/10 border-brand-primary/40 shadow-xs ring-2 ring-brand-primary/20'
+                    : isCompleted
+                    ? 'bg-page-bg/40 hover:bg-page-bg border-border-muted/60 opacity-90'
+                    : 'bg-page-bg/20 hover:bg-page-bg/70 border-transparent hover:border-border-muted/50 opacity-60 hover:opacity-100'
+                }`}
+              >
+                <div className="flex flex-col items-center shrink-0">
+                  <div
+                    className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                      isCompleted
+                        ? 'bg-emerald-600 text-white'
+                        : isCurrent
+                        ? isLast
+                          ? 'bg-rose-600 text-white animate-bounce'
+                          : 'bg-brand-primary text-white ring-4 ring-brand-primary/20'
+                        : 'bg-border-muted/80 text-main-text/60'
+                    }`}
                   >
-                    <RotateCcw className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-            </div>
+                    {isCompleted ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      toBengaliNumber(idx + 1)
+                    )}
+                  </div>
+                </div>
 
-            {/* 5-Step Timeline */}
-            <div className="space-y-4 pt-1">
-              {TRACKING_STEPS.map((step, idx) => {
-                const isCompleted = idx < activeStepIndex;
-                const isCurrent = idx === activeStepIndex;
-
-                return (
-                  <div key={step.key} className="flex items-start gap-3.5">
-                    <div className="flex flex-col items-center">
-                      <div
-                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
-                          isCompleted
-                            ? 'bg-emerald-600 text-white'
-                            : isCurrent
-                            ? idx === TRACKING_STEPS.length - 1
-                              ? 'bg-rose-600 text-white'
-                              : 'bg-brand-primary text-white animate-pulse'
-                            : 'bg-border-muted/70 text-main-text/50'
+                <div className="flex-1 space-y-1 min-w-0">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4
+                        className={`text-xs sm:text-sm font-extrabold ${
+                          isCurrent
+                            ? isLast
+                              ? 'text-rose-600'
+                              : 'text-brand-primary'
+                            : isCompleted
+                            ? 'text-main-text'
+                            : 'text-main-text/70'
                         }`}
                       >
-                        {isCompleted ? (
-                          <Check className="w-3.5 h-3.5" />
-                        ) : (
-                          toBengaliNumber(idx + 1)
-                        )}
-                      </div>
-                      {idx < TRACKING_STEPS.length - 1 && (
-                        <div
-                          className={`w-0.5 h-6 my-1 ${
-                            idx < activeStepIndex ? 'bg-emerald-500' : 'bg-border-muted'
-                          }`}
-                        />
+                        {step.title}
+                      </h4>
+                      {isCurrent && (
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                          isLast
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-brand-primary/15 text-brand-primary'
+                        }`}>
+                          বর্তমান ধাপ
+                        </span>
                       )}
                     </div>
-
-                    <div className="flex-1 space-y-0.5">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <h4
-                          className={`text-xs sm:text-sm font-extrabold ${
-                            isCurrent
-                              ? 'text-brand-primary'
-                              : isCompleted
-                              ? 'text-main-text'
-                              : 'text-main-text/50'
-                          }`}
-                        >
-                          {step.title}
-                        </h4>
-                        <span className="text-[11px] text-main-text/50">{step.delay}</span>
-                      </div>
-                      <p className="text-xs text-main-text-muted">{step.subtitle}</p>
-                    </div>
+                    <span className="text-[11px] font-bold text-main-text-muted shrink-0">
+                      {step.delay}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+                  <p className="text-xs text-main-text-muted leading-relaxed">
+                    {step.subtitle}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
 
-            {/* Links at the bottom of delivery story */}
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link to="/recipes">
-                <Button variant="outline" size="sm" className="gap-1.5 bg-card-surface text-xs">
-                  <BookOpen className="w-4 h-4" />
-                  <span>খাঁটি রেসিপি দেখুন</span>
-                </Button>
-              </Link>
-              <Link to="/food">
-                <Button variant="primary" size="sm" className="gap-1.5 text-xs">
-                  <Utensils className="w-4 h-4" />
-                  <span>নতুন অর্ডার দিন</span>
-                </Button>
-              </Link>
-            </div>
-          </section>
+        {/* Links at the bottom of delivery story */}
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <Link to="/recipes">
+            <Button variant="outline" size="sm" className="gap-1.5 bg-card-surface text-xs">
+              <BookOpen className="w-4 h-4" />
+              <span>খাঁটি রেসিপি দেখুন</span>
+            </Button>
+          </Link>
+          <Link to="/food">
+            <Button variant="primary" size="sm" className="gap-1.5 text-xs">
+              <Utensils className="w-4 h-4" />
+              <span>নতুন অর্ডার দিন</span>
+            </Button>
+          </Link>
+        </div>
+      </section>
 
       {/* ============================================================== */}
       {/* 4. পেমেন্ট ও লেনদেনের তথ্য (সবার নিচে)                            */}

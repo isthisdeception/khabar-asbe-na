@@ -131,6 +131,27 @@ class SimulatedOrderCreateSerializer(serializers.Serializer):
         allow_blank=True,
         default=''
     )
+    # Anti-bot honeypot fields & security tokens
+    website = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        default=''
+    )
+    company_fax = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        default=''
+    )
+    client_render_time = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        default=''
+    )
+    turnstile_token = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        default=''
+    )
 
     def validate_customer_name(self, value):
         return (value or '').strip()
@@ -275,6 +296,12 @@ class SimulatedOrderCreateSerializer(serializers.Serializer):
         transaction_id = validated_data.pop('transaction_id', '').strip().upper()
         donor_note = validated_data.pop('donor_note', '').strip()
 
+        # Pop anti-bot and security parameters
+        validated_data.pop('website', None)
+        validated_data.pop('company_fax', None)
+        validated_data.pop('client_render_time', None)
+        validated_data.pop('turnstile_token', None)
+
         # Resolve or reuse fun pseudonym for anonymous fictional order
         anon_sid = validated_data.get('anonymous_session_id', '').strip()
         pseudonym = ''
@@ -298,6 +325,19 @@ class SimulatedOrderCreateSerializer(serializers.Serializer):
         division = get_division_for_district(district)
         area = validated_data.get('area') or 'কাল্পনিক ডেলিভারি এরিনা'
 
+        # Resolve donation eligibility from context (or auto-evaluate)
+        client_ip_hash = self.context.get('client_ip_hash', '')
+        is_donation_eligible = self.context.get('is_donation_eligible')
+        donation_amount_bdt = self.context.get('donation_amount_bdt')
+        donation_credited_reason = self.context.get('donation_credited_reason', '')
+
+        if is_donation_eligible is None:
+            from .security import evaluate_donation_eligibility
+            is_donation_eligible, donation_amount_bdt, donation_credited_reason, _ = evaluate_donation_eligibility(
+                client_ip_hash=client_ip_hash,
+                anonymous_session_id=anon_sid,
+            )
+
         # Generate unique public order code: e.g. KB-XXXX-YYYY-ZZZZ
         while True:
             code = f"KB-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}"
@@ -312,10 +352,15 @@ class SimulatedOrderCreateSerializer(serializers.Serializer):
                 division=division,
                 district=district,
                 area=area,
+                customer_note=donor_note,
                 pseudonym=pseudonym,
                 consent_given=True,
                 consent_timestamp=timezone.now(),
                 anonymous_session_id=anon_sid,
+                client_ip_hash=client_ip_hash,
+                is_donation_eligible=bool(is_donation_eligible),
+                donation_amount_bdt=donation_amount_bdt,
+                donation_credited_reason=donation_credited_reason,
                 items_total_bdt=total_bdt,
                 display_total_bdt=total_bdt,
                 simulation_status='created',
@@ -404,6 +449,11 @@ class SimulatedOrderCreateResponseSerializer(serializers.ModelSerializer):
     is_simulator = serializers.BooleanField(default=True, read_only=True)
     disclaimer_bn = serializers.SerializerMethodField()
     contribution = serializers.SerializerMethodField()
+    is_donation_eligible = serializers.BooleanField(read_only=True)
+    donation_amount_bdt = serializers.DecimalField(max_digits=8, decimal_places=2, read_only=True)
+    donation_credited_reason = serializers.CharField(read_only=True)
+    donation_message_bn = serializers.SerializerMethodField()
+    next_donation_available_in_seconds = serializers.SerializerMethodField()
 
     class Meta:
         model = SimulatedOrder
@@ -419,8 +469,30 @@ class SimulatedOrderCreateResponseSerializer(serializers.ModelSerializer):
             'is_simulator',
             'disclaimer_bn',
             'contribution',
+            'is_donation_eligible',
+            'donation_amount_bdt',
+            'donation_credited_reason',
+            'donation_message_bn',
+            'next_donation_available_in_seconds',
             'created_at',
         ]
+
+    def get_donation_message_bn(self, obj):
+        if obj.is_donation_eligible:
+            return "অভিনন্দন! আপনার এই ফান অর্ডারের জন্য আমরা অসহায় তহবিলে ৫ পয়সা জমা করেছি।"
+        return "আপনার অর্ডার গৃহীত হয়েছে (খাবার যথারীতি আসবে না 😜)! তবে ডোনেশন প্রতি ৬০ মিনিটে ১ বার কাউন্ট হয় (আপনার অনুদান ইতোমধ্যে যুক্ত হয়েছে)।"
+
+    def get_next_donation_available_in_seconds(self, obj):
+        import datetime
+        from django.utils import timezone
+        from .security import DONATION_RATE_LIMIT_MINUTES
+
+        if obj.is_donation_eligible:
+            return DONATION_RATE_LIMIT_MINUTES * 60
+
+        cutoff = obj.created_at + datetime.timedelta(minutes=DONATION_RATE_LIMIT_MINUTES)
+        remaining = int((cutoff - timezone.now()).total_seconds())
+        return max(0, remaining)
 
     def get_item_count(self, obj):
         return sum(item.quantity for item in obj.items.all())
@@ -656,6 +728,9 @@ class LeaderboardEntrySerializer(serializers.Serializer):
     rank = serializers.IntegerField()
     display_name = serializers.CharField()
     total_amount_bdt = serializers.IntegerField(default=0)
+    donation_amount_bdt = serializers.FloatField(default=0.05)
+    is_donation_eligible = serializers.BooleanField(default=True)
+    items_summary = serializers.CharField(required=False, allow_blank=True, default='')
     contribution_count = serializers.IntegerField(default=0)
     order_count = serializers.IntegerField(default=0)
     is_podium = serializers.BooleanField(default=False)
@@ -671,6 +746,9 @@ class LeaderboardResponseSerializer(serializers.Serializer):
     total_contributors = serializers.IntegerField(default=0)
     total_verified_amount_bdt = serializers.IntegerField(default=0)
     total_orders_count = serializers.IntegerField(default=0)
+    total_credited_orders_count = serializers.IntegerField(default=0)
+    total_donation_amount_bdt = serializers.FloatField(default=0.0)
+    donation_per_order_bdt = serializers.FloatField(default=0.05)
     podium = LeaderboardEntrySerializer(many=True)
     rankings = LeaderboardEntrySerializer(many=True)
 
@@ -694,5 +772,10 @@ class TransparencyDashboardSerializer(serializers.Serializer):
     total_donated_bdt = serializers.IntegerField()
     remaining_to_donate_bdt = serializers.IntegerField()
     total_verified_contributions_count = serializers.IntegerField()
+    total_orders_count = serializers.IntegerField(default=0)
+    total_credited_orders_count = serializers.IntegerField(default=0)
+    donation_per_order_bdt = serializers.FloatField(default=0.05)
+    total_creator_pledged_bdt = serializers.FloatField(default=0.0)
     donations = DonationRecordPublicSerializer(many=True)
+
 

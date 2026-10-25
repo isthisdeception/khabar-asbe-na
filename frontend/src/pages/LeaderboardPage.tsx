@@ -207,33 +207,19 @@ export const LeaderboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 2.1 Transparency & Calculation Formula Banner */}
-      <div className="rounded-2xl bg-page-bg/90 border border-border-muted p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
-        <div className="flex items-start gap-3">
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-            <ShieldCheck className="w-4 h-4" />
-          </div>
-          <div className="space-y-1">
-            <div className="font-extrabold text-main-text text-xs sm:text-sm flex items-center gap-2">
-              <span>হিসাবের শতভাগ স্বচ্ছতা ও স্প্যাম সুরক্ষা নীতিমালা</span>
-              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                ১০০% উন্মুক্ত হিসাব
-              </span>
-            </div>
-            <p className="text-main-text-muted leading-relaxed max-w-2xl">
-              যে কেউ যতবার খুশি ফান অর্ডার করতে পারেন—সবগুলোই <strong>মোট কাল্পনিক অর্ডার</strong> হিসেবে কাউন্ট হবে। তবে তহবিল যেন স্প্যাম বা কোনো বটের কারণে অপচয় না হয়, তাই উদ্যোক্তার অর্থ থেকে খাদ্য তহবিলে শুধুমাত্র প্রতিটি <strong>ইউনিক অর্ডারের জন্য ০.০৫ ৳</strong> অনুদান যোগ হয় (<span className="font-mono text-emerald-700 font-bold">{toBengaliNumber(totalCreditedOrders)} ইউনিক অর্ডার × ০.০৫ ৳ = ৳{toBengaliNumber(totalDonationBdt)}</span>)।
-            </p>
-          </div>
+      {/* 2.1 Spam Policy Banner */}
+      <div className="rounded-2xl bg-page-bg/90 border border-border-muted p-4 sm:p-5 flex items-start gap-3 text-xs">
+        <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+          <ShieldCheck className="w-4 h-4" />
         </div>
-        <a
-          href="https://www.facebook.com/me.assaduzzaman"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-card-surface hover:bg-page-bg border border-border-muted text-xs font-bold text-main-text shrink-0 shadow-2xs hover:shadow-xs transition-all"
-        >
-          <span>খাবার বিতরণের লাইভ আপডেট</span>
-          <ExternalLink className="w-3.5 h-3.5 text-main-text-muted" />
-        </a>
+        <div className="space-y-1">
+          <div className="font-extrabold text-main-text text-xs sm:text-sm">
+            স্প্যাম সুরক্ষা নীতিমালা
+          </div>
+          <p className="text-main-text-muted leading-relaxed">
+            যে কেউ যতবার খুশি ফান অর্ডার করতে পারেন—সবগুলোই <strong>মোট কাল্পনিক অর্ডার</strong> হিসেবে কাউন্ট হবে। তবে তহবিল যেন স্প্যাম বা কোনো বটের কারণে অপচয় না হয়, তাই তহবিলে শুধুমাত্র প্রতিটি <strong>ইউনিক অর্ডারের জন্য ০.০৫ ৳</strong> অনুদান যোগ করা হবে ইনশাআল্লাহ।
+          </p>
+        </div>
       </div>
 
       {/* 3. Filter Controls & Live Actions */}

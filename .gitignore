@@ -52,6 +52,10 @@ frontend/dist/
 frontend/dist-ssr/
 *.tsbuildinfo
 
+# Django collected static files
+backend/staticfiles/
+staticfiles/
+
 # IDE & OS
 .vscode/
 .idea/

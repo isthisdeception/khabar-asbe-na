@@ -1,8 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { UtensilsCrossed, Heart } from 'lucide-react';
+import { UtensilsCrossed, Heart, Eye } from 'lucide-react';
+import { toBengaliNumber } from '../../utils/formatters';
 
-export const SiteFooter: React.FC = () => {
+interface SiteFooterProps {
+  visitorCount?: number | null;
+}
+
+export const SiteFooter: React.FC<SiteFooterProps> = ({ visitorCount }) => {
   return (
     <footer className="bg-card-surface border-t border-border-muted pt-12 pb-24 lg:pb-8 mt-auto text-main-text">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -117,6 +122,15 @@ export const SiteFooter: React.FC = () => {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-main-text-muted">
           <p>© ২০২৬ খাবার আসবে না। সর্বস্বত্ব সংরক্ষিত।</p>
           <div className="flex flex-wrap items-center gap-3">
+            {typeof visitorCount === 'number' && visitorCount > 0 && (
+              <span
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-page-bg text-main-text font-semibold text-xs border border-border-muted"
+                title="এখন পর্যন্ত ইউনিক ভিজিটর সংখ্যা"
+              >
+                <Eye className="w-3.5 h-3.5 text-brand-primary" />
+                <span>মোট ভিজিটর: {toBengaliNumber(visitorCount)} জন</span>
+              </span>
+            )}
             <a
               href="https://www.facebook.com/me.assaduzzaman"
               target="_blank"

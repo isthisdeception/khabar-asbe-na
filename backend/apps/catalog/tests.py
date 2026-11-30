@@ -267,3 +267,65 @@ class RecipeAndJournalAPITests(TestCase):
         self.assertEqual(resp_detail.status_code, status.HTTP_200_OK)
         detail_data = resp_detail.json()
         self.assertEqual(detail_data['title_bn'], "ঢাকার বিরিয়ানির ইতিহাস")
+
+
+class VisitorCounterTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+    def test_unique_visitor_deduplicates_within_60_minutes_and_excludes_bots(self):
+        # 1. First visit counts both visitor and page view
+        r1 = self.client.post(
+            '/api/v1/stats/visit/',
+            data={'session_id': 'visit-sess-1'},
+            format='json',
+            HTTP_X_FORWARDED_FOR='103.10.20.1',
+            HTTP_USER_AGENT='Mozilla/5.0',
+        )
+        self.assertEqual(r1.status_code, status.HTTP_200_OK)
+        self.assertTrue(r1.json()['counted'])
+        self.assertEqual(r1.json()['total_visitors'], 1)
+        self.assertEqual(r1.json()['total_page_views'], 1)
+
+        # 2. Repeat visit from same IP/session within 60 mins does NOT increment total_visitors
+        r2 = self.client.post(
+            '/api/v1/stats/visit/',
+            data={'session_id': 'visit-sess-1'},
+            format='json',
+            HTTP_X_FORWARDED_FOR='103.10.20.1',
+            HTTP_USER_AGENT='Mozilla/5.0',
+        )
+        self.assertEqual(r2.status_code, status.HTTP_200_OK)
+        self.assertFalse(r2.json()['counted'])
+        self.assertEqual(r2.json()['total_visitors'], 1)
+        self.assertEqual(r2.json()['total_page_views'], 2)
+
+        # 3. Different visitor increments total_visitors
+        r3 = self.client.post(
+            '/api/v1/stats/visit/',
+            data={'session_id': 'visit-sess-2'},
+            format='json',
+            HTTP_X_FORWARDED_FOR='103.10.20.2',
+            HTTP_USER_AGENT='Mozilla/5.0',
+        )
+        self.assertEqual(r3.status_code, status.HTTP_200_OK)
+        self.assertTrue(r3.json()['counted'])
+        self.assertEqual(r3.json()['total_visitors'], 2)
+
+        # 4. Crawler user agent is ignored
+        r_bot = self.client.post(
+            '/api/v1/stats/visit/',
+            data={'session_id': 'bot-sess'},
+            format='json',
+            HTTP_X_FORWARDED_FOR='103.10.20.99',
+            HTTP_USER_AGENT='Mozilla/5.0 (compatible; Googlebot/2.1)',
+        )
+        self.assertEqual(r_bot.status_code, status.HTTP_200_OK)
+        self.assertFalse(r_bot.json()['counted'])
+        self.assertEqual(r_bot.json()['total_visitors'], 2)
+
+        # 5. Public stats endpoint exposes total_visitors cleanly
+        stats_resp = self.client.get('/api/v1/stats/public/')
+        self.assertEqual(stats_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(stats_resp.json()['total_visitors'], 2)
+

@@ -1,10 +1,12 @@
-from django.db.models import Q
+import datetime
+from django.db import transaction
+from django.db.models import F, Q
 from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
-from .models import FoodCategory, Food, Deal
+from .models import FoodCategory, Food, Deal, SiteMetric, VisitorLog
 from .serializers import (
     FoodCategorySerializer,
     FoodListSerializer,
@@ -13,6 +15,7 @@ from .serializers import (
 )
 from .pagination import StandardResultsSetPagination
 from apps.orders.models import SimulatedOrder
+from apps.orders.security import get_client_ip, hash_ip
 from apps.recipes.models import Recipe
 
 
@@ -146,6 +149,7 @@ class PublicStatsView(APIView):
         total_foods = Food.objects.filter(is_active=True).count()
         total_categories = FoodCategory.objects.filter(is_active=True).count()
         total_recipes = Recipe.objects.filter(is_published=True).count()
+        metric = SiteMetric.objects.filter(key='default').first()
 
         return Response(
             {
@@ -153,7 +157,85 @@ class PublicStatsView(APIView):
                 "total_foods": total_foods,
                 "total_categories": total_categories,
                 "total_recipes": total_recipes,
+                "total_visitors": metric.total_visitors if metric else 0,
+                "total_page_views": metric.total_page_views if metric else 0,
                 "message_bn": "খাবার আসবে না — সর্বজনীন পরিসংখ্যান।",
             },
             status=status.HTTP_200_OK
+        )
+
+
+VISITOR_WINDOW_MINUTES = 60
+CRAWLER_UA_KEYWORDS = (
+    'bot',
+    'crawler',
+    'spider',
+    'facebookexternalhit',
+    'whatsapp',
+    'slurp',
+    'curl/',
+    'python-requests',
+)
+
+
+def _is_crawler_request(request) -> bool:
+    ua = (request.META.get('HTTP_USER_AGENT') or '').lower()
+    return any(keyword in ua for keyword in CRAWLER_UA_KEYWORDS)
+
+
+class RecordVisitView(APIView):
+    """
+    POST /api/v1/stats/visit/
+    Records a site visit safely with 60-minute deduplication per IP hash or session key.
+    """
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request):
+        is_bot = _is_crawler_request(request)
+        raw_sid = request.data.get('session_id', '') if isinstance(request.data, dict) else ''
+        session_key = raw_sid.strip()[:100] if isinstance(raw_sid, str) else ''
+        ip_hash = hash_ip(get_client_ip(request))
+        cutoff = timezone.now() - datetime.timedelta(minutes=VISITOR_WINDOW_MINUTES)
+
+        counted = False
+        with transaction.atomic():
+            metric, _ = SiteMetric.objects.select_for_update().get_or_create(key='default')
+
+            if not is_bot:
+                filters = Q()
+                if ip_hash:
+                    filters |= Q(client_ip_hash=ip_hash)
+                if session_key:
+                    filters |= Q(session_key=session_key)
+
+                already_visited = bool(
+                    filters
+                    and VisitorLog.objects.filter(filters, created_at__gte=cutoff).exists()
+                )
+
+                if already_visited:
+                    SiteMetric.objects.filter(pk=metric.pk).update(
+                        total_page_views=F('total_page_views') + 1
+                    )
+                else:
+                    SiteMetric.objects.filter(pk=metric.pk).update(
+                        total_visitors=F('total_visitors') + 1,
+                        total_page_views=F('total_page_views') + 1,
+                    )
+                    VisitorLog.objects.create(
+                        client_ip_hash=ip_hash,
+                        session_key=session_key,
+                    )
+                    counted = True
+
+                metric.refresh_from_db(fields=['total_visitors', 'total_page_views'])
+
+        return Response(
+            {
+                "counted": counted,
+                "total_visitors": metric.total_visitors,
+                "total_page_views": metric.total_page_views,
+            },
+            status=status.HTTP_200_OK,
         )

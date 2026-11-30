@@ -4,6 +4,7 @@ import type {
   FoodDetail,
   DealItem,
   PublicStats,
+  VisitResponse,
   ArticleItem,
   ArticleDetail,
   PaginatedResponse,
@@ -137,6 +138,16 @@ export const api = {
    */
   async getPublicStats(): Promise<PublicStats> {
     return apiRequest<PublicStats>('/stats/public/');
+  },
+
+  /**
+   * Record a website visit once per session/window and return current total visitors
+   */
+  async recordVisit(sessionId: string): Promise<VisitResponse> {
+    return apiRequest<VisitResponse>('/stats/visit/', {
+      method: 'POST',
+      body: JSON.stringify({ session_id: sessionId }),
+    });
   },
 
   /**

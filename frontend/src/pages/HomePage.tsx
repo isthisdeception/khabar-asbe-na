@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import {
   Utensils,
   Flame,
@@ -14,6 +14,7 @@ import type {
   FoodItem,
   DealItem,
   PublicStats,
+  RootLayoutOutletContext,
 } from '../types/api';
 import { toBengaliNumber } from '../utils/formatters';
 import { Button } from '../components/ui/Button';
@@ -32,6 +33,7 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 
 export const HomePage: React.FC = () => {
+  const outletContext = useOutletContext<RootLayoutOutletContext | undefined>();
   // Data states
   const [categories, setCategories] = useState<FoodCategory[]>([]);
   const [foods, setFoods] = useState<FoodItem[]>([]);
@@ -189,6 +191,17 @@ export const HomePage: React.FC = () => {
                 </div>
                 <span className="text-sm sm:text-base font-bold text-main-text/80">
                   কাল্পনিক অর্ডার সম্পন্ন <span className="text-main-text-muted/60">·</span> ০টি খাবার ডেলিভারি
+                  {Math.max(stats?.total_visitors ?? 0, outletContext?.visitorCount ?? 0) > 0 && (
+                    <>
+                      {' '}<span className="text-main-text-muted/60">·</span>{' '}
+                      <span className="text-main-text font-extrabold">
+                        {toBengaliNumber(
+                          Math.max(stats?.total_visitors ?? 0, outletContext?.visitorCount ?? 0)
+                        )}{' '}
+                        জন ভিজিটর
+                      </span>
+                    </>
+                  )}
                 </span>
               </div>
 

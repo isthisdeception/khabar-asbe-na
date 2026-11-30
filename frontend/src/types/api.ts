@@ -67,7 +67,19 @@ export interface PublicStats {
   total_foods: number;
   total_categories: number;
   total_recipes: number;
+  total_visitors?: number;
+  total_page_views?: number;
   message_bn: string;
+}
+
+export interface VisitResponse {
+  counted: boolean;
+  total_visitors: number;
+  total_page_views: number;
+}
+
+export interface RootLayoutOutletContext {
+  visitorCount: number | null;
 }
 
 export interface RecipeItem {

@@ -103,3 +103,36 @@ class Deal(models.Model):
 
     def __str__(self):
         return f"{self.title_bn} ({self.discount_percent}% ছাড়)"
+
+
+class SiteMetric(models.Model):
+    """Singleton aggregate counters for public website metrics."""
+    key = models.CharField(max_length=50, unique=True, default='default')
+    total_visitors = models.PositiveIntegerField(default=0, verbose_name='মোট ইউনিক ভিজিটর')
+    total_page_views = models.PositiveIntegerField(default=0, verbose_name='মোট পেজ ভিজিট')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='হালনাগাদের সময়')
+
+    class Meta:
+        verbose_name = 'সাইট পরিসংখ্যান'
+        verbose_name_plural = 'সাইট পরিসংখ্যান'
+
+    def __str__(self):
+        return f"{self.key}: {self.total_visitors} visitors"
+
+
+class VisitorLog(models.Model):
+    """Privacy-preserving visit deduplication log storing only HMAC-hashed IPs."""
+    client_ip_hash = models.CharField(max_length=128, db_index=True)
+    session_key = models.CharField(max_length=100, blank=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = 'ভিজিটর লগ'
+        verbose_name_plural = 'ভিজিটর লগসমূহ'
+        indexes = [
+            models.Index(fields=['client_ip_hash', 'created_at']),
+            models.Index(fields=['session_key', 'created_at']),
+        ]
+
+    def __str__(self):
+        return f"Visit {self.created_at:%Y-%m-%d %H:%M}"

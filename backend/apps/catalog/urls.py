@@ -5,6 +5,7 @@ from .views import (
     FoodDetailView,
     ActiveDealsView,
     PublicStatsView,
+    RecordVisitView,
 )
 
 urlpatterns = [
@@ -13,4 +14,5 @@ urlpatterns = [
     path('foods/<slug:slug>/', FoodDetailView.as_view(), name='food-detail'),
     path('deals/active/', ActiveDealsView.as_view(), name='deal-active-list'),
     path('stats/public/', PublicStatsView.as_view(), name='stats-public'),
+    path('stats/visit/', RecordVisitView.as_view(), name='stats-visit'),
 ]

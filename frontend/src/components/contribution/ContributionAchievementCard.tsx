@@ -26,7 +26,7 @@ export const ContributionAchievementCard: React.FC<ContributionAchievementCardPr
   }
 
   const supporterName = contribution.public_name?.trim() || 'একজন সহৃদয় শুভাকাঙ্ক্ষী';
-  const shareText = `“আমার কাল্পনিক অর্ডার, কারও বাস্তব খাবারের জন্য অবদান!”\nআমি khabarasbena.com-এ ${formatPrice(contribution.amount_bdt)} অবদান রেখেছি।\nঅর্ডার আপনার, হতাশা আমাদের! 🍛❤️`;
+  const shareText = `“আমার কাল্পনিক অর্ডার, কারও বাস্তব খাবারের জন্য অবদান!”\nআমি khabarasbena.site-এ ${formatPrice(contribution.amount_bdt)} অবদান রেখেছি।\nকাল্পনিক অর্ডারে বাস্তব মানবিকতা! 🍛❤️`;
 
   const handleDownload = async () => {
     if (!cardRef.current || isExporting) return;
@@ -120,7 +120,7 @@ export const ContributionAchievementCard: React.FC<ContributionAchievementCardPr
             খাবার আসবে না
           </div>
           <div className="text-xs sm:text-sm font-semibold text-brand-primary">
-            অর্ডার আপনার, হতাশা আমাদের!
+            কাল্পনিক অর্ডারে বাস্তব মানবিকতা
           </div>
         </div>
 
@@ -146,7 +146,7 @@ export const ContributionAchievementCard: React.FC<ContributionAchievementCardPr
             অবদানকারী: <strong className="text-main-text font-extrabold">{supporterName}</strong>
           </div>
           <div className="font-mono text-main-text-muted">
-            khabarasbena.com
+            khabarasbena.site
           </div>
         </div>
       </div>

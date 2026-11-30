@@ -2,18 +2,15 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
-  ArrowRight,
-  BookOpen,
   Flame,
   ShoppingBag,
-  ChefHat,
   ShieldAlert,
   Check,
   Tag,
 } from 'lucide-react';
 
 import { api, ApiError } from '../api/client';
-import type { FoodDetail, FoodOption, RecipeItem } from '../types/api';
+import type { FoodDetail, FoodOption } from '../types/api';
 import { formatPrice, toBengaliNumber } from '../utils/formatters';
 import { Button } from '../components/ui/Button';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
@@ -33,6 +30,7 @@ const CATEGORY_EMOJIS: Record<string, string> = {
   'noodles-pasta-chowmein': '🍜',
   'regional-specialties': '🥘',
   'sweets-desserts': '🍨',
+  'cha-coffee-drinks': '☕',
   'tea-coffee-drinks': '☕',
 };
 
@@ -47,6 +45,7 @@ const CATEGORY_GRADIENTS: Record<string, string> = {
   'noodles-pasta-chowmein': 'from-yellow-600/20 via-amber-600/10 to-orange-700/20',
   'regional-specialties': 'from-rose-600/20 via-red-600/10 to-amber-800/20',
   'sweets-desserts': 'from-pink-600/20 via-purple-500/10 to-rose-700/20',
+  'cha-coffee-drinks': 'from-teal-600/20 via-emerald-500/10 to-cyan-700/20',
   'tea-coffee-drinks': 'from-teal-600/20 via-emerald-500/10 to-cyan-700/20',
 };
 
@@ -65,26 +64,19 @@ export const FoodDetailPage: React.FC = () => {
   const [selectedOptionIds, setSelectedOptionIds] = useState<number[]>([]);
   const [quantity, setQuantity] = useState<number>(1);
   const [customSpice, setCustomSpice] = useState<string>('মাঝারি');
-  const [matchingRecipe, setMatchingRecipe] = useState<RecipeItem | null>(null);
 
   useEffect(() => {
     if (!slug) return;
     setIsLoading(true);
     setError(null);
-    setMatchingRecipe(null);
+    setImageError(false);
 
-    Promise.all([
-      api.getFoodDetail(slug),
-      api.getRecipes({ page_size: 50 }).catch(() => ({ count: 0, next: null, previous: null, results: [] })),
-    ])
-      .then(([foodData, recipesData]) => {
+    api
+      .getFoodDetail(slug)
+      .then((foodData) => {
         setFood(foodData);
         if (foodData.spice_level) {
           setCustomSpice(foodData.spice_level);
-        }
-        const found = (recipesData.results || []).find((r) => r.food_slug === slug);
-        if (found) {
-          setMatchingRecipe(found);
         }
       })
       .catch((err) => {
@@ -287,22 +279,6 @@ export const FoodDetailPage: React.FC = () => {
               )}
             </div>
           </div>
-
-          {/* Real Recipe Banner */}
-          <div className="rounded-2xl p-4 bg-brand-secondary/10 border border-brand-secondary/30 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <ChefHat className="w-6 h-6 text-brand-secondary shrink-0" />
-              <div>
-                <h4 className="text-sm font-bold text-main-text">ঘরে রাঁধতে চান?</h4>
-                <p className="text-xs text-main-text/75">খাবার তো আসবে না, আসল রেসিপি দেখে নিন!</p>
-              </div>
-            </div>
-            <Link to="/recipes">
-              <Button variant="secondary" size="sm" className="whitespace-nowrap">
-                রেসিপি দেখুন
-              </Button>
-            </Link>
-          </div>
         </div>
 
         {/* Right Column: Food Detail & Customization Form */}
@@ -478,31 +454,6 @@ export const FoodDetailPage: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* 3. Matching Real Recipe Card (if available) */}
-      {matchingRecipe && (
-        <div className="p-6 rounded-3xl bg-gradient-to-br from-brand-secondary/15 via-brand-secondary/5 to-card-surface border border-brand-secondary/30 shadow-warm-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="space-y-1 text-center sm:text-left">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-secondary uppercase tracking-wider">
-              <BookOpen className="w-4 h-4" />
-              <span>ঘরেই রান্না করুন</span>
-            </div>
-            <h3 className="text-lg sm:text-xl font-extrabold text-main-text">
-              “{matchingRecipe.title_bn}” তৈরি করার সম্পূর্ণ খাঁটি রেসিপি
-            </h3>
-            <p className="text-xs sm:text-sm text-main-text/75 max-w-xl">
-              সিমুলেটরে খাবার বাস্তবে আসবে না! তবে ঘরে বসেই ঠিক এই স্বাদের খাবারটি রান্না করে ফেলতে পারবেন আমাদের প্রমাণিত রন্ধনপ্রণালী দেখে।
-            </p>
-          </div>
-
-          <Link to={`/recipes/${matchingRecipe.slug}`} className="shrink-0">
-            <Button variant="secondary" size="md" className="gap-2 shadow-xs whitespace-nowrap">
-              <span>রেসিপি দেখুন</span>
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
-        </div>
-      )}
     </div>
   );
 };

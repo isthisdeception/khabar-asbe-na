@@ -42,18 +42,6 @@ export const AVAILABLE_BADGES: Omit<CravingBadge, 'unlockedAt'>[] = [
     icon: '🛵',
   },
   {
-    id: 'curious_chef',
-    titleBn: 'রান্নার সমঝদার',
-    descriptionBn: 'খাবারের বদলে ঘরেই রেসিপি লাইব্রেরি দেখে নিজে রান্নার উদ্যোগ নিয়েছেন।',
-    icon: '👨‍🍳',
-  },
-  {
-    id: 'indecisive_pro',
-    titleBn: 'সিদ্ধান্তহীনতার নবাব',
-    descriptionBn: 'কী খাবেন বুঝতে না পেরে “যেকোনো কিছু” কুইজ সম্পন্ন করেছেন।',
-    icon: '✨',
-  },
-  {
     id: 'street_foodie',
     titleBn: 'ফুচকা ও চটপটি মাস্টার',
     descriptionBn: 'জিভে জল আনা স্ট্রিট ফুড বা ঝালমুড়ি অর্ডার করেছেন।',
@@ -277,24 +265,6 @@ export function recordLocalOrder(
   }
 
   return { streakData: streak, newlyUnlocked };
-}
-
-/**
- * Record recipe or quiz engagement to unlock badges
- */
-export function recordActivityEngagement(type: 'recipe' | 'quiz'): void {
-  const streak = getLocalStreakData();
-  const currentBadges = new Set(streak.unlockedBadgeIds);
-
-  if (type === 'recipe' && !currentBadges.has('curious_chef')) {
-    currentBadges.add('curious_chef');
-    streak.unlockedBadgeIds = Array.from(currentBadges);
-    saveLocalStreakData(streak);
-  } else if (type === 'quiz' && !currentBadges.has('indecisive_pro')) {
-    currentBadges.add('indecisive_pro');
-    streak.unlockedBadgeIds = Array.from(currentBadges);
-    saveLocalStreakData(streak);
-  }
 }
 
 /**

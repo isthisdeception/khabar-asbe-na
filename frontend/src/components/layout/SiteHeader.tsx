@@ -11,8 +11,6 @@ export const SiteHeader: React.FC = () => {
 
   const navLinks = [
     { to: '/food', label: 'খাবার' },
-    { to: '/anything', label: 'কি খাব?' },
-    { to: '/recipes', label: 'রেসিপি' },
     { to: '/orders', label: 'অর্ডার ইতিহাস' },
     { to: '/leaderboard', label: 'লাইভ বোর্ড' },
   ];
@@ -36,7 +34,7 @@ export const SiteHeader: React.FC = () => {
                 খাবার আসবে না
               </span>
               <span className="text-xs font-medium text-main-text-muted hidden sm:block">
-                অর্ডার আপনার, হতাশা আমাদের!
+                কাল্পনিক অর্ডারে বাস্তব মানবিকতা
               </span>
             </div>
           </Link>

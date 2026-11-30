@@ -72,7 +72,7 @@ export const HeroSimulationDeck: React.FC<HeroSimulationDeckProps> = ({
     featuredFood?.short_description_bn ||
     'ঘিয়ে ভাজা আলু, জাফরানি বাসমতী ও নরম খাসির মাংসের কাচ্চি।';
   const foodSlug = featuredFood?.slug || 'puran-dhaka-kacchi-biryani';
-  const foodImage = featuredFood?.image_url || '/dhaka_kacchi_biryani.jpg';
+  const foodImage = featuredFood?.image_url || '/images/foods/puran-dhaka-kacchi-biryani.jpg';
 
   const cards = [
     // ----------------------------------------------------
@@ -93,7 +93,7 @@ export const HeroSimulationDeck: React.FC<HeroSimulationDeckProps> = ({
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               loading="eager"
               onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = '/dhaka_kacchi_biryani.jpg';
+                (e.currentTarget as HTMLImageElement).src = '/images/foods/puran-dhaka-kacchi-biryani.jpg';
               }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
@@ -238,20 +238,20 @@ export const HeroSimulationDeck: React.FC<HeroSimulationDeckProps> = ({
 
             <div className="space-y-0.5 sm:space-y-1">
               <div className="text-xs sm:text-sm font-black text-main-text">
-                অর্ডার আপনার, হতাশা আমাদের!
+                কাল্পনিক অর্ডারে বাস্তব মানবিকতা
               </div>
               <p className="text-[10px] sm:text-xs text-main-text/75 max-w-[280px] leading-relaxed line-clamp-2">
-                রাইডার নিখোঁজ! কোনো ডেলিভারি হবে না — তবে ঘরে রান্নার জন্য আসল রেসিপি প্রস্তুত আছে।
+                রাইডার নিখোঁজ! কোনো ডেলিভারি হবে না — শুধুই নির্মল বিনোদন ও বন্ধুদের সাথে মজার অভিজ্ঞতা।
               </p>
             </div>
           </div>
 
           <div className="space-y-0.5 sm:space-y-1 pb-1">
             <h3 className="font-extrabold text-sm sm:text-base md:text-lg text-main-text line-clamp-1">
-              হতাশা ভুলে এবার নিজে রাঁধুন!
+              হতাশা ভুলে আড্ডা জমিয়ে তুলুন!
             </h3>
             <p className="text-xs sm:text-sm text-main-text/75 line-clamp-1 sm:line-clamp-2 leading-relaxed">
-              ঐতিহ্যবাহী বাবুর্চির খাঁটি রেসিপি দেখে নিজেই ঘরে তৈরি করে উপভোগ করুন সুস্বাদু খাবার।
+              আপনার কাল্পনিক অর্ডারের মজার গল্পটি বন্ধুদের সাথে শেয়ার করুন আর হাসিখুশি সময় কাটান।
             </p>
           </div>
         </div>

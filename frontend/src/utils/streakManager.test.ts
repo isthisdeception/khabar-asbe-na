@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   getLocalStreakData,
   recordLocalOrder,
-  recordActivityEngagement,
   getLocalOrderHistory,
   clearAllLocalEngagement,
   resetMemoryStorage,
@@ -70,14 +69,18 @@ describe('streakManager utility', () => {
     expect(data.unlockedBadgeIds).toContain('traffic_survivor');
   });
 
-  it('unlocks curious_chef badge upon recipe viewing', () => {
-    recordActivityEngagement('recipe');
-    const data = getLocalStreakData();
-    expect(data.unlockedBadgeIds).toContain('curious_chef');
-  });
-
   it('clears all local engagement and history cleanly', () => {
-    recordActivityEngagement('recipe');
+    recordLocalOrder(
+      {
+        orderCode: 'KB-TEST-CLEAR',
+        createdAt: new Date().toISOString(),
+        itemsSummary: 'কাচ্চি × ১',
+        itemsCount: 1,
+        totalBdt: 380,
+        statusDisplayBn: 'গৃহীত',
+      },
+      [{ nameBn: 'কাচ্চি' }]
+    );
     clearAllLocalEngagement();
     const data = getLocalStreakData();
     expect(data.unlockedBadgeIds).toEqual([]);

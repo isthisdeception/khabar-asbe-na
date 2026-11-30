@@ -3,8 +3,6 @@ import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router-dom';
 import {
   Utensils,
-  HelpCircle,
-  BookOpen,
   Info,
   Clock,
   X,
@@ -46,8 +44,6 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isOpen, onCl
 
   const navItems = [
     { to: '/food', label: 'খাবার মেনু', icon: Utensils },
-    { to: '/anything', label: 'কি খাব বুঝতে পারছি না', icon: HelpCircle },
-    { to: '/recipes', label: 'বাঙালি রেসিপি', icon: BookOpen },
     { to: '/orders', label: 'আমার অর্ডার ইতিহাস', icon: Clock },
     { to: '/leaderboard', label: 'লাইভ বোর্ড', icon: Trophy },
     { to: '/about', label: 'আমাদের সম্পর্কে', icon: Info },

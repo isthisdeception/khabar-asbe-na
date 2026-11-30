@@ -21,6 +21,7 @@ const CATEGORY_EMOJIS: Record<string, string> = {
   'noodles-pasta-chowmein': '🍜',
   'regional-specialties': '🥘',
   'sweets-desserts': '🍨',
+  'cha-coffee-drinks': '☕',
   'tea-coffee-drinks': '☕',
 };
 
@@ -35,6 +36,7 @@ const CATEGORY_GRADIENTS: Record<string, string> = {
   'noodles-pasta-chowmein': 'from-yellow-600/20 via-amber-600/10 to-orange-700/20',
   'regional-specialties': 'from-rose-600/20 via-red-600/10 to-amber-800/20',
   'sweets-desserts': 'from-pink-600/20 via-purple-500/10 to-rose-700/20',
+  'cha-coffee-drinks': 'from-teal-600/20 via-emerald-500/10 to-cyan-700/20',
   'tea-coffee-drinks': 'from-teal-600/20 via-emerald-500/10 to-cyan-700/20',
 };
 

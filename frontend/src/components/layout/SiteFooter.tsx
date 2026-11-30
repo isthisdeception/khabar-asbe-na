@@ -18,7 +18,7 @@ export const SiteFooter: React.FC = () => {
                   খাবার আসবে না
                 </span>
                 <span className="text-xs font-medium text-main-text-muted">
-                  অর্ডার আপনার, হতাশা আমাদের!
+                  কাল্পনিক অর্ডারে বাস্তব মানবিকতা
                 </span>
               </div>
             </Link>
@@ -39,16 +39,6 @@ export const SiteFooter: React.FC = () => {
               <li>
                 <Link to="/food" className="hover:text-brand-primary transition-colors">
                   সম্পূর্ণ মেনু
-                </Link>
-              </li>
-              <li>
-                <Link to="/anything" className="hover:text-brand-primary transition-colors">
-                  কি খাব বুঝতে পারছি না
-                </Link>
-              </li>
-              <li>
-                <Link to="/recipes" className="hover:text-brand-primary transition-colors">
-                  বাঙালি রেসিপি
                 </Link>
               </li>
               <li>

@@ -4,12 +4,9 @@ import { RootLayout } from '../components/layout/RootLayout';
 import { HomePage } from '../pages/HomePage';
 import { FoodMenuPage } from '../pages/FoodMenuPage';
 import { FoodDetailPage } from '../pages/FoodDetailPage';
-import { AnythingPage } from '../pages/AnythingPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { TrackOrderPage } from '../pages/TrackOrderPage';
 import { OrdersPage } from '../pages/OrdersPage';
-import { RecipesPage } from '../pages/RecipesPage';
-import { RecipeDetailPage } from '../pages/RecipeDetailPage';
 import { BlogPage } from '../pages/BlogPage';
 import { BlogDetailPage } from '../pages/BlogDetailPage';
 import { AboutPage } from '../pages/AboutPage';
@@ -30,12 +27,9 @@ export const AppRoutes: React.FC = () => {
           <Route index element={<HomePage />} />
           <Route path="food" element={<FoodMenuPage />} />
           <Route path="food/:slug" element={<FoodDetailPage />} />
-          <Route path="anything" element={<AnythingPage />} />
           <Route path="checkout" element={<CheckoutPage />} />
           <Route path="track/:orderCode" element={<TrackOrderPage />} />
           <Route path="orders" element={<OrdersPage />} />
-          <Route path="recipes" element={<RecipesPage />} />
-          <Route path="recipes/:slug" element={<RecipeDetailPage />} />
           <Route path="blog" element={<BlogPage />} />
           <Route path="blog/:slug" element={<BlogDetailPage />} />
           <Route path="about" element={<AboutPage />} />

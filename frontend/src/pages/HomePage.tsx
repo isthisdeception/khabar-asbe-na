@@ -6,7 +6,6 @@ import {
   Search,
   ArrowRight,
   ShieldAlert,
-  Clock,
 } from 'lucide-react';
 
 import { api } from '../api/client';
@@ -15,7 +14,6 @@ import type {
   FoodItem,
   DealItem,
   PublicStats,
-  RecipeItem,
 } from '../types/api';
 import { toBengaliNumber } from '../utils/formatters';
 import { Button } from '../components/ui/Button';
@@ -39,7 +37,6 @@ export const HomePage: React.FC = () => {
   const [foods, setFoods] = useState<FoodItem[]>([]);
   const [deals, setDeals] = useState<DealItem[]>([]);
   const [stats, setStats] = useState<PublicStats | null>(null);
-  const [recipes, setRecipes] = useState<RecipeItem[]>([]);
 
   // UI / filter states
   const [activeCategory, setActiveCategory] = useState<string>('all');
@@ -66,17 +63,15 @@ export const HomePage: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const [catsRes, dealsRes, statsRes, recipesRes] = await Promise.all([
+      const [catsRes, dealsRes, statsRes] = await Promise.all([
         api.getCategories(),
         api.getActiveDeals().catch(() => []),
         api.getPublicStats().catch(() => null),
-        api.getRecipes({ page: 1 }).catch(() => ({ count: 0, next: null, previous: null, results: [] })),
       ]);
 
       setCategories(catsRes);
       setDeals(dealsRes);
       setStats(statsRes);
-      setRecipes(recipesRes.results.slice(0, 3));
     } catch (err) {
       setError(
         err instanceof Error
@@ -452,71 +447,13 @@ export const HomePage: React.FC = () => {
             </div>
             <h3 className="font-bold text-lg text-main-text">খাবার আসবে না!</h3>
             <p className="text-sm sm:text-base text-main-text-muted leading-relaxed">
-              শেষ পর্যন্ত রাইডার নিখোঁজ এবং আপনি নিশ্চিত হবেন খাবার আসবে না। তবে ঘরে বানানোর আসল রেসিপি পাবেন!
+              শেষ পর্যন্ত রাইডার নিখোঁজ এবং আপনি নিশ্চিত হবেন খাবার আসবে না—বাকি রইল নির্মল হাসি আর মজার অভিজ্ঞতা!
             </p>
           </Card>
         </div>
       </section>
 
-      {/* 7. RECIPES SPOTLIGHT CTA */}
-      {recipes.length > 0 && (
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div className="space-y-1">
-              <Badge variant="secondary" size="sm">বাস্তব রেসিপি সংগ্রহ</Badge>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-main-text">
-                খাবার তো এল না, এবার নিজে রেঁধে ফেলুন!
-              </h2>
-              <p className="text-base text-main-text-muted">
-                আমাদের প্রতিটি রেসিপি বাস্তব এবং ঘরে তৈরির উপযোগী ধাপে ধাপে নির্দেশনাসহ প্রস্তুত
-              </p>
-            </div>
-            <Link to="/recipes">
-              <Button variant="outline" size="sm" className="gap-2 bg-card-surface">
-                <span>সব রেসিপি দেখুন</span>
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {recipes.map((recipe) => (
-              <Link
-                key={recipe.id}
-                to={`/recipes/${recipe.slug}`}
-                className="group flex flex-col justify-between p-6 rounded-3xl bg-card-surface border border-border-muted hover:border-brand-primary/40 shadow-warm-sm hover:shadow-warm-md transition-all duration-200"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs sm:text-sm text-main-text-muted font-medium">
-                    <span className="font-bold px-2.5 py-0.5 rounded-lg bg-brand-secondary/10 text-brand-secondary">
-                      {recipe.difficulty_bn}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-main-text-muted" />
-                      <span>{toBengaliNumber(recipe.prep_minutes + recipe.cook_minutes)} মিনিট</span>
-                    </span>
-                  </div>
-
-                  <h3 className="font-extrabold text-lg sm:text-xl text-main-text group-hover:text-brand-primary transition-colors">
-                    {recipe.title_bn}
-                  </h3>
-
-                  <p className="text-sm sm:text-base text-main-text/85 line-clamp-2 leading-relaxed">
-                    {recipe.summary_bn}
-                  </p>
-                </div>
-
-                <div className="pt-4 mt-3 border-t border-border-muted/50 flex items-center justify-between text-sm font-bold text-brand-primary">
-                  <span>প্রণালী দেখুন</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 8. DONATION TRANSPARENCY DASHBOARD SECTION */}
+      {/* 7. DONATION TRANSPARENCY DASHBOARD SECTION */}
       <HomeTransparencySection />
 
       {/* 9. FAQ ACCORDION SECTION */}

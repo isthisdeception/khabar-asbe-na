@@ -183,11 +183,11 @@ export const BlogDetailPage: React.FC = () => {
         <div className="pt-6 border-t border-border-muted flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-sm sm:text-base text-main-text-muted font-medium">
             <UtensilsCrossed className="w-5 h-5 text-brand-primary" />
-            <span>ক্ষুধা লেগেছে? ঘরে বসেই মজার কিছু রাঁধুন!</span>
+            <span>ক্ষুধা লেগেছে? আমাদের খাবারের মেনু ঘুরে দেখুন!</span>
           </div>
-          <Link to="/recipes">
+          <Link to="/food">
             <Button variant="secondary" size="md">
-              রেসিপি দেখুন
+              মেনু দেখুন
             </Button>
           </Link>
         </div>

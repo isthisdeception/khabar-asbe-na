@@ -1,11 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ChefHat,
   ShieldCheck,
   UtensilsCrossed,
   Clock,
-  Compass,
   AlertTriangle,
   Code2,
   Heart,
@@ -80,11 +78,11 @@ export const AboutPage: React.FC = () => {
 
           <div className="p-5 sm:p-6 rounded-2xl bg-brand-accent-light/40 border border-brand-accent/20 space-y-3">
             <div className="w-12 h-12 rounded-xl bg-brand-accent/20 flex items-center justify-center text-[#8C6D1F]">
-              <ChefHat className="w-6 h-6" />
+              <Heart className="w-6 h-6" />
             </div>
-            <h3 className="font-bold text-main-text text-lg">খাঁটি বাঙালি রেসিপি ভাণ্ডার</h3>
+            <h3 className="font-bold text-main-text text-lg">স্বচ্ছ মানবিকতা ও লাইভ বোর্ড</h3>
             <p className="text-sm sm:text-base text-main-text-muted leading-relaxed">
-              খাবার না এলেও মন খারাপের কিছু নেই—ঘরে বসেই রান্না করার জন্য দেওয়া আছে ২০টি পুঙ্খানুপুঙ্খ রেসিপি।
+              কাল্পনিক অর্ডারের পাশাপাশি রয়েছে সম্পূর্ণ স্বচ্ছ অনুদান ট্র্যাকার ও লাইভ বোর্ড, যা প্রতিটি হিসাব সবার সামনে তুলে ধরে।
             </p>
           </div>
         </div>
@@ -118,12 +116,6 @@ export const AboutPage: React.FC = () => {
               <Button variant="primary" size="sm" className="gap-2">
                 <UtensilsCrossed className="w-4 h-4" />
                 <span>মেনু দেখুন</span>
-              </Button>
-            </Link>
-            <Link to="/anything">
-              <Button variant="secondary" size="sm" className="gap-2">
-                <Compass className="w-4 h-4" />
-                <span>কি খাব কুইজ</span>
               </Button>
             </Link>
           </div>

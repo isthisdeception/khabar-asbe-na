@@ -4,8 +4,6 @@ import type {
   FoodDetail,
   DealItem,
   PublicStats,
-  RecipeItem,
-  RecipeDetail,
   ArticleItem,
   ArticleDetail,
   PaginatedResponse,
@@ -139,33 +137,6 @@ export const api = {
    */
   async getPublicStats(): Promise<PublicStats> {
     return apiRequest<PublicStats>('/stats/public/');
-  },
-
-  /**
-   * Get recipes list
-   */
-  async getRecipes(params?: {
-    difficulty?: string;
-    search?: string;
-    page?: number;
-    page_size?: number;
-  }): Promise<PaginatedResponse<RecipeItem>> {
-    const query = new URLSearchParams();
-    if (params) {
-      if (params.difficulty) query.set('difficulty', params.difficulty);
-      if (params.search) query.set('search', params.search);
-      if (params.page) query.set('page', String(params.page));
-      if (params.page_size) query.set('page_size', String(params.page_size));
-    }
-    const qs = query.toString();
-    return apiRequest<PaginatedResponse<RecipeItem>>(`/recipes/${qs ? `?${qs}` : ''}`);
-  },
-
-  /**
-   * Get single recipe detail by slug
-   */
-  async getRecipeDetail(slug: string): Promise<RecipeDetail> {
-    return apiRequest<RecipeDetail>(`/recipes/${slug}/`);
   },
 
   /**

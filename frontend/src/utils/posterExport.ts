@@ -22,7 +22,7 @@ export interface HeadlineVariant {
 export const HEADLINE_VARIANTS: HeadlineVariant[] = [
   { id: 'default', label: 'ডিফল্ট', line1: 'অর্ডার কনফার্ম!', line2: 'কিন্তু খাবার আসবে না! 💀' },
   { id: 'hungry', label: 'ক্ষুধা বনাম কল্পনা', line1: 'ক্ষুধা সত্যি!', line2: 'খাবার শুধুই কল্পনায়! 😭' },
-  { id: 'despair', label: 'হতাশা', line1: 'অর্ডার আপনার!', line2: 'হতাশা আমাদের! 💔' },
+  { id: 'humanity', label: 'মানবিকতা', line1: 'কাল্পনিক অর্ডারে', line2: 'বাস্তব মানবিকতা! ❤️' },
   { id: 'cook', label: 'নিজে রাঁধুন', line1: 'খাবার তো এল না!', line2: 'এবার নিজে রেঁধে খান! 👨‍🍳' },
 ];
 
@@ -81,10 +81,10 @@ export function generatePosterCaption(
 
 ${titleLine}রাইডারের বার্তা: "${riderJoke}"
 
-অর্ডার #${shortCode} | অর্ডার আপনার, হতাশা আমাদের!
+অর্ডার #${shortCode} | কাল্পনিক অর্ডারে বাস্তব মানবিকতা
 খাবার আসবে না, তবে ৫ পয়সা খাদ্য তহবিলে জমা হয়েছে! ❤️
 উদ্যোগে: fb.com/me.assaduzzaman
-👉 khabarasbena.com
+👉 khabarasbena.site
 #খাবারআসবেনা #KhabarAsbeNa #Assaduzzaman`;
 }
 

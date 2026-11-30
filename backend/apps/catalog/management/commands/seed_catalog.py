@@ -60,6 +60,8 @@ class Command(BaseCommand):
                     'short_description_bn': item.get('short_desc_bn', ''),
                     'description_bn': item.get('desc_bn', ''),
                     'price_bdt': item['price_bdt'],
+                    'image_url': item.get('image_url', ''),
+                    'image_alt_bn': item.get('image_alt_bn', item['name_bn']),
                     'spice_level': item.get('spice_level', 'মাঝারি'),
                     'tags': item.get('tags', []),
                     'is_vegetarian': item.get('is_vegetarian', False),
@@ -114,6 +116,8 @@ class Command(BaseCommand):
                     'short_description_bn': item.get('short_desc_bn', ''),
                     'description_bn': item.get('desc_bn', ''),
                     'price_bdt': item['price_bdt'],
+                    'image_url': item.get('image_url', ''),
+                    'image_alt_bn': item.get('image_alt_bn', item['name_bn']),
                     'spice_level': item.get('spice_level', 'মিষ্টি'),
                     'tags': item.get('tags', []),
                     'is_vegetarian': True,
@@ -157,6 +161,10 @@ class Command(BaseCommand):
         recipe_count = 0
         for r_data in RECIPES_DATA:
             matched_food = foods_map.get(r_data.get('food_slug'))
+            recipe_image_url = r_data.get('image_url') or (matched_food.image_url if matched_food else '')
+            recipe_image_alt = r_data.get('image_alt_bn') or (
+                matched_food.image_alt_bn if matched_food and matched_food.image_alt_bn else r_data['title_bn']
+            )
             Recipe.objects.update_or_create(
                 slug=r_data['slug'],
                 defaults={
@@ -170,6 +178,8 @@ class Command(BaseCommand):
                     'servings': r_data['servings'],
                     'difficulty_bn': r_data['difficulty_bn'],
                     'tags': r_data['tags'],
+                    'image_url': recipe_image_url,
+                    'image_alt_bn': recipe_image_alt,
                     'is_published': True,
                 }
             )
@@ -186,6 +196,8 @@ class Command(BaseCommand):
                     'title_bn': a_data['title_bn'],
                     'summary_bn': a_data['summary_bn'],
                     'body_bn': a_data['body_bn'],
+                    'cover_image': a_data.get('cover_image', ''),
+                    'cover_alt_bn': a_data.get('cover_alt_bn', a_data['title_bn']),
                     'reading_minutes': a_data['reading_minutes'],
                     'is_published': True,
                     'published_at': now - timedelta(days=article_count * 2),

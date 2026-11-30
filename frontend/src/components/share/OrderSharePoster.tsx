@@ -97,7 +97,7 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
               খাবার আসবে না
             </h1>
             <p className="text-xl font-semibold text-[#1D2520]/75">
-              অর্ডার আপনার, হতাশা আমাদের!
+              কাল্পনিক অর্ডারে বাস্তব মানবিকতা
             </p>
           </div>
         </div>
@@ -110,7 +110,7 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
             </span>
           </div>
           <span className="text-xl font-black text-[#E85D3F] font-mono tracking-tight">
-            khabarasbena.com
+            khabarasbena.site
           </span>
         </div>
       </header>
@@ -301,7 +301,7 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
           “ক্ষুধা সত্যি, অর্ডার কাল্পনিক!”
         </p>
         <div className="flex items-center gap-3 text-base font-bold font-mono">
-          <span className="text-[#E85D3F]">khabarasbena.com</span>
+          <span className="text-[#E85D3F]">khabarasbena.site</span>
           <span className="text-[#1D2520]/40">•</span>
           <span className="text-[#1877F2]">fb.com/me.assaduzzaman</span>
         </div>

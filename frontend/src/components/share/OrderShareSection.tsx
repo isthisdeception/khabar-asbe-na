@@ -10,6 +10,7 @@ import {
   OrderSharePoster,
   type PosterOrderItem,
 } from './OrderSharePoster';
+import { FacebookPageCard } from './FacebookPageCard';
 import {
   getPosterJoke,
   generatePosterCaption,
@@ -247,8 +248,8 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
       {/* ============================================================== */}
       {/* 2. Direct Sharing Actions & Privacy Toggle                     */}
       {/* ============================================================== */}
-      <div className="max-w-md mx-auto space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="max-w-md sm:max-w-xl mx-auto space-y-3.5">
+        <div className="max-w-md mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Action 1: Download Image */}
           <button
             type="button"
@@ -286,6 +287,11 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
         <p className="text-center text-xs text-main-text-muted">
           💡 ফেসবুকে শেয়ার করতে <strong>ছবি ডাউনলোড করুন</strong> অথবা সরাসরি <strong>শেয়ার</strong> করুন!
         </p>
+
+        {/* Assaduzzaman Creator & Facebook Page Follow Card */}
+        <div className="pt-1.5">
+          <FacebookPageCard />
+        </div>
       </div>
 
       {/* ============================================================== */}

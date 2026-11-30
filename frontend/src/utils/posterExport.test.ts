@@ -52,8 +52,8 @@ describe('posterExport utilities', () => {
       expect(caption).toContain('কাচ্চি বিরিয়ানি অর্ডার করেছেন');
       expect(caption).toContain('রাইডার বলছে: ভাই, আর ৫ মিনিট!');
       expect(caption).toContain('অর্ডার #KB-87AD');
-      expect(caption).toContain('অর্ডার আপনার, হতাশা আমাদের!');
-      expect(caption).toContain('khabarasbena.com');
+      expect(caption).toContain('কাল্পনিক অর্ডারে বাস্তব মানবিকতা');
+      expect(caption).toContain('khabarasbena.site');
       expect(caption).toContain('#খাবারআসবেনা');
     });
 

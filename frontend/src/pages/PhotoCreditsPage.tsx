@@ -53,7 +53,7 @@ export const PhotoCreditsPage: React.FC = () => {
             <div className="p-4 rounded-xl bg-page-bg border border-border-muted space-y-1.5 sm:col-span-2">
               <span className="font-bold text-main-text block text-sm">খাবারের ছবি ও ডিজিটাল আর্ট</span>
               <p className="text-xs text-main-text/70 leading-relaxed">
-                মেনু কার্ড ও ব্যাকগ্রাউন্ড উপাদানসমূহে কাস্টম সিএসএস কালার প্যালেট এবং আনস্প্ল্যাশ (Unsplash License) প্ল্যাটফর্মের মুক্ত বাণিজ্যিক ও অ-বাণিজ্যিক লাইসেন্সের আলোকচিত্র ব্যবহৃত।
+                মেনু কার্ড ও খাবার বিবরণী পেজে ব্যবহৃত আলোকচিত্রসমূহ ক্রিয়েটিভ কমন্স (Wikimedia Commons / Openverse CC BY-SA / CC BY / CC0) উন্মুক্ত লাইসেন্সের অধীনে এবং প্ল্যাটফর্মের নিজস্ব স্টুডিও অ্যাসেট হিসেবে সংযুক্ত।
               </p>
             </div>
           </div>
@@ -65,10 +65,10 @@ export const PhotoCreditsPage: React.FC = () => {
             <div>
               <h2 className="text-xl font-bold text-main-text flex items-center gap-2">
                 <ImageIcon className="w-5 h-5 text-brand-primary" />
-                <span>রেসিপির ছবির লাইসেন্স ও ফটোগ্রাফার স্বীকৃতি</span>
+                <span>খাবারের ছবির লাইসেন্স ও ফটোগ্রাফার স্বীকৃতি</span>
               </h2>
               <p className="text-xs text-main-text/60 pt-0.5">
-                মোট {toBengaliNumber(creditsList.length)}টি রেসিপির ছবি অন্তর্ভুক্ত রয়েছে
+                প্রধান {toBengaliNumber(creditsList.length)}টি খাবারের ছবির উৎস ও কৃতজ্ঞতা তালিকা
               </p>
             </div>
 
@@ -81,14 +81,16 @@ export const PhotoCreditsPage: React.FC = () => {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="রেসিপি বা ফটোগ্রাফার খুঁজুন..."
+                placeholder="খাবার বা ফটোগ্রাফার খুঁজুন..."
                 className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-border-muted bg-page-bg text-main-text text-xs focus:outline-none focus:ring-2 focus:ring-brand-primary"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            {filteredCredits.map((item) => (
+            {filteredCredits.map((item) => {
+              const foodSlug = item.imageUrl.replace('/images/foods/', '').replace('.jpg', '');
+              return (
               <div
                 key={item.slug}
                 className="p-3.5 rounded-xl border border-border-muted bg-card-surface flex items-start gap-3 shadow-xs hover:border-brand-primary/40 transition-colors"
@@ -102,7 +104,7 @@ export const PhotoCreditsPage: React.FC = () => {
                 />
                 <div className="space-y-1 min-w-0 flex-1">
                   <Link
-                    to={`/recipes/${item.slug}`}
+                    to={`/food/${foodSlug}`}
                     className="font-bold text-main-text truncate block hover:text-brand-primary transition-colors"
                     title={item.recipeTitleBn}
                   >
@@ -115,19 +117,26 @@ export const PhotoCreditsPage: React.FC = () => {
                     <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold text-xs">
                       {item.license}
                     </span>
-                    <a
-                      href={item.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-brand-primary hover:underline text-xs font-bold"
-                    >
-                      <span>মূল উৎস</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
+                    {item.sourceUrl ? (
+                      <a
+                        href={item.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-brand-primary hover:underline text-xs font-bold"
+                      >
+                        <span>মূল উৎস</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ) : (
+                      <span className="text-xs font-semibold text-main-text-muted">
+                        স্টুডিও অ্যাসেট
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {filteredCredits.length === 0 && (
@@ -137,17 +146,17 @@ export const PhotoCreditsPage: React.FC = () => {
           )}
         </div>
 
-        {/* Recipes CTA */}
+        {/* Menu CTA */}
         <div className="pt-4 border-t border-border-muted flex items-center justify-between">
           <span className="text-xs text-main-text/60">
-            রেসিপিগুলো দেখে ঘরে নিজেই রান্না করতে চান?
+            আমাদের সুস্বাদু বাংলা খাবারের মেনু ঘুরে দেখতে চান?
           </span>
           <Link
-            to="/recipes"
+            to="/food"
             className="inline-flex items-center gap-1 text-xs font-bold text-brand-primary hover:underline"
           >
             <UtensilsCrossed className="w-3.5 h-3.5" />
-            <span>সব রেসিপি দেখুন</span>
+            <span>সব খাবার দেখুন</span>
           </Link>
         </div>
       </Card>

@@ -180,29 +180,39 @@ export const HomePage: React.FC = () => {
           <div className="lg:col-span-7 space-y-6">
             {/* Live Social Proof Counter (Food Never Comes Signature Style) */}
             <div className="space-y-2.5">
-              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                <div className="flex items-baseline text-brand-primary">
-                  <span className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-none">
-                    {toBengaliNumber(stats?.total_simulated_orders || 20)}
-                  </span>
-                  <span className="text-base sm:text-lg lg:text-xl font-bold ml-1 leading-none">
-                    টি
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-baseline gap-2 whitespace-nowrap">
+                  <div className="flex items-baseline text-brand-primary">
+                    <span className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-none">
+                      {toBengaliNumber(stats?.total_simulated_orders || 20)}
+                    </span>
+                    <span className="text-base sm:text-lg lg:text-xl font-bold ml-1 leading-none">
+                      টি
+                    </span>
+                  </div>
+                  <span className="text-base sm:text-lg font-extrabold text-main-text">
+                    অর্ডার সম্পন্ন
                   </span>
                 </div>
-                <span className="text-sm sm:text-base font-bold text-main-text/80">
-                  কাল্পনিক অর্ডার সম্পন্ন <span className="text-main-text-muted/60">·</span> ০টি খাবার ডেলিভারি
+
+                <div className="flex items-center gap-2.5 text-sm sm:text-base font-bold text-main-text/85 whitespace-nowrap">
+                  <span>
+                    <span className="text-base sm:text-lg font-black text-main-text">০</span> টি খাবার ডেলিভারি
+                  </span>
                   {Math.max(stats?.total_visitors ?? 0, outletContext?.visitorCount ?? 0) > 0 && (
                     <>
-                      {' '}<span className="text-main-text-muted/60">·</span>{' '}
-                      <span className="text-main-text font-extrabold">
-                        {toBengaliNumber(
-                          Math.max(stats?.total_visitors ?? 0, outletContext?.visitorCount ?? 0)
-                        )}{' '}
+                      <span className="text-main-text-muted/60">·</span>
+                      <span>
+                        <span className="text-base sm:text-lg font-black text-main-text">
+                          {toBengaliNumber(
+                            Math.max(stats?.total_visitors ?? 0, outletContext?.visitorCount ?? 0)
+                          )}
+                        </span>{' '}
                         জন ভিজিটর
                       </span>
                     </>
                   )}
-                </span>
+                </div>
               </div>
 
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-primary/10 border border-brand-primary/20 text-xs font-bold text-brand-primary">

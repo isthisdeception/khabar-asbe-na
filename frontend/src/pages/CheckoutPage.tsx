@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ShoppingBag,
@@ -21,7 +21,11 @@ import { recordLocalOrder } from '../utils/streakManager';
 import { formatOptionLabel } from '../utils/cartCalculations';
 import { BANGLADESH_DIVISIONS, getDistrictsByDivision } from '../utils/districts';
 import { Button } from '../components/ui/Button';
+import { TurnstileWidget } from '../components/security/TurnstileWidget';
 import type { CreateOrderPayload } from '../types/api';
+
+const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim();
+const isTurnstileEnabled = Boolean(TURNSTILE_SITE_KEY);
 
 function getAnonymousSessionId(): string {
   try {
@@ -52,6 +56,12 @@ export const CheckoutPage: React.FC = () => {
   // Anti-bot states
   const [honeypot, setHoneypot] = useState<string>('');
   const renderTimestampRef = useRef<number>(Date.now());
+  const [turnstileToken, setTurnstileToken] = useState<string>('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState<number>(0);
+
+  const handleTurnstileToken = useCallback((token: string) => {
+    setTurnstileToken(token);
+  }, []);
 
   // Form submitting & validation states
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -63,6 +73,11 @@ export const CheckoutPage: React.FC = () => {
 
     if (items.length === 0) {
       setServerError('আপনার কার্ট খালি। অন্তত একটি খাবার বাছাই করুন।');
+      return;
+    }
+
+    if (isTurnstileEnabled && !turnstileToken) {
+      setServerError('অনুগ্রহ করে নিচের সুরক্ষা যাচাই (Cloudflare Turnstile) ধাপটি সম্পন্ন করুন।');
       return;
     }
 
@@ -81,6 +96,7 @@ export const CheckoutPage: React.FC = () => {
         anonymous_session_id: getAnonymousSessionId(),
         website: honeypot.trim() || undefined,
         client_render_time: String(renderTimestampRef.current),
+        turnstile_token: isTurnstileEnabled ? turnstileToken : undefined,
         contribution_option: 'zero',
         contribution_amount: 0,
         items: items.map((item) => ({
@@ -147,6 +163,10 @@ export const CheckoutPage: React.FC = () => {
         },
       });
     } catch (err) {
+      if (isTurnstileEnabled) {
+        setTurnstileToken('');
+        setTurnstileResetKey((prev) => prev + 1);
+      }
       if (err instanceof ApiError && err.data && typeof err.data === 'object') {
         setServerError(err.message);
       } else {
@@ -411,6 +431,15 @@ export const CheckoutPage: React.FC = () => {
                 />
               </div>
             </div>
+
+            {/* Optional Cloudflare Turnstile Human Verification */}
+            {isTurnstileEnabled && (
+              <TurnstileWidget
+                siteKey={TURNSTILE_SITE_KEY}
+                onToken={handleTurnstileToken}
+                resetKey={turnstileResetKey}
+              />
+            )}
 
             {/* Submit Action Button */}
             <div className="pt-2">

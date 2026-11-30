@@ -1,9 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
   getPosterJoke,
+  getFoodieTitle,
   formatShortOrderCode,
   generatePosterCaption,
   POSTER_JOKES,
+  FOODIE_TITLES,
+  POSTER_THEMES,
   HEADLINE_VARIANTS,
 } from './posterExport';
 
@@ -95,6 +98,19 @@ describe('posterExport utilities', () => {
         expect(variant.line1.length).toBeGreaterThan(0);
         expect(variant.line2.length).toBeGreaterThan(0);
       });
+    });
+  });
+
+  describe('getFoodieTitle & POSTER_THEMES', () => {
+    it('deterministically assigns a foodie title from FOODIE_TITLES', () => {
+      const t1 = getFoodieTitle('KB-87AD-1179-E8D2');
+      const t2 = getFoodieTitle('KB-87AD-1179-E8D2');
+      expect(t1).toBe(t2);
+      expect(FOODIE_TITLES).toContain(t1);
+    });
+
+    it('provides 3 distinct poster themes', () => {
+      expect(POSTER_THEMES.map((t) => t.id)).toEqual(['spice', 'classic', 'midnight']);
     });
   });
 });

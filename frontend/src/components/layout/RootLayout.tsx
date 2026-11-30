@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { TopNotice } from './TopNotice';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
+import { MobileBottomNav } from './MobileBottomNav';
 import { CartDrawer } from '../cart/CartDrawer';
 import { CartBar } from '../cart/CartBar';
 
@@ -16,7 +17,7 @@ export const RootLayout: React.FC = () => {
       <SiteHeader />
 
       {/* Main Content Viewport */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 pb-20 sm:pb-12">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 pb-24 lg:pb-12">
         <Outlet />
       </main>
 
@@ -25,6 +26,9 @@ export const RootLayout: React.FC = () => {
 
       {/* Global Floating Cart Bar */}
       <CartBar />
+
+      {/* Mobile Fixed Bottom Navigation Bar */}
+      <MobileBottomNav />
 
       {/* Site Footer */}
       <SiteFooter />

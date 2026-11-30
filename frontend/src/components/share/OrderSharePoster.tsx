@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { UtensilsCrossed } from 'lucide-react';
 import { toBengaliNumber, formatPrice } from '../../utils/formatters';
-import { formatShortOrderCode } from '../../utils/posterExport';
+import {
+  formatShortOrderCode,
+  type PosterThemeId,
+} from '../../utils/posterExport';
 
 export interface PosterOrderItem {
   food_name_bn: string;
@@ -19,11 +22,203 @@ export interface OrderSharePosterProps {
   headlineLine1?: string;
   headlineLine2?: string;
   customerName?: string;
+  foodieTitle?: string;
+  theme?: PosterThemeId;
   contributionAmount?: number;
   verifiedContributionAmount?: number;
   hideAmount?: boolean;
   id?: string;
 }
+
+interface ThemeTokens {
+  canvasBackground: string;
+  dotColor: string;
+  outerBorder: string;
+  outerShadow: string;
+  cornerColor: string;
+  ink: string;
+  inkMuted: string;
+  accent: string;
+  brandIconBg: string;
+  brandIconText: string;
+  pillBg: string;
+  pillBorder: string;
+  cardBg: string;
+  cardBorder: string;
+  cardShadow: string;
+  itemBg: string;
+  itemBorder: string;
+  indexBg: string;
+  indexText: string;
+  qtyBg: string;
+  qtyText: string;
+  priceBadgeBg: string;
+  priceBadgeBorder: string;
+  stampBg: string;
+  stampBorder: string;
+  stampText: string;
+  riderBg: string;
+  riderBorder: string;
+  riderBadgeBg: string;
+  riderBadgeText: string;
+  riderLiveBg: string;
+  riderLiveText: string;
+  donationBg: string;
+  donationBorder: string;
+  donationShadow: string;
+  donationIconBg: string;
+  donationAmountBg: string;
+  donationAmountBorder: string;
+  donationAmountText: string;
+  dividerColor: string;
+  notchBg: string;
+  barcodeColor: string;
+  footerLinkColor: string;
+}
+
+const THEME_CONFIG: Record<PosterThemeId, ThemeTokens> = {
+  classic: {
+    canvasBackground: 'linear-gradient(160deg, #FFF9F2 0%, #FDF1E4 100%)',
+    dotColor: 'rgba(29, 37, 32, 0.045)',
+    outerBorder: '3px solid #DFCFC0',
+    outerShadow: 'inset 0 0 0 4px #FFF9F2, inset 0 0 0 6px rgba(232, 93, 63, 0.12)',
+    cornerColor: '#E85D3F',
+    ink: '#1D2520',
+    inkMuted: '#536058',
+    accent: '#E85D3F',
+    brandIconBg: '#E85D3F',
+    brandIconText: '#FFFFFF',
+    pillBg: '#FFFFFF',
+    pillBorder: '#1D2520',
+    cardBg: '#FFFFFF',
+    cardBorder: '2px solid #E5D7C8',
+    cardShadow: '0 14px 32px -12px rgba(29, 37, 32, 0.10)',
+    itemBg: '#FFF9F2',
+    itemBorder: '1.5px solid #EAE0D5',
+    indexBg: '#1D2520',
+    indexText: '#FFFFFF',
+    qtyBg: 'rgba(232, 93, 63, 0.12)',
+    qtyText: '#D44C2F',
+    priceBadgeBg: 'rgba(255, 255, 255, 0.96)',
+    priceBadgeBorder: '#E5D7C8',
+    stampBg: 'rgba(254, 242, 242, 0.95)',
+    stampBorder: '#DC2626',
+    stampText: '#DC2626',
+    riderBg: 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)',
+    riderBorder: '2px solid #F5C85B',
+    riderBadgeBg: '#1D2520',
+    riderBadgeText: '#F5C85B',
+    riderLiveBg: '#E85D3F',
+    riderLiveText: '#FFFFFF',
+    donationBg: 'linear-gradient(90deg, #F0FDF4 0%, #DCFCE7 50%, #F0FDF4 100%)',
+    donationBorder: '2px solid #6EE7B7',
+    donationShadow: '0 14px 28px -10px rgba(16, 185, 129, 0.22)',
+    donationIconBg: '#FFFFFF',
+    donationAmountBg: '#FFFFFF',
+    donationAmountBorder: '#34D399',
+    donationAmountText: '#047857',
+    dividerColor: '#D8C8B8',
+    notchBg: '#F6EAE0',
+    barcodeColor: '#1D2520',
+    footerLinkColor: '#1877F2',
+  },
+  midnight: {
+    canvasBackground: 'linear-gradient(155deg, #131916 0%, #1C2621 55%, #241915 100%)',
+    dotColor: 'rgba(245, 200, 91, 0.065)',
+    outerBorder: '3px solid rgba(245, 200, 91, 0.30)',
+    outerShadow: 'inset 0 0 0 4px rgba(19, 25, 22, 0.9), inset 0 0 0 6px rgba(255, 112, 77, 0.14)',
+    cornerColor: '#F5C85B',
+    ink: '#F8F5F0',
+    inkMuted: '#B8C4BC',
+    accent: '#FF7857',
+    brandIconBg: '#FF7857',
+    brandIconText: '#FFFFFF',
+    pillBg: '#232F29',
+    pillBorder: '#F5C85B',
+    cardBg: '#1E2823',
+    cardBorder: '2px solid rgba(255, 255, 255, 0.13)',
+    cardShadow: '0 18px 36px -12px rgba(0, 0, 0, 0.45)',
+    itemBg: '#27342D',
+    itemBorder: '1.5px solid rgba(255, 255, 255, 0.10)',
+    indexBg: '#F5C85B',
+    indexText: '#1D2520',
+    qtyBg: 'rgba(255, 120, 87, 0.20)',
+    qtyText: '#FF987E',
+    priceBadgeBg: 'rgba(24, 32, 28, 0.96)',
+    priceBadgeBorder: 'rgba(245, 200, 91, 0.45)',
+    stampBg: 'rgba(127, 29, 29, 0.38)',
+    stampBorder: '#F87171',
+    stampText: '#FCA5A5',
+    riderBg: 'linear-gradient(135deg, #2A2317 0%, #332717 100%)',
+    riderBorder: '2px solid rgba(245, 200, 91, 0.45)',
+    riderBadgeBg: '#F5C85B',
+    riderBadgeText: '#1D2520',
+    riderLiveBg: '#FF7857',
+    riderLiveText: '#FFFFFF',
+    donationBg: 'linear-gradient(90deg, #102B20 0%, #163C2D 50%, #102B20 100%)',
+    donationBorder: '2px solid #34D399',
+    donationShadow: '0 16px 32px -10px rgba(16, 185, 129, 0.25)',
+    donationIconBg: '#1B4332',
+    donationAmountBg: '#064E3B',
+    donationAmountBorder: '#34D399',
+    donationAmountText: '#A7F3D0',
+    dividerColor: 'rgba(245, 200, 91, 0.32)',
+    notchBg: '#121815',
+    barcodeColor: '#E5E0D8',
+    footerLinkColor: '#60A5FA',
+  },
+  spice: {
+    canvasBackground: 'linear-gradient(155deg, #FFF5D6 0%, #FFE4B5 100%)',
+    dotColor: 'rgba(29, 37, 32, 0.055)',
+    outerBorder: '4px solid #1D2520',
+    outerShadow: 'inset 0 0 0 5px #FFF5D6, inset 0 0 0 8px rgba(29, 37, 32, 0.14)',
+    cornerColor: '#1D2520',
+    ink: '#1D2520',
+    inkMuted: '#414D46',
+    accent: '#D94322',
+    brandIconBg: '#1D2520',
+    brandIconText: '#F5C85B',
+    pillBg: '#FFFFFF',
+    pillBorder: '#1D2520',
+    cardBg: '#FFFFFF',
+    cardBorder: '3px solid #1D2520',
+    cardShadow: '7px 7px 0px #1D2520',
+    itemBg: '#FFFDF7',
+    itemBorder: '2px solid #1D2520',
+    indexBg: '#E85D3F',
+    indexText: '#FFFFFF',
+    qtyBg: '#FEF3C7',
+    qtyText: '#92400E',
+    priceBadgeBg: '#FFFFFF',
+    priceBadgeBorder: '#1D2520',
+    stampBg: '#FFF1F2',
+    stampBorder: '#DC2626',
+    stampText: '#DC2626',
+    riderBg: 'linear-gradient(135deg, #FFFDF7 0%, #FEF08A 100%)',
+    riderBorder: '3px solid #1D2520',
+    riderBadgeBg: '#1D2520',
+    riderBadgeText: '#FFFFFF',
+    riderLiveBg: '#DC2626',
+    riderLiveText: '#FFFFFF',
+    donationBg: 'linear-gradient(90deg, #DCFCE7 0%, #BBF7D0 100%)',
+    donationBorder: '3px solid #1D2520',
+    donationShadow: '6px 6px 0px #1D2520',
+    donationIconBg: '#FFFFFF',
+    donationAmountBg: '#FFFFFF',
+    donationAmountBorder: '#1D2520',
+    donationAmountText: '#047857',
+    dividerColor: '#1D2520',
+    notchBg: '#F9DCAC',
+    barcodeColor: '#1D2520',
+    footerLinkColor: '#1D4ED8',
+  },
+};
+
+const BARCODE_BARS = [
+  4, 2, 1, 3, 2, 1, 4, 1, 2, 3, 1, 2, 4, 2, 1, 3, 2, 1, 2, 4, 1, 3, 2, 1, 4, 2,
+];
+
+const FALLBACK_FOOD_IMAGE = '/images/foods/puran-dhaka-kacchi-biryani.jpg';
 
 export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
   orderCode,
@@ -32,25 +227,39 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
   headlineLine1 = 'অর্ডার কনফার্ম!',
   headlineLine2 = 'কিন্তু খাবার আসবে না! 💀',
   customerName,
+  theme = 'spice',
   contributionAmount,
   verifiedContributionAmount,
   hideAmount = false,
   id = 'order-share-poster-export',
 }) => {
-  const [imageError, setImageError] = useState(false);
+  const tokens = THEME_CONFIG[theme] || THEME_CONFIG.spice;
+  const primaryItem = items[0];
+  const secondaryItem = items[1];
+  const primaryImageUrl = primaryItem?.image_url;
+
+  const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
+  const markFailed = (url?: string) => {
+    if (!url) return;
+    setFailedUrls((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
+  };
 
   const effectiveContribution = verifiedContributionAmount || contributionAmount || 0;
   const shortCode = formatShortOrderCode(orderCode);
   const totalItemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-
-  // Take top items for clean, balanced display
   const displayItems = items.slice(0, 3);
   const remainingCount = items.length - displayItems.length;
 
-  // Primary food item & image
-  const primaryItem = items[0];
-  const primaryImageUrl = primaryItem?.image_url;
-  const displayName = customerName?.trim() || '';
+  const displayName = customerName?.trim() || 'একজন আশাবাদী ভোজনরসিক';
+
+  const heroSrc =
+    primaryImageUrl && !failedUrls[primaryImageUrl]
+      ? primaryImageUrl
+      : FALLBACK_FOOD_IMAGE;
+  const secondaryImageUrl = secondaryItem?.image_url;
+  const showSecondaryThumb = Boolean(
+    secondaryImageUrl && !failedUrls[secondaryImageUrl]
+  );
 
   return (
     <div
@@ -60,178 +269,311 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
         height: '1350px',
         minWidth: '1080px',
         minHeight: '1350px',
-        backgroundColor: '#FFF9F2',
-        color: '#1D2520',
+        background: tokens.canvasBackground,
+        color: tokens.ink,
         fontFamily: '"Hind Siliguri", "Noto Sans Bengali", sans-serif',
       }}
-      className="relative flex flex-col justify-between p-12 box-border overflow-hidden select-none"
+      className="relative flex flex-col justify-between px-12 py-12 box-border overflow-hidden select-none"
     >
-      {/* Decorative Outer Border Frame */}
+      {/* Subtle Paper Dot Texture */}
       <div
-        className="absolute inset-5 rounded-[44px] pointer-events-none"
+        className="absolute inset-0 pointer-events-none"
         style={{
-          border: '3px solid #E8DFD5',
-          boxShadow: 'inset 0 0 0 4px #FFF9F2, inset 0 0 0 6px rgba(232, 93, 63, 0.08)',
+          backgroundImage: `radial-gradient(${tokens.dotColor} 1.75px, transparent 1.75px)`,
+          backgroundSize: '24px 24px',
         }}
       />
 
-      {/* Decorative Corner Accents */}
-      <div className="absolute top-8 left-8 w-7 h-7 border-t-4 border-l-4 rounded-tl-xl border-[#E85D3F]" />
-      <div className="absolute top-8 right-8 w-7 h-7 border-t-4 border-r-4 rounded-tr-xl border-[#E85D3F]" />
-      <div className="absolute bottom-8 left-8 w-7 h-7 border-b-4 border-l-4 rounded-bl-xl border-[#E85D3F]" />
-      <div className="absolute bottom-8 right-8 w-7 h-7 border-b-4 border-r-4 rounded-br-xl border-[#E85D3F]" />
+      {/* Outer Decorative Ticket Border */}
+      <div
+        className="absolute inset-5 rounded-[40px] pointer-events-none"
+        style={{
+          border: tokens.outerBorder,
+          boxShadow: tokens.outerShadow,
+        }}
+      />
+
+      {/* Corner Accents */}
+      <div
+        className="absolute top-8 left-8 w-8 h-8 border-t-4 border-l-4 rounded-tl-xl pointer-events-none"
+        style={{ borderColor: tokens.cornerColor }}
+      />
+      <div
+        className="absolute top-8 right-8 w-8 h-8 border-t-4 border-r-4 rounded-tr-xl pointer-events-none"
+        style={{ borderColor: tokens.cornerColor }}
+      />
+      <div
+        className="absolute bottom-8 left-8 w-8 h-8 border-b-4 border-l-4 rounded-bl-xl pointer-events-none"
+        style={{ borderColor: tokens.cornerColor }}
+      />
+      <div
+        className="absolute bottom-8 right-8 w-8 h-8 border-b-4 border-r-4 rounded-br-xl pointer-events-none"
+        style={{ borderColor: tokens.cornerColor }}
+      />
 
       {/* ============================================================== */}
-      {/* SECTION A: Brand Header                                        */}
+      {/* SECTION A: Brand Header & Ticket Metadata                      */}
       {/* ============================================================== */}
-      <header className="relative z-10 flex items-center justify-between pb-5 border-b border-[#E8DFD5]">
+      <header
+        className="relative z-10 flex items-center justify-between pb-4"
+        style={{ borderBottom: `2px dashed ${tokens.dividerColor}` }}
+      >
         <div className="flex items-center gap-4">
           <div
-            className="w-16 h-16 rounded-2xl flex items-center justify-center text-white shadow-md"
-            style={{ backgroundColor: '#E85D3F' }}
+            className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-md shrink-0"
+            style={{ backgroundColor: tokens.brandIconBg, color: tokens.brandIconText }}
           >
             <UtensilsCrossed className="w-9 h-9" />
           </div>
           <div>
-            <h1 className="text-4xl font-black tracking-tight text-[#1D2520] leading-none mb-1">
+            <h1 className="text-3xl font-black tracking-tight leading-none mb-1.5">
               খাবার আসবে না
             </h1>
-            <p className="text-xl font-semibold text-[#1D2520]/75">
+            <p className="text-base font-bold" style={{ color: tokens.inkMuted }}>
               কাল্পনিক অর্ডারে বাস্তব মানবিকতা
             </p>
           </div>
         </div>
 
         <div className="flex flex-col items-end gap-1.5">
-          <div className="flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#E8DFD5] shadow-2xs">
-            <span className="text-xs font-bold text-[#1D2520]/60">অর্ডার আইডি:</span>
-            <span className="text-sm font-mono font-black text-[#1D2520]">
-              #{shortCode}
+          <div className="flex items-center gap-2">
+            <span
+              className="px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider"
+              style={{
+                backgroundColor: tokens.riderLiveBg,
+                color: tokens.riderLiveText,
+              }}
+            >
+              ⏳ রাইডার নিখোঁজ
             </span>
+            <div
+              className="flex items-center gap-1.5 px-3.5 py-1 rounded-full shadow-sm"
+              style={{
+                backgroundColor: tokens.cardBg,
+                border: `1.5px solid ${tokens.dividerColor}`,
+              }}
+            >
+              <span className="text-xs font-bold" style={{ color: tokens.inkMuted }}>
+                রসিদ:
+              </span>
+              <span className="text-sm font-mono font-black">#{shortCode}</span>
+            </div>
           </div>
-          <span className="text-xl font-black text-[#E85D3F] font-mono tracking-tight">
+          <span
+            className="text-lg font-black font-mono tracking-tight"
+            style={{ color: tokens.accent }}
+          >
             khabarasbena.site
           </span>
         </div>
       </header>
 
       {/* ============================================================== */}
-      {/* SECTION B: Main Meme Headline                                  */}
+      {/* SECTION B: Customer Pill, Headline & Rubber Stamp              */}
       {/* ============================================================== */}
-      <section className="relative z-10 my-2 text-center space-y-1">
-        {displayName && (
-          <div className="inline-flex items-center gap-3 px-8 py-2.5 rounded-full bg-white border-[3px] border-[#1D2520] shadow-warm-sm mb-3">
-            <span className="w-3 h-3 rounded-full bg-[#E85D3F] animate-pulse shrink-0" />
-            <span className="text-lg font-black text-[#1D2520]/80 tracking-tight">
-              অর্ডার করেছেন:
+      <section className="relative z-10 text-center py-2">
+        {/* Customer Name Pill */}
+        <div className="flex items-center justify-center mb-3.5">
+          <div
+            className="inline-flex items-center gap-2.5 px-6 py-2 rounded-full shadow-sm"
+            style={{
+              backgroundColor: tokens.pillBg,
+              border: `2.5px solid ${tokens.pillBorder}`,
+            }}
+          >
+            <span
+              className="w-2.5 h-2.5 rounded-full shrink-0"
+              style={{ backgroundColor: tokens.accent }}
+            />
+            <span className="text-base font-bold" style={{ color: tokens.inkMuted }}>
+              অর্ডারকারী:
             </span>
-            <span className="text-2xl font-black text-[#E85D3F] tracking-tight">
+            <span className="text-xl font-black" style={{ color: tokens.accent }}>
               {displayName}
             </span>
           </div>
-        )}
+        </div>
 
-        <div className="space-y-0.5">
-          <div className="text-5xl font-black tracking-tight text-[#1D2520]">
-            {headlineLine1}
+        {/* Big Viral Headline + Rotated Rubber Stamp */}
+        <div className="relative pt-1">
+          <div
+            className="absolute right-0 -top-2 px-3.5 py-1 rounded-xl font-black text-xs tracking-wide uppercase pointer-events-none shadow-sm"
+            style={{
+              transform: 'rotate(7deg)',
+              backgroundColor: tokens.stampBg,
+              border: `2.5px dashed ${tokens.stampBorder}`,
+              color: tokens.stampText,
+            }}
+          >
+            🚫 ১০০% কাল্পনিক
           </div>
-          <div className="text-6xl font-black tracking-tight text-[#E85D3F]">
-            {headlineLine2}
+
+          <div className="space-y-1">
+            <div className="text-5xl font-black tracking-tight leading-tight">
+              {headlineLine1}
+            </div>
+            <div
+              className="text-6xl font-black tracking-tight leading-tight"
+              style={{ color: tokens.accent }}
+            >
+              {headlineLine2}
+            </div>
           </div>
         </div>
 
-        <p className="text-base font-semibold text-[#1D2520]/65 pt-1">
+        <p className="text-base font-bold pt-2" style={{ color: tokens.inkMuted }}>
           ধৈর্যের সর্বোচ্চ পরীক্ষায় অবতীর্ণ হওয়ার জন্য অভিনন্দন!
         </p>
       </section>
 
       {/* ============================================================== */}
-      {/* SECTION C: Actual Food Order & Hero Visual                     */}
+      {/* SECTION C: Food Showcase & Detailed Receipt Box                */}
       {/* ============================================================== */}
       <section
-        className="relative z-10 rounded-3xl p-6 shadow-sm"
+        className="relative z-10 rounded-[28px] p-7"
         style={{
-          backgroundColor: '#FFFFFF',
-          border: '2px solid #E8DFD5',
+          backgroundColor: tokens.cardBg,
+          border: tokens.cardBorder,
+          boxShadow: tokens.cardShadow,
         }}
       >
-        <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-[#E8DFD5]">
+        <div
+          className="flex items-center justify-between pb-3.5 mb-5"
+          style={{ borderBottom: `1.5px solid ${tokens.dividerColor}` }}
+        >
           <div className="flex items-center gap-2.5">
             <span
-              className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-base font-bold shrink-0"
               style={{ backgroundColor: '#F5C85B', color: '#1D2520' }}
             >
               🍽️
             </span>
-            <h2 className="text-2xl font-black text-[#1D2520]">
-              আজকের কাল্পনিক মেনু
-            </h2>
+            <h2 className="text-2xl font-black tracking-tight">আজকের কাল্পনিক মেনু</h2>
           </div>
 
-          <span
-            className="px-4 py-1 rounded-full text-sm font-bold"
-            style={{
-              backgroundColor: '#FFF9F2',
-              color: '#E85D3F',
-              border: '1px solid #E8DFD5',
-            }}
-          >
-            মোট {toBengaliNumber(totalItemCount)}টি আইটেম
-          </span>
+          <div className="flex items-center gap-2">
+            <span
+              className="px-4 py-1 rounded-full text-sm font-extrabold"
+              style={{
+                backgroundColor: tokens.qtyBg,
+                color: tokens.qtyText,
+              }}
+            >
+              মোট {toBengaliNumber(totalItemCount)}টি আইটেম
+            </span>
+          </div>
         </div>
 
         <div className="grid grid-cols-12 gap-6 items-center">
-          {/* Hero Food Photography */}
+          {/* Hero Dish Collage */}
           <div className="col-span-5 flex items-center justify-center">
-            <div
-              className="w-52 h-52 rounded-2xl overflow-hidden relative border-2 shadow-sm bg-[#FFF9F2]"
-              style={{ borderColor: '#E8DFD5' }}
-            >
-              <img
-                src={
-                  !imageError && primaryImageUrl
-                    ? primaryImageUrl
-                    : '/dhaka_kacchi_biryani.jpg'
-                }
-                alt={primaryItem?.food_name_bn || 'খাবার'}
-                onError={() => setImageError(true)}
-                crossOrigin="anonymous"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-xl bg-white/95 backdrop-blur-md border border-[#E8DFD5] text-right shadow-xs">
-                <div className="text-[10px] font-bold text-[#1D2520]/60 leading-none">
-                  কাল্পনিক মূল্য
-                </div>
-                <div className="text-sm font-black text-[#1D2520] mt-0.5">
-                  {formatPrice(totalBdt)}
+            <div className="relative">
+              <div
+                className="w-64 h-64 rounded-3xl overflow-hidden relative shadow-md"
+                style={{
+                  border: `3px solid ${tokens.dividerColor}`,
+                  backgroundColor: tokens.itemBg,
+                }}
+              >
+                <img
+                  src={heroSrc}
+                  alt={primaryItem?.food_name_bn || 'খাবার'}
+                  onError={() => markFailed(primaryImageUrl)}
+                  crossOrigin="anonymous"
+                  className="w-full h-full object-cover"
+                />
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(to top, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0) 50%)',
+                  }}
+                />
+                <div
+                  className="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-2xl text-right shadow-md"
+                  style={{
+                    backgroundColor: tokens.priceBadgeBg,
+                    border: `2px solid ${tokens.priceBadgeBorder}`,
+                  }}
+                >
+                  <div
+                    className="text-xs font-extrabold leading-none"
+                    style={{ color: tokens.inkMuted }}
+                  >
+                    কাল্পনিক বিল
+                  </div>
+                  <div className="text-xl font-black mt-0.5" style={{ color: tokens.ink }}>
+                    {formatPrice(totalBdt)}
+                  </div>
                 </div>
               </div>
+
+              {/* Mini floating 2nd food card if multiple dishes ordered */}
+              {showSecondaryThumb && secondaryImageUrl && (
+                <div
+                  className="absolute -top-3 -left-3 w-20 h-20 rounded-2xl overflow-hidden shadow-lg pointer-events-none"
+                  style={{
+                    transform: 'rotate(-7deg)',
+                    border: `3px solid ${tokens.cardBg}`,
+                    backgroundColor: tokens.itemBg,
+                  }}
+                >
+                  <img
+                    src={secondaryImageUrl}
+                    alt={secondaryItem?.food_name_bn || 'খাবার'}
+                    onError={() => markFailed(secondaryImageUrl)}
+                    crossOrigin="anonymous"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Ordered Food Items List & Status Chips */}
-          <div className="col-span-7 flex flex-col justify-center space-y-2.5">
+          {/* Right: Food Items with Thumbnails + Reality Stats */}
+          <div className="col-span-7 flex flex-col justify-center space-y-3">
             {displayItems.map((item, idx) => (
               <div
-                key={idx}
-                className="flex items-center justify-between p-3 rounded-xl"
-                style={{ backgroundColor: '#FFF9F2', border: '1px solid #E8DFD5' }}
+                key={`${item.food_name_bn}-${idx}`}
+                className="flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-2xl"
+                style={{
+                  backgroundColor: tokens.itemBg,
+                  border: tokens.itemBorder,
+                }}
               >
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black text-white"
-                    style={{ backgroundColor: '#1D2520' }}
-                  >
-                    {toBengaliNumber(idx + 1)}
-                  </span>
-                  <span className="text-lg font-bold text-[#1D2520]">
+                <div className="flex items-center gap-3 min-w-0">
+                  {item.image_url ? (
+                    <img
+                      src={item.image_url}
+                      alt={item.food_name_bn}
+                      crossOrigin="anonymous"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                      className="w-12 h-12 rounded-xl object-cover shrink-0 border border-black/10"
+                    />
+                  ) : (
+                    <span
+                      className="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-black shrink-0"
+                      style={{
+                        backgroundColor: tokens.indexBg,
+                        color: tokens.indexText,
+                      }}
+                    >
+                      {toBengaliNumber(idx + 1)}
+                    </span>
+                  )}
+                  <span className="text-lg font-extrabold leading-snug truncate py-0.5">
                     {item.food_name_bn}
                   </span>
                 </div>
+
                 <span
-                  className="px-2.5 py-0.5 rounded-lg text-sm font-extrabold"
-                  style={{ backgroundColor: 'rgba(232, 93, 63, 0.1)', color: '#E85D3F' }}
+                  className="px-3 py-1 rounded-xl text-sm font-black shrink-0"
+                  style={{
+                    backgroundColor: tokens.qtyBg,
+                    color: tokens.qtyText,
+                  }}
                 >
                   × {toBengaliNumber(item.quantity)}
                 </span>
@@ -239,20 +581,39 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
             ))}
 
             {remainingCount > 0 && (
-              <p className="text-xs font-bold text-[#1D2520]/70 pl-2">
+              <p className="text-sm font-extrabold pl-1" style={{ color: tokens.accent }}>
                 + আরও {toBengaliNumber(remainingCount)}টি কাল্পনিক খাবার তালিকায় রয়েছে
               </p>
             )}
 
-            {/* Simulation Status Badges */}
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <div className="p-2.5 rounded-xl bg-[#FFF9F2] border border-[#E8DFD5] text-xs">
-                <span className="text-[#1D2520]/60 font-semibold block">ডেলিভারির সম্ভাবনা:</span>
-                <span className="font-extrabold text-[#E85D3F]">০% (অনন্তকাল অপেক্ষা)</span>
+            {/* Reality Status Grid */}
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <div
+                className="px-4 py-3 rounded-2xl"
+                style={{
+                  backgroundColor: tokens.itemBg,
+                  border: tokens.itemBorder,
+                }}
+              >
+                <span className="text-xs font-bold block" style={{ color: tokens.inkMuted }}>
+                  ডেলিভারির সম্ভাবনা:
+                </span>
+                <span className="text-base font-black" style={{ color: tokens.accent }}>
+                  ০% (অনিশ্চিত জ্যাম)
+                </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-[#FFF9F2] border border-[#E8DFD5] text-xs">
-                <span className="text-[#1D2520]/60 font-semibold block">পরিশোধিত অর্থ:</span>
-                <span className="font-extrabold text-[#1D2520]">৳০ (সম্পূর্ণ ফ্রি)</span>
+
+              <div
+                className="px-4 py-3 rounded-2xl"
+                style={{
+                  backgroundColor: tokens.itemBg,
+                  border: tokens.itemBorder,
+                }}
+              >
+                <span className="text-xs font-bold block" style={{ color: tokens.inkMuted }}>
+                  পকেট থেকে খরচ:
+                </span>
+                <span className="text-base font-black">৳০ (সম্পূর্ণ ফ্রি!)</span>
               </div>
             </div>
           </div>
@@ -260,50 +621,131 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
       </section>
 
       {/* ============================================================== */}
-      {/* SECTION E: Creator Donation Badge                              */}
+      {/* SECTION E: Creator Food Fund Contribution Banner               */}
       {/* ============================================================== */}
-      <div
-        className="relative z-10 flex items-center p-7 rounded-[32px] border-2 border-[#86EFAC] bg-gradient-to-r from-[#F0FDF4] via-[#DCFCE7] to-[#F0FDF4]"
+      <section
+        className="relative z-10 flex items-center justify-between gap-5 px-7 py-5 rounded-[28px]"
         style={{
-          boxShadow: '0 16px 36px -10px rgba(16, 185, 129, 0.22), 0 6px 14px -4px rgba(16, 185, 129, 0.12)',
-          color: '#1D2520',
+          background: tokens.donationBg,
+          border: tokens.donationBorder,
+          boxShadow: tokens.donationShadow,
         }}
       >
-        <div className="flex items-center gap-6">
-          <div className="w-20 h-20 rounded-3xl bg-white border-2 border-[#86EFAC] flex items-center justify-center text-4xl shrink-0 shadow-sm">
+        <div className="flex items-center gap-5">
+          <div
+            className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shrink-0 shadow-sm"
+            style={{
+              backgroundColor: tokens.donationIconBg,
+              border: `2px solid ${tokens.donationAmountBorder}`,
+            }}
+          >
             💚
           </div>
-          <div className="space-y-1">
-            <p className="text-2xl font-black text-[#1D2520] leading-snug tracking-tight">
+          <div>
+            <p className="text-xl font-black leading-snug">
               এই ফান অর্ডারের জন্য খাদ্য তহবিলে
             </p>
-            <div className="flex items-center gap-2.5 pt-0.5">
-              <span className="text-[#047857] text-3xl font-black bg-[#DCFCE7] px-4 py-0.5 rounded-2xl border-2 border-[#86EFAC] shadow-2xs font-mono">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <span
+                className="text-2xl font-black px-4 py-0.5 rounded-xl font-mono shadow-sm"
+                style={{
+                  backgroundColor: tokens.donationAmountBg,
+                  border: `2px solid ${tokens.donationAmountBorder}`,
+                  color: tokens.donationAmountText,
+                }}
+              >
                 {hideAmount
                   ? '৳***'
                   : effectiveContribution > 0
                   ? `+৳${toBengaliNumber(effectiveContribution)}`
                   : '+০.০৫ ৳'}
               </span>
-              <span className="text-2xl font-black text-[#1D2520]">
-                অনুদান জমা হয়েছে!
-              </span>
+              <span className="text-xl font-black">অনুদান জমা হয়েছে!</span>
             </div>
           </div>
         </div>
-      </div>
+
+        <div className="text-right shrink-0">
+          <span
+            className="inline-block px-3.5 py-1.5 rounded-xl text-xs font-extrabold"
+            style={{
+              backgroundColor: tokens.donationAmountBg,
+              border: `1.5px solid ${tokens.donationAmountBorder}`,
+              color: tokens.donationAmountText,
+            }}
+          >
+            একদিকে হাসি,
+            <br />
+            অন্যদিকে একমুঠো আহার ❤️
+          </span>
+        </div>
+      </section>
 
       {/* ============================================================== */}
-      {/* SECTION F: Footer                                              */}
+      {/* SECTION F: Perforated Ticket Stub & Barcode Footer             */}
       {/* ============================================================== */}
-      <footer className="relative z-10 flex flex-col items-center justify-center text-center pt-4 border-t border-[#E8DFD5]">
-        <p className="text-2xl font-black text-[#1D2520] leading-none mb-1">
-          “ক্ষুধা সত্যি, অর্ডার কাল্পনিক!”
-        </p>
-        <div className="flex items-center gap-3 text-base font-bold font-mono">
-          <span className="text-[#E85D3F]">khabarasbena.site</span>
-          <span className="text-[#1D2520]/40">•</span>
-          <span className="text-[#1877F2]">fb.com/me.assaduzzaman</span>
+      <footer className="relative z-10 pt-4">
+        {/* Perforated Tear Line with Ticket Notches */}
+        <div className="relative flex items-center mb-3.5">
+          <div
+            className="w-7 h-7 rounded-full -ml-14 shrink-0"
+            style={{
+              backgroundColor: tokens.notchBg,
+              borderRight: `2px solid ${tokens.dividerColor}`,
+            }}
+          />
+          <div
+            className="flex-1 mx-2"
+            style={{ borderTop: `2px dashed ${tokens.dividerColor}` }}
+          />
+          <div
+            className="w-7 h-7 rounded-full -mr-14 shrink-0"
+            style={{
+              backgroundColor: tokens.notchBg,
+              borderLeft: `2px solid ${tokens.dividerColor}`,
+            }}
+          />
+        </div>
+
+        <div className="flex items-center justify-between gap-4">
+          {/* Decorative Receipt Barcode */}
+          <div className="flex items-end gap-[3px] h-10 opacity-85" aria-hidden="true">
+            {BARCODE_BARS.map((barWidth, i) => (
+              <span
+                key={i}
+                style={{
+                  width: `${barWidth * 2}px`,
+                  height: i % 5 === 0 ? '40px' : '34px',
+                  backgroundColor: tokens.barcodeColor,
+                  borderRadius: '1px',
+                }}
+              />
+            ))}
+          </div>
+
+          <div className="text-center flex-1">
+            <p className="text-2xl font-black leading-none mb-1">
+              “ক্ষুধা সত্যি, অর্ডার কাল্পনিক!”
+            </p>
+            <div className="flex items-center justify-center gap-2.5 text-base font-bold font-mono">
+              <span style={{ color: tokens.accent }}>khabarasbena.site</span>
+              <span style={{ color: tokens.inkMuted }}>•</span>
+              <span style={{ color: tokens.footerLinkColor }}>fb.com/me.assaduzzaman</span>
+            </div>
+          </div>
+
+          <div
+            className="px-3.5 py-1.5 rounded-xl font-mono text-xs font-extrabold text-right shrink-0"
+            style={{
+              border: `1.5px solid ${tokens.dividerColor}`,
+              color: tokens.inkMuted,
+            }}
+          >
+            ORDER TICKET
+            <div className="text-sm font-black" style={{ color: tokens.ink }}>
+              #{shortCode}
+            </div>
+          </div>
         </div>
       </footer>
     </div>

@@ -1,4 +1,8 @@
-from django.test import TestCase
+import io
+import json
+from unittest.mock import patch
+
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework import status
@@ -766,6 +770,55 @@ class SecurityAndDonationRateLimitTests(TestCase):
         self.assertGreaterEqual(data['total_credited_orders_count'], 2)
         self.assertEqual(data['donation_per_order_bdt'], 0.05)
         self.assertGreaterEqual(data['total_creator_pledged_bdt'], 0.10)
+
+    @override_settings(CLOUDFLARE_TURNSTILE_SECRET_KEY='cf-secret-test-key')
+    def test_turnstile_required_when_secret_configured(self):
+        resp = self.client.post(
+            '/api/v1/orders/',
+            data={"items": [{"food_id": self.food.id, "quantity": 1}]},
+            format='json',
+        )
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("বট ভেরিফিকেশন", resp.json()['error'])
+
+    @override_settings(CLOUDFLARE_TURNSTILE_SECRET_KEY='cf-secret-test-key')
+    @patch('urllib.request.urlopen')
+    def test_turnstile_valid_and_invalid_tokens(self, mock_urlopen):
+        class _FakeResponse:
+            def __init__(self, body: dict):
+                self._buf = io.BytesIO(json.dumps(body).encode('utf-8'))
+
+            def read(self):
+                return self._buf.read()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        mock_urlopen.return_value = _FakeResponse({'success': False})
+        bad_resp = self.client.post(
+            '/api/v1/orders/',
+            data={
+                "items": [{"food_id": self.food.id, "quantity": 1}],
+                "turnstile_token": "bad-token",
+            },
+            format='json',
+        )
+        self.assertEqual(bad_resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+        mock_urlopen.return_value = _FakeResponse({'success': True})
+        ok_resp = self.client.post(
+            '/api/v1/orders/',
+            data={
+                "items": [{"food_id": self.food.id, "quantity": 1}],
+                "turnstile_token": "valid-token",
+            },
+            format='json',
+        )
+        self.assertEqual(ok_resp.status_code, status.HTTP_201_CREATED)
+
 
 
 

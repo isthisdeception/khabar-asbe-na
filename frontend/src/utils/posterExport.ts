@@ -12,6 +12,26 @@ export const POSTER_JOKES = [
   'রাইডার বিজয় সরণিতে চা খাচ্ছে, খাবার আর আসবে না!',
 ];
 
+export type PosterThemeId = 'classic' | 'midnight' | 'spice';
+
+export interface PosterThemeOption {
+  id: PosterThemeId;
+  label: string;
+  emoji: string;
+}
+
+export const POSTER_THEMES: PosterThemeOption[] = [
+  { id: 'spice', label: 'টং-চায়ের আড্ডা', emoji: '🔥' },
+  { id: 'classic', label: 'ক্লাসিক রসিদ', emoji: '🧾' },
+  { id: 'midnight', label: 'রাতের ক্ষুধা', emoji: '🌙' },
+];
+
+export const POSTER_STAMPS = [
+  '১০০% কাল্পনিক',
+  'ডেলিভারি: অনিশ্চিত ∞',
+  'জ্যামে আটকে 🚧',
+];
+
 export interface HeadlineVariant {
   id: string;
   label: string;
@@ -26,18 +46,23 @@ export const HEADLINE_VARIANTS: HeadlineVariant[] = [
   { id: 'cook', label: 'নিজে রাঁধুন', line1: 'খাবার তো এল না!', line2: 'এবার নিজে রেঁধে খান! 👨‍🍳' },
 ];
 
+function hashOrderCode(orderCode: string): number {
+  if (!orderCode) return 0;
+  let hash = 0;
+  for (let i = 0; i < orderCode.length; i++) {
+    hash = (hash << 5) - hash + orderCode.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
 /**
  * Deterministically picks a joke based on order code so it remains consistent
  * between preview, download, and copy caption.
  */
 export function getPosterJoke(orderCode: string): string {
   if (!orderCode) return POSTER_JOKES[0];
-  let hash = 0;
-  for (let i = 0; i < orderCode.length; i++) {
-    hash = (hash << 5) - hash + orderCode.charCodeAt(i);
-    hash |= 0;
-  }
-  const idx = Math.abs(hash) % POSTER_JOKES.length;
+  const idx = hashOrderCode(orderCode) % POSTER_JOKES.length;
   return POSTER_JOKES[idx];
 }
 
@@ -52,6 +77,15 @@ export const FOODIE_TITLES = [
   'ধৈর্যশীল বীর ভোজনরসিক 🏆',
   'ভুড়ি বাড়ানোর মিশন প্রধান 🍔',
 ];
+
+/**
+ * Deterministically assigns a funny foodie rank title based on the order code.
+ */
+export function getFoodieTitle(orderCode: string): string {
+  if (!orderCode) return FOODIE_TITLES[0];
+  const idx = hashOrderCode(orderCode) % FOODIE_TITLES.length;
+  return FOODIE_TITLES[idx];
+}
 
 export function formatShortOrderCode(code: string): string {
   if (!code) return 'KB-0000';

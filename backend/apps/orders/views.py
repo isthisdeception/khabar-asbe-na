@@ -64,10 +64,11 @@ class OrderCreateView(APIView):
 
         # 3. Extract and secure client IP
         client_ip = get_client_ip(request)
-        turnstile_token = request.data.get('turnstile_token', '')
+        raw_token = request.data.get('turnstile_token', '')
+        turnstile_token = raw_token.strip() if isinstance(raw_token, str) else ''
         if not verify_turnstile_token(turnstile_token, client_ip):
             return Response(
-                {"error": "বট ভেরিফিকেশন সম্পন্ন হয়নি। আবার চেষ্টা করুন।"},
+                {"error": "বট ভেরিফিকেশন সম্পন্ন হয়নি। মানব-যাচাই (Turnstile) সম্পন্ন করে আবার চেষ্টা করুন।"},
                 status=status.HTTP_400_BAD_REQUEST
             )
 

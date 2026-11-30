@@ -138,6 +138,9 @@ CACHES = {
     }
 }
 
+# Cloudflare Turnstile verification (leave blank in local dev to skip verification)
+CLOUDFLARE_TURNSTILE_SECRET_KEY = os.getenv('CLOUDFLARE_TURNSTILE_SECRET_KEY', '').strip()
+
 # Django REST Framework
 REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [

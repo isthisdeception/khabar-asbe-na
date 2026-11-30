@@ -5,6 +5,7 @@ import {
   Check,
   Loader2,
   RefreshCw,
+  Sparkles,
 } from 'lucide-react';
 import {
   OrderSharePoster,
@@ -18,6 +19,8 @@ import {
   sharePosterFile,
   copyCaptionToClipboard,
   HEADLINE_VARIANTS,
+  POSTER_THEMES,
+  type PosterThemeId,
 } from '../../utils/posterExport';
 import { useToast } from '../../context/ToastContext';
 
@@ -46,9 +49,12 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
 }) => {
   const { showToast } = useToast();
 
-  // Deterministic joke & headline
-  const selectedJoke = providedRiderJoke || getPosterJoke(orderCode);
-  const selectedHeadline = HEADLINE_VARIANTS[0];
+  // Default liked theme + headline customization
+  const [selectedTheme, setSelectedTheme] = useState<PosterThemeId>('spice');
+  const [headlineIndex, setHeadlineIndex] = useState<number>(0);
+
+  const selectedJoke = providedRiderJoke?.trim() || getPosterJoke(orderCode);
+  const selectedHeadline = HEADLINE_VARIANTS[headlineIndex % HEADLINE_VARIANTS.length];
   const customerName = pseudonym;
 
   // Hidden full-size 1080x1350 DOM node reference for PNG export
@@ -208,10 +214,10 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
               orderCode={orderCode}
               items={items}
               totalBdt={totalBdt}
-              riderJoke={selectedJoke}
               headlineLine1={selectedHeadline.line1}
               headlineLine2={selectedHeadline.line2}
               customerName={customerName}
+              theme={selectedTheme}
               contributionAmount={contributionAmount}
               verifiedContributionAmount={verifiedContributionAmount}
               hideAmount={false}
@@ -221,13 +227,48 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
 
           {/* Loading Overlay during PNG rendering */}
           {isExporting && (
-            <div className="absolute inset-0 bg-[#FFF9F2]/90 backdrop-blur-xs flex flex-col items-center justify-center gap-3 z-30">
+            <div className="absolute inset-0 bg-[#FFF9F2]/90 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-30">
               <Loader2 className="w-10 h-10 text-brand-primary animate-spin" />
               <p className="text-base font-bold text-main-text">
                 ছবি তৈরি হচ্ছে...
               </p>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* ============================================================== */}
+      {/* 1.5 Compact Theme & Headline Customizer                        */}
+      {/* ============================================================== */}
+      <div className="max-w-md sm:max-w-xl mx-auto">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {POSTER_THEMES.map((t) => {
+            const isActive = selectedTheme === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSelectedTheme(t.id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                  isActive
+                    ? 'bg-main-text text-white border-main-text shadow-warm-sm'
+                    : 'bg-card-surface text-main-text border-border-muted hover:border-brand-primary/50'
+                }`}
+              >
+                <span>{t.emoji}</span>
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setHeadlineIndex((prev) => prev + 1)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-page-bg border border-border-muted text-main-text hover:border-brand-primary/50 hover:text-brand-primary transition-colors"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-brand-primary" />
+            <span>হেডলাইন: {selectedHeadline.label}</span>
+          </button>
         </div>
       </div>
 
@@ -306,10 +347,10 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
             orderCode={orderCode}
             items={items}
             totalBdt={totalBdt}
-            riderJoke={selectedJoke}
             headlineLine1={selectedHeadline.line1}
             headlineLine2={selectedHeadline.line2}
             customerName={customerName}
+            theme={selectedTheme}
             contributionAmount={contributionAmount}
             verifiedContributionAmount={verifiedContributionAmount}
             hideAmount={false}

@@ -94,12 +94,13 @@ def verify_turnstile_token(token: str, remote_ip: str) -> bool:
     Optionally verifies Cloudflare Turnstile token if configured.
     If no key is configured in settings (local/staging), passes through.
     """
-    secret_key = getattr(settings, 'CLOUDFLARE_TURNSTILE_SECRET_KEY', None)
+    secret_key = (getattr(settings, 'CLOUDFLARE_TURNSTILE_SECRET_KEY', '') or '').strip()
     if not secret_key:
         # Turnstile not configured, allow pass
         return True
 
-    if not token:
+    clean_token = token.strip() if isinstance(token, str) else ''
+    if not clean_token:
         return False
 
     try:
@@ -110,7 +111,7 @@ def verify_turnstile_token(token: str, remote_ip: str) -> bool:
         verify_url = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
         payload = urllib.parse.urlencode({
             'secret': secret_key,
-            'response': token,
+            'response': clean_token,
             'remoteip': remote_ip,
         }).encode('utf-8')
 

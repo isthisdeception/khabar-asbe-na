@@ -20,7 +20,7 @@ export const CartBar: React.FC = () => {
   return (
     <aside
       aria-label="চলমান কার্ট সারাংশ"
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-40 max-w-md ml-auto animate-in fade-in slide-in-from-bottom-4 duration-300 pointer-events-auto"
+      className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-20 lg:bottom-6 z-40 max-w-md ml-auto animate-in fade-in slide-in-from-bottom-4 duration-300 pointer-events-auto"
     >
       <button
         type="button"

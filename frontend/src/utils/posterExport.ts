@@ -122,16 +122,130 @@ ${titleLine}রাইডারের বার্তা: "${riderJoke}"
 #খাবারআসবেনা #KhabarAsbeNa #Assaduzzaman`;
 }
 
+const BENGALI_UNICODE_RANGE =
+  'U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1';
+const LATIN_UNICODE_RANGE =
+  'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+
+const FONT_ASSET_FILES = [
+  '/fonts/hind-siliguri-400-bengali.woff2',
+  '/fonts/hind-siliguri-400-latin.woff2',
+  '/fonts/hind-siliguri-500-bengali.woff2',
+  '/fonts/hind-siliguri-500-latin.woff2',
+  '/fonts/hind-siliguri-600-bengali.woff2',
+  '/fonts/hind-siliguri-600-latin.woff2',
+  '/fonts/hind-siliguri-700-bengali.woff2',
+  '/fonts/hind-siliguri-700-latin.woff2',
+] as const;
+
+const FONT_FACE_MAPPINGS: ReadonlyArray<{ weight: number; file: string; unicodeRange: string }> = [
+  { weight: 400, file: '/fonts/hind-siliguri-400-bengali.woff2', unicodeRange: BENGALI_UNICODE_RANGE },
+  { weight: 400, file: '/fonts/hind-siliguri-400-latin.woff2', unicodeRange: LATIN_UNICODE_RANGE },
+  { weight: 500, file: '/fonts/hind-siliguri-500-bengali.woff2', unicodeRange: BENGALI_UNICODE_RANGE },
+  { weight: 500, file: '/fonts/hind-siliguri-500-latin.woff2', unicodeRange: LATIN_UNICODE_RANGE },
+  { weight: 600, file: '/fonts/hind-siliguri-600-bengali.woff2', unicodeRange: BENGALI_UNICODE_RANGE },
+  { weight: 600, file: '/fonts/hind-siliguri-600-latin.woff2', unicodeRange: LATIN_UNICODE_RANGE },
+  { weight: 700, file: '/fonts/hind-siliguri-700-bengali.woff2', unicodeRange: BENGALI_UNICODE_RANGE },
+  { weight: 700, file: '/fonts/hind-siliguri-700-latin.woff2', unicodeRange: LATIN_UNICODE_RANGE },
+  { weight: 800, file: '/fonts/hind-siliguri-700-bengali.woff2', unicodeRange: BENGALI_UNICODE_RANGE },
+  { weight: 800, file: '/fonts/hind-siliguri-700-latin.woff2', unicodeRange: LATIN_UNICODE_RANGE },
+  { weight: 900, file: '/fonts/hind-siliguri-700-bengali.woff2', unicodeRange: BENGALI_UNICODE_RANGE },
+  { weight: 900, file: '/fonts/hind-siliguri-700-latin.woff2', unicodeRange: LATIN_UNICODE_RANGE },
+];
+
+const POSTER_FONT_SAMPLE = 'খাবার আসবে না ০১২৩৪৫৬৭৮৯ Order #KB-01';
+const POSTER_SVG_STYLE_OVERRIDE = `
+#order-share-poster-export-node .whitespace-nowrap,
+[data-poster-nowrap="true"] {
+  white-space: nowrap !important;
+  text-wrap: nowrap !important;
+}
+`;
+
+let cachedFontEmbedCss: string | null = null;
+let fontEmbedCssPromise: Promise<string | undefined> | null = null;
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Failed to encode font blob'));
+      }
+    };
+    reader.onerror = () => reject(reader.error ?? new Error('FileReader error'));
+    reader.readAsDataURL(blob);
+  });
+}
+
 /**
- * Wait for web fonts and images in element to load
+ * Fetches same-origin self-hosted Hind Siliguri WOFF2 fonts once and inlines them
+ * as base64 data URIs for html-to-image's SVG foreignObject renderer.
+ */
+async function buildPosterFontEmbedCss(): Promise<string | undefined> {
+  if (cachedFontEmbedCss) {
+    return cachedFontEmbedCss;
+  }
+  if (fontEmbedCssPromise) {
+    return fontEmbedCssPromise;
+  }
+
+  fontEmbedCssPromise = (async () => {
+    try {
+      if (typeof fetch !== 'function') {
+        return undefined;
+      }
+      const dataUrlByFile = new Map<string, string>();
+      await Promise.all(
+        FONT_ASSET_FILES.map(async (file) => {
+          const response = await fetch(file);
+          if (!response.ok) {
+            throw new Error(`Font fetch failed (${response.status}): ${file}`);
+          }
+          const dataUrl = await blobToDataUrl(await response.blob());
+          dataUrlByFile.set(file, dataUrl);
+        })
+      );
+
+      const fontFaces = FONT_FACE_MAPPINGS.map(({ weight, file, unicodeRange }) => {
+        const src = dataUrlByFile.get(file);
+        if (!src) return '';
+        return `@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: ${weight};
+  src: url("${src}") format("woff2");
+  unicode-range: ${unicodeRange};
+}`;
+      })
+        .filter(Boolean)
+        .join('\n');
+
+      cachedFontEmbedCss = `${fontFaces}\n${POSTER_SVG_STYLE_OVERRIDE}`;
+      return cachedFontEmbedCss;
+    } catch {
+      fontEmbedCssPromise = null;
+      return undefined;
+    }
+  })();
+
+  return fontEmbedCssPromise;
+}
+
+/**
+ * Wait for web fonts (both Bengali and Latin subsets) and images in element to load
  */
 async function waitForFontsAndImages(element: HTMLElement): Promise<void> {
-  if (document.fonts) {
+  if (typeof document !== 'undefined' && document.fonts) {
     await Promise.allSettled([
       document.fonts.ready,
-      document.fonts.load('600 18px "Hind Siliguri"'),
-      document.fonts.load('700 24px "Hind Siliguri"'),
-      document.fonts.load('700 32px "Noto Sans Bengali"'),
+      document.fonts.load('400 18px "Hind Siliguri"', POSTER_FONT_SAMPLE),
+      document.fonts.load('600 18px "Hind Siliguri"', POSTER_FONT_SAMPLE),
+      document.fonts.load('700 24px "Hind Siliguri"', POSTER_FONT_SAMPLE),
+      document.fonts.load('900 44px "Hind Siliguri"', POSTER_FONT_SAMPLE),
+      document.fonts.load('700 32px "Noto Sans Bengali"', POSTER_FONT_SAMPLE),
     ]);
   }
 
@@ -146,15 +260,24 @@ async function waitForFontsAndImages(element: HTMLElement): Promise<void> {
       });
     })
   );
+
+  // Allow browser layout to settle with loaded Bengali glyphs before computed-style cloning
+  if (typeof requestAnimationFrame === 'function') {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+  }
 }
 
-function getExportOptions() {
+async function getExportOptions() {
+  const fontEmbedCSS = await buildPosterFontEmbedCss();
   return {
     width: 1080,
     height: 1350,
     pixelRatio: 1, // Already exactly 1080x1350
-    cacheBust: true,
+    cacheBust: false,
     skipFonts: false,
+    ...(fontEmbedCSS ? { fontEmbedCSS } : {}),
     quality: 1,
     style: {
       margin: '0',
@@ -175,7 +298,7 @@ function getExportOptions() {
  */
 export async function exportPosterToDataUrl(element: HTMLElement): Promise<string> {
   await waitForFontsAndImages(element);
-  return toPng(element, getExportOptions());
+  return toPng(element, await getExportOptions());
 }
 
 /**
@@ -183,7 +306,7 @@ export async function exportPosterToDataUrl(element: HTMLElement): Promise<strin
  */
 export async function exportPosterToBlob(element: HTMLElement): Promise<Blob> {
   await waitForFontsAndImages(element);
-  const blob = await toBlob(element, getExportOptions());
+  const blob = await toBlob(element, await getExportOptions());
 
   if (!blob) {
     throw new Error('পোস্টার ইমেজ ব্লব তৈরি করতে ব্যর্থ হয়েছে।');

@@ -340,9 +340,10 @@ export const OrderShareSection: React.FC<OrderShareSectionProps> = ({
       {/* ============================================================== */}
       <div
         className="fixed -left-[9999px] top-0 pointer-events-none opacity-100 z-[-1] overflow-hidden"
+        style={{ width: '1080px', height: '1350px' }}
         aria-hidden="true"
       >
-        <div ref={exportPosterRef}>
+        <div ref={exportPosterRef} style={{ width: '1080px', height: '1350px' }}>
           <OrderSharePoster
             orderCode={orderCode}
             items={items}

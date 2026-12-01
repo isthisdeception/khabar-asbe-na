@@ -325,7 +325,7 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
           >
             <UtensilsCrossed className="w-9 h-9" />
           </div>
-          <div>
+          <div className="flex flex-col gap-1">
             <h1 className="text-3xl font-black tracking-tight leading-snug whitespace-nowrap">
               খাবার আসবে না
             </h1>
@@ -388,7 +388,10 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
             <span className="text-base font-bold whitespace-nowrap" style={{ color: tokens.inkMuted }}>
               অর্ডারকারী:
             </span>
-            <span className="text-xl font-black whitespace-nowrap" style={{ color: tokens.accent }}>
+            <span
+              className="text-xl font-black whitespace-nowrap max-w-[660px] truncate leading-normal py-0.5"
+              style={{ color: tokens.accent }}
+            >
               {displayName}
             </span>
           </div>
@@ -438,7 +441,7 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
         }}
       >
         <div
-          className="flex items-center justify-between gap-4 pb-3.5 mb-5"
+          className="flex items-center justify-between gap-4 pb-3.5 mb-6"
           style={{ borderBottom: `1.5px solid ${tokens.dividerColor}` }}
         >
           <div className="flex items-center gap-2.5 shrink-0">
@@ -511,7 +514,7 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
               {/* Mini floating 2nd food card if multiple dishes ordered */}
               {showSecondaryThumb && secondaryImageUrl && (
                 <div
-                  className="absolute -top-3 -left-3 w-18 h-18 rounded-2xl overflow-hidden shadow-lg pointer-events-none"
+                  className="absolute -top-2.5 -left-2.5 rounded-2xl overflow-hidden shadow-lg pointer-events-none"
                   style={{
                     width: '72px',
                     height: '72px',
@@ -565,7 +568,7 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
                       {toBengaliNumber(idx + 1)}
                     </span>
                   )}
-                  <span className="text-base font-extrabold leading-snug truncate py-0.5">
+                  <span className="text-base font-extrabold leading-normal truncate py-1">
                     {item.food_name_bn}
                   </span>
                 </div>
@@ -668,18 +671,17 @@ export const OrderSharePoster: React.FC<OrderSharePosterProps> = ({
         </div>
 
         <div className="text-right shrink-0">
-          <span
-            className="inline-block px-4 py-2 rounded-xl text-xs font-extrabold leading-snug whitespace-nowrap"
+          <div
+            className="inline-block px-4 py-2 rounded-xl text-xs font-extrabold leading-snug"
             style={{
               backgroundColor: tokens.donationAmountBg,
               border: `1.5px solid ${tokens.donationAmountBorder}`,
               color: tokens.donationAmountText,
             }}
           >
-            একদিকে হাসি,
-            <br />
-            অন্যদিকে একমুঠো আহার ❤️
-          </span>
+            <span className="block whitespace-nowrap">একদিকে হাসি,</span>
+            <span className="block whitespace-nowrap">অন্যদিকে একমুঠো আহার ❤️</span>
+          </div>
         </div>
       </section>
 

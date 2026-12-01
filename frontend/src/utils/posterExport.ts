@@ -126,8 +126,13 @@ ${titleLine}রাইডারের বার্তা: "${riderJoke}"
  * Wait for web fonts and images in element to load
  */
 async function waitForFontsAndImages(element: HTMLElement): Promise<void> {
-  if (document.fonts && document.fonts.ready) {
-    await document.fonts.ready;
+  if (document.fonts) {
+    await Promise.allSettled([
+      document.fonts.ready,
+      document.fonts.load('600 18px "Hind Siliguri"'),
+      document.fonts.load('700 24px "Hind Siliguri"'),
+      document.fonts.load('700 32px "Noto Sans Bengali"'),
+    ]);
   }
 
   const images = Array.from(element.querySelectorAll('img'));
@@ -143,27 +148,34 @@ async function waitForFontsAndImages(element: HTMLElement): Promise<void> {
   );
 }
 
-/**
- * Exports the poster DOM element to a high-resolution PNG data URL at 1080x1350
- */
-export async function exportPosterToDataUrl(element: HTMLElement): Promise<string> {
-  await waitForFontsAndImages(element);
-
-  return toPng(element, {
+function getExportOptions() {
+  return {
     width: 1080,
     height: 1350,
     pixelRatio: 1, // Already exactly 1080x1350
     cacheBust: true,
     skipFonts: false,
     quality: 1,
-    filter: (node) => {
+    style: {
+      margin: '0',
+      transform: 'none',
+    },
+    filter: (node: HTMLElement) => {
       // Exclude interactive share buttons if nested
       if (node instanceof HTMLElement && node.dataset.noExport === 'true') {
         return false;
       }
       return true;
     },
-  });
+  };
+}
+
+/**
+ * Exports the poster DOM element to a high-resolution PNG data URL at 1080x1350
+ */
+export async function exportPosterToDataUrl(element: HTMLElement): Promise<string> {
+  await waitForFontsAndImages(element);
+  return toPng(element, getExportOptions());
 }
 
 /**
@@ -171,21 +183,7 @@ export async function exportPosterToDataUrl(element: HTMLElement): Promise<strin
  */
 export async function exportPosterToBlob(element: HTMLElement): Promise<Blob> {
   await waitForFontsAndImages(element);
-
-  const blob = await toBlob(element, {
-    width: 1080,
-    height: 1350,
-    pixelRatio: 1,
-    cacheBust: true,
-    skipFonts: false,
-    quality: 1,
-    filter: (node) => {
-      if (node instanceof HTMLElement && node.dataset.noExport === 'true') {
-        return false;
-      }
-      return true;
-    },
-  });
+  const blob = await toBlob(element, getExportOptions());
 
   if (!blob) {
     throw new Error('পোস্টার ইমেজ ব্লব তৈরি করতে ব্যর্থ হয়েছে।');

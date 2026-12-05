@@ -12,6 +12,7 @@ import {
 import { api, ApiError } from '../api/client';
 import type { FoodDetail, FoodOption } from '../types/api';
 import { formatPrice, toBengaliNumber } from '../utils/formatters';
+import { buildBreadcrumbJsonLd, SITE_NAME, toAbsoluteUrl, usePageSeo } from '../utils/seo';
 import { Button } from '../components/ui/Button';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
 import { ErrorState } from '../components/ui/ErrorState';
@@ -64,6 +65,48 @@ export const FoodDetailPage: React.FC = () => {
   const [selectedOptionIds, setSelectedOptionIds] = useState<number[]>([]);
   const [quantity, setQuantity] = useState<number>(1);
   const [customSpice, setCustomSpice] = useState<string>('মাঝারি');
+
+  usePageSeo(
+    food
+      ? {
+          title: `${food.name_bn} — কাল্পনিক অর্ডার | ${SITE_NAME}`,
+          description: `${food.short_description_bn || food.description_bn || food.name_bn} — খাবার আসবে না সিমুলেটরে ফান অর্ডার করুন।`,
+          canonicalPath: `/food/${food.slug}`,
+          image: food.image_url,
+          ogType: 'product',
+          jsonLd: [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'MenuItem',
+              name: food.name_bn,
+              description: food.short_description_bn || food.description_bn,
+              image: food.image_url ? toAbsoluteUrl(food.image_url) : undefined,
+              url: toAbsoluteUrl(`/food/${food.slug}`),
+              ...(food.is_vegetarian
+                ? { suitableForDiet: 'https://schema.org/VegetarianDiet' }
+                : {}),
+              offers: {
+                '@type': 'Offer',
+                price: String(food.price_bdt),
+                priceCurrency: 'BDT',
+              },
+            },
+            buildBreadcrumbJsonLd([
+              { name: 'হোম', path: '/' },
+              { name: 'মেনু', path: '/food' },
+              { name: food.name_bn, path: `/food/${food.slug}` },
+            ]),
+          ],
+        }
+      : error
+      ? {
+          title: `খাবার পাওয়া যায়নি | ${SITE_NAME}`,
+          description: error,
+          canonicalPath: slug ? `/food/${slug}` : '/food',
+          noindex: true,
+        }
+      : null
+  );
 
   useEffect(() => {
     if (!slug) return;

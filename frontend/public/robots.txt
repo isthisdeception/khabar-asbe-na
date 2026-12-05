@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /checkout
+Disallow: /orders
+Disallow: /track/
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://khabarasbena.site/sitemap.xml

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Phone,
@@ -8,6 +8,8 @@ import {
   X,
   ShieldAlert,
 } from 'lucide-react';
+
+const RIDER_VOICE_URL = '/audio/Asad.m4a';
 
 interface RiderCallModalProps {
   isOpen: boolean;
@@ -24,30 +26,81 @@ export const RiderCallModal: React.FC<RiderCallModalProps> = ({
 }) => {
   const [isAnswered, setIsAnswered] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const isMutedRef = useRef<boolean>(false);
+
+  const stopAllAudio = useCallback(() => {
+    if (audioRef.current) {
+      try {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      } catch {
+        // Ignore audio stop errors
+      }
+      audioRef.current = null;
+    }
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {
+      // Ignore speech synthesis errors
+    }
+  }, []);
+
+  const speakFallback = useCallback(() => {
+    if (isMutedRef.current || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(
+        dialogueText.replace(/[“”"']/g, '')
+      );
+      utterance.lang = 'bn-BD';
+      utterance.rate = 0.95;
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      // Fallback gracefully to visual captions
+    }
+  }, [dialogueText]);
+
+  const playRiderVoice = useCallback(() => {
+    if (isMutedRef.current) return;
+    stopAllAudio();
+
+    try {
+      const audio = new Audio(RIDER_VOICE_URL);
+      audio.preload = 'auto';
+      audio.onerror = () => {
+        if (audioRef.current === audio) {
+          speakFallback();
+        }
+      };
+      audioRef.current = audio;
+      audio.play().catch((err) => {
+        if (audioRef.current === audio && err?.name !== 'AbortError' && err?.name !== 'NotAllowedError') {
+          speakFallback();
+        }
+      });
+    } catch {
+      speakFallback();
+    }
+  }, [stopAllAudio, speakFallback]);
+
+  useEffect(() => {
+    isMutedRef.current = isMuted;
+  }, [isMuted]);
 
   // Reset answered state, lock body scroll, and listen for Escape key
   useEffect(() => {
     if (!isOpen) {
       setIsAnswered(false);
-      try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
-      } catch {
-        // Ignore speech synthesis errors
-      }
+      stopAllAudio();
       return;
     }
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        try {
-          if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-          }
-        } catch {
-          // Ignore
-        }
+        stopAllAudio();
         onClose();
       }
     };
@@ -59,65 +112,37 @@ export const RiderCallModal: React.FC<RiderCallModalProps> = ({
     // Auto connect call to rider after brief ringing (700ms)
     const connectTimer = setTimeout(() => {
       setIsAnswered(true);
-      if (!isMuted && 'speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(
-            dialogueText.replace(/[“”"']/g, '')
-          );
-          utterance.lang = 'bn-BD';
-          utterance.rate = 0.95;
-          window.speechSynthesis.speak(utterance);
-        } catch {
-          // Fallback gracefully
-        }
-      }
+      playRiderVoice();
     }, 700);
 
     return () => {
       clearTimeout(connectTimer);
+      stopAllAudio();
       document.body.style.overflow = originalOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose, dialogueText, isMuted]);
+  }, [isOpen, onClose, playRiderVoice, stopAllAudio]);
 
   if (!isOpen) return null;
 
   const handleAnswer = () => {
     setIsAnswered(true);
-
-    // Only attempt speech synthesis on direct user interaction
-    if (!isMuted && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(
-          dialogueText.replace(/[“”"']/g, '')
-        );
-        utterance.lang = 'bn-BD';
-        utterance.rate = 0.95;
-        window.speechSynthesis.speak(utterance);
-      } catch {
-        // Fallback gracefully to visual captions
-      }
-    }
+    playRiderVoice();
   };
 
   const handleDecline = () => {
-    try {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    } catch {
-      // Ignore
-    }
+    stopAllAudio();
     onClose();
   };
 
   const toggleMute = () => {
     setIsMuted((prev) => {
       const next = !prev;
-      if (next && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+      isMutedRef.current = next;
+      if (next) {
+        stopAllAudio();
+      } else if (isAnswered) {
+        playRiderVoice();
       }
       return next;
     });

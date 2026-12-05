@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { api } from '../../api/client';
 import type { RootLayoutOutletContext } from '../../types/api';
+import { useRouteSeo } from '../../utils/seo';
 import { TopNotice } from './TopNotice';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
@@ -50,6 +51,7 @@ function fetchOrRecordVisitOnce(): Promise<number | null> {
 
 export const RootLayout: React.FC = () => {
   const [visitorCount, setVisitorCount] = useState<number | null>(null);
+  useRouteSeo();
 
   useEffect(() => {
     let isMounted = true;

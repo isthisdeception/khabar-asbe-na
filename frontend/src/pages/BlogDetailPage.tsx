@@ -5,6 +5,7 @@ import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { toBengaliNumber, formatBengaliDate } from '../utils/formatters';
+import { buildBreadcrumbJsonLd, SITE_NAME, toAbsoluteUrl, usePageSeo } from '../utils/seo';
 import { api } from '../api/client';
 import type { ArticleDetail } from '../types/api';
 import { useToast } from '../context/ToastContext';
@@ -15,6 +16,52 @@ export const BlogDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { showToast } = useToast();
+
+  usePageSeo(
+    article
+      ? {
+          title: `${article.title_bn} | ${SITE_NAME}`,
+          description: article.summary_bn,
+          canonicalPath: `/blog/${article.slug}`,
+          image: article.cover_image || undefined,
+          ogType: 'article',
+          jsonLd: [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'BlogPosting',
+              headline: article.title_bn,
+              description: article.summary_bn,
+              image: article.cover_image ? toAbsoluteUrl(article.cover_image) : undefined,
+              datePublished: article.published_at || article.created_at,
+              dateModified: article.updated_at || article.published_at,
+              inLanguage: 'bn-BD',
+              mainEntityOfPage: toAbsoluteUrl(`/blog/${article.slug}`),
+              author: {
+                '@type': 'Person',
+                name: 'Assaduzzaman',
+              },
+              publisher: {
+                '@type': 'Organization',
+                name: SITE_NAME,
+                url: toAbsoluteUrl('/'),
+              },
+            },
+            buildBreadcrumbJsonLd([
+              { name: 'হোম', path: '/' },
+              { name: 'গল্প ও ব্লগ', path: '/blog' },
+              { name: article.title_bn, path: `/blog/${article.slug}` },
+            ]),
+          ],
+        }
+      : error
+      ? {
+          title: `আর্টিকেল পাওয়া যায়নি | ${SITE_NAME}`,
+          description: error,
+          canonicalPath: slug ? `/blog/${slug}` : '/blog',
+          noindex: true,
+        }
+      : null
+  );
 
   useEffect(() => {
     if (!slug) return;

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
+import { resolveRouteSeo, usePageSeo } from '../utils/seo';
 
 interface FaqItem {
   id: string;
@@ -116,6 +117,22 @@ export const FaqPage: React.FC = () => {
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({
     'food-real': true,
     'payment-charge': true,
+  });
+
+  usePageSeo({
+    ...resolveRouteSeo('/faq'),
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQ_DATA.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    },
   });
 
   const toggleAccordion = (id: string) => {

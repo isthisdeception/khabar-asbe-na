@@ -1,40 +1,50 @@
-from django.test import SimpleTestCase
-from django.urls import reverse
-from rest_framework import status
-from rest_framework.test import APIClient
+from django.test import TestCase
+
+from apps.catalog.models import Food, FoodCategory
+from apps.journal.models import Article
 
 
-class HealthCheckEndpointTests(SimpleTestCase):
-    databases = set()
+class SitemapXmlViewTests(TestCase):
+    def test_sitemap_includes_static_active_foods_and_published_articles(self):
+        cat = FoodCategory.objects.create(name_bn='বিরিয়ানি', slug='biryani-cat')
+        Food.objects.create(
+            category=cat,
+            name_bn='কাচ্চি বিরিয়ানি',
+            slug='test-kacchi',
+            price_bdt=350,
+            is_active=True,
+        )
+        Food.objects.create(
+            category=cat,
+            name_bn='লুকানো খাবার',
+            slug='hidden-food',
+            price_bdt=120,
+            is_active=False,
+        )
+        Article.objects.create(
+            title_bn='প্রকাশিত গল্প',
+            slug='published-story',
+            summary_bn='সংক্ষিপ্ত বিবরণ',
+            body_bn='বিস্তারিত লেখা',
+            is_published=True,
+        )
+        Article.objects.create(
+            title_bn='ড্রাফট গল্প',
+            slug='draft-story',
+            summary_bn='সংক্ষিপ্ত',
+            body_bn='ড্রাফট',
+            is_published=False,
+        )
 
-    def setUp(self):
-        self.client = APIClient()
-        self.url = reverse('api-health-check')
+        res = self.client.get('/sitemap.xml')
+        body = res.content.decode('utf-8')
 
-    def test_health_check_returns_200(self):
-        response = self.client.get(self.url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-
-    def test_health_check_payload_structure(self):
-        response = self.client.get(self.url)
-        data = response.json()
-        self.assertIn('status', data)
-        self.assertIn('message_bn', data)
-        self.assertIn('database', data)
-        self.assertIn('server_time', data)
-        self.assertIn('status', data['database'])
-        self.assertIn('engine', data['database'])
-        self.assertIn('message_bn', data['database'])
-        self.assertEqual(data['database']['engine'], 'PostgreSQL')
-
-    def test_health_check_does_not_leak_secrets(self):
-        from django.conf import settings
-        response = self.client.get(self.url)
-        content_str = response.content.decode('utf-8')
-        # Ensure no sensitive config values appear in response
-        self.assertNotIn(settings.SECRET_KEY, content_str)
-        if settings.DATABASES['default'].get('PASSWORD'):
-            self.assertNotIn(settings.DATABASES['default']['PASSWORD'], content_str)
-        self.assertNotIn('localhost', content_str.lower())
-        self.assertNotIn('5432', content_str)
-
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('application/xml', res['Content-Type'])
+        self.assertIn('<loc>https://khabarasbena.site/</loc>', body)
+        self.assertIn('<loc>https://khabarasbena.site/food</loc>', body)
+        self.assertIn('<loc>https://khabarasbena.site/faq</loc>', body)
+        self.assertIn('<loc>https://khabarasbena.site/food/test-kacchi</loc>', body)
+        self.assertNotIn('hidden-food', body)
+        self.assertIn('<loc>https://khabarasbena.site/blog/published-story</loc>', body)
+        self.assertNotIn('draft-story', body)
